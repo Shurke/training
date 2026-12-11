@@ -1,0 +1,1032 @@
+[
+  {
+    "id": "minotaur",
+    "name": "Минотавр",
+    "aliases": [
+      "Minotaur"
+    ],
+    "format": "ladder",
+    "scheme": "10-9-8-7-6-5-4-3-2-1",
+    "time_cap_min": 20,
+    "movements": [
+      {
+        "exercise": "kb-thruster",
+        "load": "32/24 кг"
+      },
+      {
+        "exercise": "kb-swing",
+        "load": "32/24 кг"
+      },
+      {
+        "exercise": "kb-sumo-high-pull",
+        "load": "32/24 кг"
+      },
+      {
+        "exercise": "kb-row",
+        "load": "32/24 кг",
+        "note": "двумя руками"
+      },
+      {
+        "exercise": "kb-deadlift",
+        "load": "32/24 кг"
+      }
+    ],
+    "notes": "Одна гиря двумя руками, на время. В каждом круге все пять упражнений по N повторов, N от 10 до 1 — всего 275 повторов. Обычно 10–20 минут. Вариант с двумя гирями — рывки вместо махов.",
+    "source": {
+      "title": "Кузница спорта: Минотавр",
+      "url": "https://sportkuznica.com/Wod/Complex/221/"
+    }
+  },
+  {
+    "id": "armor-building-complex",
+    "name": "Armor Building Complex",
+    "aliases": [
+      "ABC",
+      "Дэн Джон"
+    ],
+    "format": "emom",
+    "time_cap_min": 10,
+    "movements": [
+      {
+        "exercise": "kb-clean-double",
+        "reps": 2
+      },
+      {
+        "exercise": "kb-press-double",
+        "reps": 1
+      },
+      {
+        "exercise": "kb-front-squat-double",
+        "reps": 3
+      }
+    ],
+    "notes": "Один раунд 2-1-3. Гиря — та, которую выжимаешь строго 8–10 раз. Начинают с 5 раундов, доводят до 10–15. EMOM — один из способов дозировки.",
+    "source": {
+      "title": "StrongFirst: Armor Building Complex",
+      "url": "https://www.strongfirst.com/community/goto/post?id=188338"
+    }
+  },
+  {
+    "id": "kb-marathon",
+    "name": "Гиревой марафон",
+    "format": "for_time",
+    "movements": [
+      {
+        "exercise": "kb-long-cycle-double",
+        "reps": 50,
+        "load": "2×24/16 кг"
+      },
+      {
+        "exercise": "kb-snatch-double",
+        "reps": 50,
+        "load": "2×24/16 кг"
+      },
+      {
+        "exercise": "kb-thruster-double",
+        "reps": 50,
+        "load": "2×24/16 кг"
+      },
+      {
+        "exercise": "kb-swing-double",
+        "reps": 50,
+        "load": "2×24/16 кг",
+        "note": "русский мах"
+      },
+      {
+        "exercise": "kb-overhead-lunge-double",
+        "reps": 50,
+        "load": "2×24/16 кг"
+      }
+    ],
+    "notes": "250 повторов суммарно.",
+    "source": {
+      "title": "Кузница спорта: 20 гиревых WOD",
+      "url": "https://sportkuznica.com/Art/Trenirovki/20-topovih-trenirovok-WOD-s-giryami/"
+    }
+  },
+  {
+    "id": "man-maker-test",
+    "name": "Тест на мужчину с гирей",
+    "format": "max_set",
+    "movements": [
+      {
+        "exercise": "kb-swing",
+        "reps": "макс.",
+        "load": "32/24 кг",
+        "note": "двумя руками"
+      }
+    ],
+    "notes": "Один подход без лимита времени. Гирю нельзя ставить на пол или на тело, нельзя отдыхать внизу; пауза только вверху, в хвате за дужку.",
+    "source": {
+      "title": "Кузница спорта: 20 гиревых WOD",
+      "url": "https://sportkuznica.com/Art/Trenirovki/20-topovih-trenirovok-WOD-s-giryami/"
+    }
+  },
+  {
+    "id": "girevik",
+    "name": "Гиревик",
+    "format": "rounds",
+    "rounds": 2,
+    "movements": [
+      {
+        "exercise": "kb-long-cycle-double",
+        "reps": 30,
+        "load": "2×24/16 кг"
+      },
+      {
+        "exercise": "air-squat",
+        "reps": 100
+      }
+    ],
+    "notes": "На время.",
+    "source": {
+      "title": "Кузница спорта: 20 гиревых WOD",
+      "url": "https://sportkuznica.com/Art/Trenirovki/20-topovih-trenirovok-WOD-s-giryami/"
+    }
+  },
+  {
+    "id": "light-acid",
+    "name": "Лёгкое закисление",
+    "format": "rounds",
+    "rounds": 3,
+    "movements": [
+      {
+        "exercise": "toes-to-bar",
+        "reps": 20,
+        "note": "любым способом, можно с киппингом"
+      },
+      {
+        "exercise": "lunge",
+        "reps": 30,
+        "note": "на месте, без веса"
+      },
+      {
+        "exercise": "kb-swing",
+        "reps": 40,
+        "load": "24/16 кг"
+      }
+    ],
+    "notes": "На время.",
+    "source": {
+      "title": "Кузница спорта: 20 гиревых WOD",
+      "url": "https://sportkuznica.com/Art/Trenirovki/20-topovih-trenirovok-WOD-s-giryami/"
+    }
+  },
+  {
+    "id": "lion-king",
+    "name": "Король лев",
+    "aliases": [
+      "Lion-king"
+    ],
+    "format": "for_time",
+    "movements": [
+      {
+        "exercise": "box-jump",
+        "reps": 30,
+        "load": "60/50 см"
+      },
+      {
+        "exercise": "kb-long-cycle-double",
+        "reps": 15,
+        "load": "2×24/16 кг"
+      },
+      {
+        "exercise": "kb-snatch-double",
+        "reps": 10,
+        "load": "2×24/16 кг"
+      },
+      {
+        "exercise": "kb-thruster-double",
+        "reps": 5,
+        "load": "2×24/16 кг"
+      }
+    ],
+    "notes": "Один раунд.",
+    "source": {
+      "title": "Кузница спорта: 20 гиревых WOD",
+      "url": "https://sportkuznica.com/Art/Trenirovki/20-topovih-trenirovok-WOD-s-giryami/"
+    }
+  },
+  {
+    "id": "fast-indian",
+    "name": "Быстрый индиан",
+    "format": "for_time",
+    "movements": [
+      {
+        "exercise": "run",
+        "reps": "400 м"
+      },
+      {
+        "exercise": "kb-thruster-double",
+        "reps": 20,
+        "load": "2×24/16 кг"
+      }
+    ],
+    "source": {
+      "title": "Кузница спорта: 20 гиревых WOD",
+      "url": "https://sportkuznica.com/Art/Trenirovki/20-topovih-trenirovok-WOD-s-giryami/"
+    }
+  },
+  {
+    "id": "iron-terminator",
+    "name": "Чугунный терминатор",
+    "aliases": [
+      "Iron terminator"
+    ],
+    "format": "amrap",
+    "time_cap_min": 15,
+    "scheme": "2-4-6-8-10-12-14…",
+    "movements": [
+      {
+        "exercise": "kb-snatch",
+        "load": "32/24 кг",
+        "note": "поровну на каждую руку"
+      },
+      {
+        "exercise": "kb-goblet-squat",
+        "load": "32/24 кг"
+      }
+    ],
+    "notes": "Лесенка по возрастающей. Результат — сумма всех повторов.",
+    "source": {
+      "title": "Кузница спорта: 20 гиревых WOD",
+      "url": "https://sportkuznica.com/Art/Trenirovki/20-topovih-trenirovok-WOD-s-giryami/"
+    }
+  },
+  {
+    "id": "quarantine",
+    "name": "Карантин",
+    "aliases": [
+      "Quarantine"
+    ],
+    "format": "amrap",
+    "time_cap_min": 15,
+    "movements": [
+      {
+        "exercise": "kb-swing",
+        "reps": 10,
+        "load": "32/24 кг"
+      },
+      {
+        "exercise": "box-jump",
+        "reps": 10,
+        "load": "60/50 см"
+      },
+      {
+        "exercise": "ring-dip",
+        "reps": 10
+      }
+    ],
+    "notes": "Считаются полные раунды и повторы.",
+    "source": {
+      "title": "Кузница спорта: 20 гиревых WOD",
+      "url": "https://sportkuznica.com/Art/Trenirovki/20-topovih-trenirovok-WOD-s-giryami/"
+    }
+  },
+  {
+    "id": "fist-of-faith",
+    "name": "Кулак веры",
+    "format": "chipper",
+    "movements": [
+      {
+        "exercise": "air-squat",
+        "reps": 100
+      },
+      {
+        "exercise": "kb-swing",
+        "reps": 90,
+        "load": "24/16 кг"
+      },
+      {
+        "exercise": "push-up",
+        "reps": 80
+      },
+      {
+        "exercise": "jumping-lunge",
+        "reps": 70
+      },
+      {
+        "exercise": "sit-up",
+        "reps": 60
+      },
+      {
+        "exercise": "kb-goblet-squat",
+        "reps": 50,
+        "load": "24/16 кг"
+      },
+      {
+        "exercise": "box-jump",
+        "reps": 40,
+        "load": "60/50 см"
+      },
+      {
+        "exercise": "kb-jerk",
+        "reps": 30,
+        "load": "24/16 кг"
+      },
+      {
+        "exercise": "burpee",
+        "reps": 20
+      },
+      {
+        "exercise": "kb-overhead-lunge",
+        "reps": 10,
+        "load": "24/16 кг"
+      }
+    ],
+    "notes": "На время, упражнения по порядку.",
+    "source": {
+      "title": "Кузница спорта: 20 гиревых WOD",
+      "url": "https://sportkuznica.com/Art/Trenirovki/20-topovih-trenirovok-WOD-s-giryami/"
+    }
+  },
+  {
+    "id": "eva",
+    "name": "Ева",
+    "aliases": [
+      "Eva"
+    ],
+    "format": "rounds",
+    "rounds": 5,
+    "movements": [
+      {
+        "exercise": "run",
+        "reps": "800 м"
+      },
+      {
+        "exercise": "kb-swing",
+        "reps": 30,
+        "load": "24/16 кг"
+      },
+      {
+        "exercise": "pull-up",
+        "reps": 30,
+        "note": "любым способом"
+      }
+    ],
+    "notes": "На время.",
+    "source": {
+      "title": "Кузница спорта: 20 гиревых WOD",
+      "url": "https://sportkuznica.com/Art/Trenirovki/20-topovih-trenirovok-WOD-s-giryami/"
+    }
+  },
+  {
+    "id": "countryside",
+    "name": "Сельская местность",
+    "format": "for_time",
+    "movements": [
+      {
+        "exercise": "kb-swing",
+        "reps": 50,
+        "load": "24/16 кг"
+      },
+      {
+        "exercise": "dip",
+        "reps": 25
+      },
+      {
+        "exercise": "kb-swing",
+        "reps": 40,
+        "load": "24/16 кг"
+      },
+      {
+        "exercise": "dip",
+        "reps": 20
+      },
+      {
+        "exercise": "kb-swing",
+        "reps": 30,
+        "load": "24/16 кг"
+      },
+      {
+        "exercise": "dip",
+        "reps": 15
+      }
+    ],
+    "source": {
+      "title": "Кузница спорта: 20 гиревых WOD",
+      "url": "https://sportkuznica.com/Art/Trenirovki/20-topovih-trenirovok-WOD-s-giryami/"
+    }
+  },
+  {
+    "id": "dork",
+    "name": "Дорк",
+    "aliases": [
+      "Dork"
+    ],
+    "format": "rounds",
+    "rounds": 6,
+    "movements": [
+      {
+        "exercise": "double-under",
+        "reps": 60
+      },
+      {
+        "exercise": "kb-swing",
+        "reps": 30,
+        "load": "24/16 кг"
+      },
+      {
+        "exercise": "burpee",
+        "reps": 15
+      }
+    ],
+    "notes": "На время.",
+    "source": {
+      "title": "Кузница спорта: 20 гиревых WOD",
+      "url": "https://sportkuznica.com/Art/Trenirovki/20-topovih-trenirovok-WOD-s-giryami/"
+    }
+  },
+  {
+    "id": "upgrade",
+    "name": "Апгрейд",
+    "format": "for_time",
+    "movements": [
+      {
+        "exercise": "kb-snatch",
+        "reps": 90,
+        "load": "24/16 кг"
+      },
+      {
+        "exercise": "kb-thruster",
+        "reps": 50,
+        "load": "24/16 кг",
+        "note": "выброс двумя руками"
+      },
+      {
+        "exercise": "kb-snatch",
+        "reps": 60,
+        "load": "24/16 кг"
+      },
+      {
+        "exercise": "kb-thruster",
+        "reps": 50,
+        "load": "24/16 кг"
+      },
+      {
+        "exercise": "kb-snatch",
+        "reps": 30,
+        "load": "24/16 кг"
+      }
+    ],
+    "source": {
+      "title": "Кузница спорта: 20 гиревых WOD",
+      "url": "https://sportkuznica.com/Art/Trenirovki/20-topovih-trenirovok-WOD-s-giryami/"
+    }
+  },
+  {
+    "id": "liaison",
+    "name": "Связной",
+    "format": "amrap",
+    "time_cap_min": 13,
+    "movements": [
+      {
+        "exercise": "hspu",
+        "reps": 3,
+        "note": "строгие"
+      },
+      {
+        "exercise": "pistol",
+        "reps": 6,
+        "note": "меняя ноги"
+      },
+      {
+        "exercise": "kb-swing",
+        "reps": 9,
+        "load": "32/24 кг"
+      }
+    ],
+    "source": {
+      "title": "Кузница спорта: 20 гиревых WOD",
+      "url": "https://sportkuznica.com/Art/Trenirovki/20-topovih-trenirovok-WOD-s-giryami/"
+    }
+  },
+  {
+    "id": "survivor",
+    "name": "Выживший",
+    "format": "for_time",
+    "movements": [
+      {
+        "exercise": "kb-jerk",
+        "reps": 100,
+        "load": "24/16 кг",
+        "note": "одной рукой, сумма обеих"
+      },
+      {
+        "exercise": "kb-swing",
+        "reps": 50,
+        "load": "32/24 кг"
+      },
+      {
+        "exercise": "kb-jerk",
+        "reps": 75,
+        "load": "24/16 кг"
+      },
+      {
+        "exercise": "kb-swing",
+        "reps": 40,
+        "load": "32/24 кг"
+      },
+      {
+        "exercise": "kb-jerk",
+        "reps": 50,
+        "load": "24/16 кг"
+      },
+      {
+        "exercise": "kb-swing",
+        "reps": 30,
+        "load": "32/24 кг"
+      }
+    ],
+    "source": {
+      "title": "Кузница спорта: 20 гиревых WOD",
+      "url": "https://sportkuznica.com/Art/Trenirovki/20-topovih-trenirovok-WOD-s-giryami/"
+    }
+  },
+  {
+    "id": "death-by-kb-thrusters",
+    "name": "Death by трастеры с гирями",
+    "format": "emom",
+    "movements": [
+      {
+        "exercise": "kb-thruster-double",
+        "reps": "1, 2, 3…",
+        "load": "2×24/16 кг"
+      }
+    ],
+    "notes": "В N-ю минуту N повторов, пока успеваешь уложиться в минуту; остаток минуты — отдых. Результат — сумма повторов.",
+    "source": {
+      "title": "Кузница спорта: 20 гиревых WOD",
+      "url": "https://sportkuznica.com/Art/Trenirovki/20-topovih-trenirovok-WOD-s-giryami/"
+    }
+  },
+  {
+    "id": "helen",
+    "name": "Helen",
+    "aliases": [
+      "Хелен"
+    ],
+    "format": "rounds",
+    "rounds": 3,
+    "movements": [
+      {
+        "exercise": "run",
+        "reps": "400 м"
+      },
+      {
+        "exercise": "kb-swing",
+        "reps": 21,
+        "load": "24/16 кг"
+      },
+      {
+        "exercise": "pull-up",
+        "reps": 12
+      }
+    ],
+    "notes": "На время. В других источниках встречается мах 32 кг.",
+    "source": {
+      "title": "Кузница спорта: 20 гиревых WOD",
+      "url": "https://sportkuznica.com/Art/Trenirovki/20-topovih-trenirovok-WOD-s-giryami/"
+    }
+  },
+  {
+    "id": "drago",
+    "name": "Драго",
+    "aliases": [
+      "Drago"
+    ],
+    "format": "for_time",
+    "movements": [
+      {
+        "exercise": "kb-swing",
+        "reps": 100,
+        "load": "24/16 кг"
+      },
+      {
+        "exercise": "kb-swing",
+        "reps": 200,
+        "load": "24/16 кг",
+        "note": "русский мах"
+      }
+    ],
+    "notes": "Штраф за каждое опускание гири на пол: 5 бурпи + 10 отжиманий + 15 воздушных приседаний.",
+    "source": {
+      "title": "Кузница спорта: 20 гиревых WOD",
+      "url": "https://sportkuznica.com/Art/Trenirovki/20-topovih-trenirovok-WOD-s-giryami/"
+    }
+  },
+  {
+    "id": "freddy-krueger",
+    "name": "Фредди Крюгер",
+    "aliases": [
+      "Freddy Krueger"
+    ],
+    "format": "for_time",
+    "scheme": "21-15-9",
+    "movements": [
+      {
+        "exercise": "kb-swing",
+        "load": "32/24 кг"
+      },
+      {
+        "exercise": "burpee"
+      }
+    ],
+    "notes": "Без остановок.",
+    "source": {
+      "title": "Кузница спорта: 20 гиревых WOD",
+      "url": "https://sportkuznica.com/Art/Trenirovki/20-topovih-trenirovok-WOD-s-giryami/"
+    }
+  },
+  {
+    "id": "jordan",
+    "name": "Jordan",
+    "aliases": [
+      "Джордан"
+    ],
+    "format": "for_time",
+    "movements": [
+      {
+        "exercise": "kb-swing",
+        "reps": 100,
+        "load": "24/16 кг"
+      },
+      {
+        "exercise": "sit-up",
+        "reps": 100
+      },
+      {
+        "exercise": "air-squat",
+        "reps": 100
+      },
+      {
+        "exercise": "push-up",
+        "reps": 100
+      }
+    ],
+    "notes": "Удобно дробить на 10 раундов по 10/10/10/10.",
+    "source": {
+      "title": "Кузница спорта: 20 гиревых WOD",
+      "url": "https://sportkuznica.com/Art/Trenirovki/20-topovih-trenirovok-WOD-s-giryami/"
+    }
+  },
+  {
+    "id": "cindy",
+    "name": "Cindy",
+    "aliases": [
+      "Синди"
+    ],
+    "format": "amrap",
+    "time_cap_min": 20,
+    "movements": [
+      {
+        "exercise": "pull-up",
+        "reps": 5
+      },
+      {
+        "exercise": "push-up",
+        "reps": 10
+      },
+      {
+        "exercise": "air-squat",
+        "reps": 15
+      }
+    ],
+    "source": {
+      "title": "Лайфхакер: кроссфит-комплексы",
+      "url": "https://lifehacker.ru/krossfit-kompleksy/"
+    }
+  },
+  {
+    "id": "mary",
+    "name": "Mary",
+    "aliases": [
+      "Мэри"
+    ],
+    "format": "amrap",
+    "time_cap_min": 20,
+    "movements": [
+      {
+        "exercise": "hspu",
+        "reps": 5
+      },
+      {
+        "exercise": "pistol",
+        "reps": 10
+      },
+      {
+        "exercise": "pull-up",
+        "reps": 15
+      }
+    ],
+    "source": {
+      "title": "Лайфхакер: кроссфит-комплексы",
+      "url": "https://lifehacker.ru/krossfit-kompleksy/"
+    }
+  },
+  {
+    "id": "tabata-something-else",
+    "name": "Tabata Something Else",
+    "aliases": [
+      "Табата"
+    ],
+    "format": "tabata",
+    "movements": [
+      {
+        "exercise": "pull-up"
+      },
+      {
+        "exercise": "push-up"
+      },
+      {
+        "exercise": "sit-up"
+      },
+      {
+        "exercise": "air-squat"
+      }
+    ],
+    "notes": "По 8 интервалов 20/10 с на каждое упражнение. Результат — сумма повторов.",
+    "source": {
+      "title": "Лайфхакер: кроссфит-комплексы",
+      "url": "https://lifehacker.ru/krossfit-kompleksy/"
+    }
+  },
+  {
+    "id": "annie",
+    "name": "Annie",
+    "aliases": [
+      "Энни"
+    ],
+    "format": "for_time",
+    "scheme": "50-40-30-20-10",
+    "movements": [
+      {
+        "exercise": "double-under"
+      },
+      {
+        "exercise": "sit-up"
+      }
+    ],
+    "source": {
+      "title": "Лайфхакер: кроссфит-комплексы",
+      "url": "https://lifehacker.ru/krossfit-kompleksy/"
+    }
+  },
+  {
+    "id": "angie",
+    "name": "Angie",
+    "aliases": [
+      "Энджи"
+    ],
+    "format": "for_time",
+    "movements": [
+      {
+        "exercise": "pull-up",
+        "reps": 100
+      },
+      {
+        "exercise": "push-up",
+        "reps": 100
+      },
+      {
+        "exercise": "sit-up",
+        "reps": 100
+      },
+      {
+        "exercise": "air-squat",
+        "reps": 100
+      }
+    ],
+    "source": {
+      "title": "Лайфхакер: кроссфит-комплексы",
+      "url": "https://lifehacker.ru/krossfit-kompleksy/"
+    }
+  },
+  {
+    "id": "barbara",
+    "name": "Barbara",
+    "aliases": [
+      "Барбара"
+    ],
+    "format": "rounds",
+    "rounds": 5,
+    "movements": [
+      {
+        "exercise": "pull-up",
+        "reps": 20
+      },
+      {
+        "exercise": "push-up",
+        "reps": 30
+      },
+      {
+        "exercise": "sit-up",
+        "reps": 40
+      },
+      {
+        "exercise": "air-squat",
+        "reps": 50
+      }
+    ],
+    "notes": "На время, отдых 3 мин между кругами.",
+    "source": {
+      "title": "Лайфхакер: кроссфит-комплексы",
+      "url": "https://lifehacker.ru/krossfit-kompleksy/"
+    }
+  },
+  {
+    "id": "jackie",
+    "name": "Jackie",
+    "aliases": [
+      "Джеки"
+    ],
+    "format": "for_time",
+    "movements": [
+      {
+        "exercise": "row-erg",
+        "reps": "1000 м"
+      },
+      {
+        "exercise": "thruster",
+        "reps": 50,
+        "load": "20/15 кг"
+      },
+      {
+        "exercise": "pull-up",
+        "reps": 30
+      }
+    ],
+    "source": {
+      "title": "Лайфхакер: кроссфит-комплексы",
+      "url": "https://lifehacker.ru/krossfit-kompleksy/"
+    }
+  },
+  {
+    "id": "fran",
+    "name": "Fran",
+    "aliases": [
+      "Фрэн"
+    ],
+    "format": "for_time",
+    "scheme": "21-15-9",
+    "movements": [
+      {
+        "exercise": "thruster",
+        "load": "42,5/30 кг"
+      },
+      {
+        "exercise": "pull-up"
+      }
+    ],
+    "source": {
+      "title": "Лайфхакер: кроссфит-комплексы",
+      "url": "https://lifehacker.ru/krossfit-kompleksy/"
+    }
+  },
+  {
+    "id": "diane",
+    "name": "Diane",
+    "aliases": [
+      "Диана"
+    ],
+    "format": "for_time",
+    "scheme": "21-15-9",
+    "movements": [
+      {
+        "exercise": "deadlift",
+        "load": "100/70 кг"
+      },
+      {
+        "exercise": "hspu"
+      }
+    ],
+    "source": {
+      "title": "Лайфхакер: кроссфит-комплексы",
+      "url": "https://lifehacker.ru/krossfit-kompleksy/"
+    }
+  },
+  {
+    "id": "linda",
+    "name": "Linda",
+    "aliases": [
+      "Линда"
+    ],
+    "format": "for_time",
+    "scheme": "10-9-8-7-6-5-4-3-2-1",
+    "movements": [
+      {
+        "exercise": "deadlift",
+        "load": "1,5 веса тела"
+      },
+      {
+        "exercise": "bench-press",
+        "load": "вес тела"
+      },
+      {
+        "exercise": "power-clean",
+        "load": "0,75 веса тела"
+      }
+    ],
+    "source": {
+      "title": "Лайфхакер: кроссфит-комплексы",
+      "url": "https://lifehacker.ru/krossfit-kompleksy/"
+    }
+  },
+  {
+    "id": "grace",
+    "name": "Grace",
+    "aliases": [
+      "Грейс"
+    ],
+    "format": "for_time",
+    "movements": [
+      {
+        "exercise": "clean-and-jerk",
+        "reps": 30,
+        "load": "60/42,5 кг"
+      }
+    ],
+    "source": {
+      "title": "Лайфхакер: кроссфит-комплексы",
+      "url": "https://lifehacker.ru/krossfit-kompleksy/"
+    }
+  },
+  {
+    "id": "elizabeth",
+    "name": "Elizabeth",
+    "aliases": [
+      "Элизабет"
+    ],
+    "format": "for_time",
+    "scheme": "21-15-9",
+    "movements": [
+      {
+        "exercise": "squat-clean",
+        "load": "60/42,5 кг"
+      },
+      {
+        "exercise": "ring-dip"
+      }
+    ],
+    "source": {
+      "title": "Лайфхакер: кроссфит-комплексы",
+      "url": "https://lifehacker.ru/krossfit-kompleksy/"
+    }
+  },
+  {
+    "id": "amanda",
+    "name": "Amanda",
+    "aliases": [
+      "Аманда"
+    ],
+    "format": "for_time",
+    "scheme": "9-7-5",
+    "movements": [
+      {
+        "exercise": "muscle-up"
+      },
+      {
+        "exercise": "snatch",
+        "load": "60/42,5 кг"
+      }
+    ],
+    "source": {
+      "title": "Лайфхакер: кроссфит-комплексы",
+      "url": "https://lifehacker.ru/krossfit-kompleksy/"
+    }
+  },
+  {
+    "id": "king-kong",
+    "name": "King Kong",
+    "aliases": [
+      "Кинг Конг"
+    ],
+    "format": "rounds",
+    "rounds": 3,
+    "movements": [
+      {
+        "exercise": "deadlift",
+        "reps": 1,
+        "load": "205/145 кг"
+      },
+      {
+        "exercise": "muscle-up",
+        "reps": 2
+      },
+      {
+        "exercise": "squat-clean",
+        "reps": 3,
+        "load": "112,5/77,5 кг"
+      },
+      {
+        "exercise": "hspu",
+        "reps": 4
+      }
+    ],
+    "notes": "На время.",
+    "source": {
+      "title": "Лайфхакер: кроссфит-комплексы",
+      "url": "https://lifehacker.ru/krossfit-kompleksy/"
+    }
+  }
+]

@@ -1,0 +1,167 @@
+const DAY = { mon: 'Понедельник', tue: 'Вторник', wed: 'Среда', thu: 'Четверг', fri: 'Пятница', sat: 'Суббота', sun: 'Воскресенье' };
+const FORMAT = { for_time: 'на время', amrap: 'AMRAP', emom: 'EMOM', ladder: 'лесенка', chipper: 'чиппер', max_set: 'один подход', tabata: 'табата', rounds: 'раунды на время' };
+const CATEGORY = { barbell: 'Штанга', weightlifting: 'Тяжёлая атлетика', kettlebell: 'Гиря', bodyweight: 'Собственный вес', gymnastics: 'Гимнастика', core: 'Кор', accessory: 'Аксессуары', cardio: 'Кардио', carry: 'Переноски' };
+const SKILL = { basic: 'базовое', technical: 'техничное', advanced: 'сложное' };
+
+const view = document.getElementById('view');
+const sheet = document.getElementById('sheet');
+const sheetBody = document.getElementById('sheet-body');
+
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const store = {
+  get(k, d) { try { const v = localStorage.getItem('tr.' + k); return v === null ? d : JSON.parse(v); } catch { return d; } },
+  set(k, v) { try { localStorage.setItem('tr.' + k, JSON.stringify(v)); } catch { /* ignore */ } },
+};
+const load = (p) => fetch(p).then((r) => { if (!r.ok) throw new Error(p + ': ' + r.status); return r.json(); });
+
+let EX = new Map();
+let CX = new Map();
+let MACROS = [];
+const macroCache = new Map();
+
+const exName = (id) => EX.get(id)?.name ?? id;
+const cxSummary = (c) => [FORMAT[c.format] ?? c.format, c.scheme, c.rounds && `${c.rounds} р.`, c.time_cap_min && `${c.time_cap_min} мин`].filter(Boolean).join(' · ');
+const cxSimple = (c) => c.movements.every((m) => EX.get(m.exercise)?.skill === 'basic');
+const movementLine = (m) => [m.reps, `<button class="link" data-ex="${esc(m.exercise)}">${esc(exName(m.exercise))}</button>`, m.load && `· ${esc(m.load)}`, m.note && `<span class="muted">(${esc(m.note)})</span>`].filter(Boolean).join(' ');
+
+function openSheet(html) {
+  sheetBody.innerHTML = html;
+  if (!sheet.open) sheet.showModal();
+  sheetBody.scrollTop = 0;
+}
+
+function complexSheet(id) {
+  const c = CX.get(id);
+  if (!c) return;
+  openSheet(`<h2>${esc(c.name)}</h2>
+    <p class="muted">${esc(cxSummary(c))}${c.aliases?.length ? ' · ' + esc(c.aliases.join(', ')) : ''}</p>
+    <ol>${c.movements.map((m) => `<li>${movementLine(m)}</li>`).join('')}</ol>
+    ${c.notes ? `<p>${esc(c.notes)}</p>` : ''}
+    ${c.source ? `<p class="muted">Источник: <a href="${esc(c.source.url)}" target="_blank" rel="noopener">${esc(c.source.title)}</a></p>` : ''}`);
+}
+
+function exerciseSheet(id) {
+  const e = EX.get(id);
+  if (!e) return;
+  const used = [...CX.values()].filter((c) => c.movements.some((m) => m.exercise === id));
+  const q = encodeURIComponent(`${e.name_en} ${e.name} техника`);
+  openSheet(`<h2>${esc(e.name)}</h2>
+    <p class="muted">${esc(e.name_en)} · ${esc(CATEGORY[e.category] ?? e.category)} · ${esc(SKILL[e.skill] ?? e.skill)}</p>
+    <p>${esc(e.cue)}</p>
+    ${e.equipment.length ? `<p class="muted">Оборудование: ${esc(e.equipment.join(', '))}</p>` : ''}
+    <a class="yt" href="https://www.youtube.com/results?search_query=${q}" target="_blank" rel="noopener">Видео на YouTube →</a>
+    ${used.length ? `<h3 style="margin-top:16px">В комплексах</h3><ul>${used.map((c) => `<li><button class="link" data-cx="${esc(c.id)}">${esc(c.name)}</button></li>`).join('')}</ul>` : ''}`);
+}
+
+function itemHtml(i) {
+  if (i.complex) {
+    const c = CX.get(i.complex);
+    return `<div class="it"><b><button class="link" data-cx="${esc(i.complex)}">${esc(c?.name ?? i.complex)}</button> · ${esc(i.dose)}</b>
+      <span>${[i.load, i.note].filter(Boolean).map(esc).join(' · ')}</span>
+      ${c ? `<span>${c.movements.map((m) => esc(exName(m.exercise))).join(', ')}</span>` : ''}</div>`;
+  }
+  const name = i.exercise ? `<button class="link" data-ex="${esc(i.exercise)}">${esc(exName(i.exercise))}</button>` : esc(i.name);
+  return `<div class="it"><b>${name} · ${esc(i.dose)}</b><span>${[i.load, i.note].filter(Boolean).map(esc).join(' · ')}</span></div>`;
+}
+
+async function renderPlan() {
+  const macroId = store.get('macro', MACROS[0]?.id);
+  const meta = MACROS.find((m) => m.id === macroId) ?? MACROS[0];
+  if (!meta) { view.innerHTML = '<p class="muted">Макроциклов пока нет.</p>'; return; }
+  if (!macroCache.has(meta.id)) macroCache.set(meta.id, await load('data/macrocycles/' + meta.file));
+  const mc = macroCache.get(meta.id);
+  let n = store.get('week.' + mc.id, 1);
+  if (!mc.weeks.some((w) => w.n === n)) n = mc.weeks[0].n;
+  const wk = mc.weeks.find((w) => w.n === n);
+  document.getElementById('title').textContent = mc.title;
+
+  view.innerHTML = `
+    ${MACROS.length > 1 ? `<div class="bar"><select id="macro" aria-label="Макроцикл">${MACROS.map((m) => `<option value="${esc(m.id)}"${m.id === mc.id ? ' selected' : ''}>${esc(m.title)}</option>`).join('')}</select></div>` : ''}
+    <details class="principles"><summary>${esc(mc.goal)}</summary><dl>${(mc.principles ?? []).map((p) => `<dt>${esc(p.title)}</dt><dd>${esc(p.text)}</dd>`).join('')}</dl></details>
+    <div class="bar" id="weeks">${mc.weeks.map((w) => `<button class="chip${w.n === n ? ' on' : ''}" data-week="${w.n}">${w.deload ? 'W' + w.n + ' · разгрузка' : 'W' + w.n}</button>`).join('')}</div>
+    <div class="focus"><h2>${esc(wk.label)}</h2><p>${esc(wk.focus)}</p></div>
+    <div class="days">${wk.days.map((d) => `<article class="card"><header><small>${esc(DAY[d.day] ?? d.day)}</small><h3>${esc(d.title)}</h3></header>
+      ${d.blocks.map((b) => `<div class="blk${b.optional ? ' opt' : ''}"><h4>${esc(b.title)}</h4>${b.items.map(itemHtml).join('')}</div>`).join('')}</article>`).join('')}</div>`;
+
+  view.querySelector('#weeks').addEventListener('click', (e) => {
+    const b = e.target.closest('[data-week]');
+    if (b) { store.set('week.' + mc.id, Number(b.dataset.week)); renderPlan(); }
+  });
+  view.querySelector('#macro')?.addEventListener('change', (e) => { store.set('macro', e.target.value); renderPlan(); });
+}
+
+function renderComplexes() {
+  document.getElementById('title').textContent = 'Комплексы';
+  const st = store.get('cx.filter', { q: '', format: '', simple: false });
+  const formats = [...new Set([...CX.values()].map((c) => c.format))];
+  const draw = () => {
+    const q = st.q.trim().toLowerCase();
+    const items = [...CX.values()].filter((c) =>
+      (!st.format || c.format === st.format) && (!st.simple || cxSimple(c)) &&
+      (!q || [c.name, ...(c.aliases ?? []), ...c.movements.map((m) => exName(m.exercise))].join(' ').toLowerCase().includes(q)));
+    view.querySelector('#cx-list').innerHTML = items.length ? items.map((c) => `<button class="row" data-cx="${esc(c.id)}"><b>${esc(c.name)}</b>
+      <span>${esc(cxSummary(c))}</span><span>${c.movements.map((m) => esc(exName(m.exercise))).join(', ')}</span>
+      ${cxSimple(c) ? '' : '<span class="tag warn">нужна сложная техника</span>'}</button>`).join('') : '<p class="muted">Ничего не найдено.</p>';
+    view.querySelectorAll('[data-format]').forEach((b) => b.classList.toggle('on', b.dataset.format === st.format));
+    view.querySelector('#simple').classList.toggle('on', st.simple);
+    store.set('cx.filter', st);
+  };
+  view.innerHTML = `<input class="search" id="q" type="search" placeholder="Название или упражнение" value="${esc(st.q)}">
+    <div class="bar"><button class="chip" data-format="">Все</button>${formats.map((f) => `<button class="chip" data-format="${esc(f)}">${esc(FORMAT[f] ?? f)}</button>`).join('')}</div>
+    <div class="bar"><button class="chip" id="simple">Только базовые движения</button></div>
+    <div class="list" id="cx-list"></div>`;
+  view.querySelector('#q').addEventListener('input', (e) => { st.q = e.target.value; draw(); });
+  view.querySelectorAll('[data-format]').forEach((b) => b.addEventListener('click', () => { st.format = b.dataset.format; draw(); }));
+  view.querySelector('#simple').addEventListener('click', () => { st.simple = !st.simple; draw(); });
+  draw();
+}
+
+function renderExercises() {
+  document.getElementById('title').textContent = 'Упражнения';
+  const st = store.get('ex.filter', { q: '', cat: '' });
+  const cats = [...new Set([...EX.values()].map((e) => e.category))];
+  const draw = () => {
+    const q = st.q.trim().toLowerCase();
+    const items = [...EX.values()].filter((e) => (!st.cat || e.category === st.cat) && (!q || `${e.name} ${e.name_en}`.toLowerCase().includes(q)));
+    view.querySelector('#ex-list').innerHTML = items.length ? items.map((e) => `<button class="row" data-ex="${esc(e.id)}"><b>${esc(e.name)}</b>
+      <span>${esc(e.name_en)} · ${esc(CATEGORY[e.category] ?? e.category)}</span>${e.skill === 'basic' ? '' : `<span class="tag${e.skill === 'advanced' ? ' warn' : ''}">${esc(SKILL[e.skill])}</span>`}</button>`).join('') : '<p class="muted">Ничего не найдено.</p>';
+    view.querySelectorAll('[data-cat]').forEach((b) => b.classList.toggle('on', b.dataset.cat === st.cat));
+    store.set('ex.filter', st);
+  };
+  view.innerHTML = `<input class="search" id="q" type="search" placeholder="Поиск по названию" value="${esc(st.q)}">
+    <div class="bar"><button class="chip" data-cat="">Все</button>${cats.map((c) => `<button class="chip" data-cat="${esc(c)}">${esc(CATEGORY[c] ?? c)}</button>`).join('')}</div>
+    <div class="list" id="ex-list"></div>`;
+  view.querySelector('#q').addEventListener('input', (e) => { st.q = e.target.value; draw(); });
+  view.querySelectorAll('[data-cat]').forEach((b) => b.addEventListener('click', () => { st.cat = b.dataset.cat; draw(); }));
+  draw();
+}
+
+const ROUTES = { plan: renderPlan, complexes: renderComplexes, exercises: renderExercises };
+function route() {
+  const tab = location.hash.slice(1) in ROUTES ? location.hash.slice(1) : 'plan';
+  document.querySelectorAll('#tabs a').forEach((a) => a.classList.toggle('on', a.dataset.tab === tab));
+  Promise.resolve(ROUTES[tab]()).catch((err) => { view.innerHTML = `<p class="muted">Ошибка: ${esc(err.message)}</p>`; });
+}
+
+document.addEventListener('click', (e) => {
+  const ex = e.target.closest('[data-ex]');
+  if (ex) { exerciseSheet(ex.dataset.ex); return; }
+  const cx = e.target.closest('[data-cx]');
+  if (cx) complexSheet(cx.dataset.cx);
+});
+sheet.addEventListener('click', (e) => { if (e.target === sheet) sheet.close(); });
+window.addEventListener('hashchange', route);
+
+(async () => {
+  try {
+    const [ex, cx, macros] = await Promise.all([load('data/exercises.json'), load('data/complexes.json'), load('data/macrocycles/index.json')]);
+    EX = new Map(ex.map((e) => [e.id, e]));
+    CX = new Map(cx.map((c) => [c.id, c]));
+    MACROS = macros;
+    route();
+  } catch (err) {
+    view.innerHTML = `<p class="muted">Не удалось загрузить данные: ${esc(err.message)}</p>`;
+  }
+})();
+
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});

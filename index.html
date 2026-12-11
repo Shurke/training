@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Тренировки</title>
+<meta name="theme-color" content="#141210">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Тренировки">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="top">
+  <h1 id="title">Тренировки</h1>
+  <nav id="tabs">
+    <a href="#plan" data-tab="plan">План</a>
+    <a href="#complexes" data-tab="complexes">Комплексы</a>
+    <a href="#exercises" data-tab="exercises">Упражнения</a>
+  </nav>
+</header>
+<main id="view"><p class="muted">Загрузка…</p></main>
+<dialog id="sheet"><div id="sheet-body"></div><form method="dialog"><button class="close">Закрыть</button></form></dialog>
+<script src="app.js" type="module"></script>
+</body>
+</html>

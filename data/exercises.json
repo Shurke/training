@@ -1,0 +1,983 @@
+[
+  {
+    "id": "back-squat",
+    "name": "Присед со штангой",
+    "name_en": "Back Squat",
+    "category": "barbell",
+    "equipment": [
+      "barbell",
+      "rack"
+    ],
+    "pattern": "squat",
+    "skill": "basic",
+    "cue": "Гриф на трапециях, колени по линии стоп, глубина — не выше параллели"
+  },
+  {
+    "id": "front-squat",
+    "name": "Фронтальный присед",
+    "name_en": "Front Squat",
+    "category": "barbell",
+    "equipment": [
+      "barbell",
+      "rack"
+    ],
+    "pattern": "squat",
+    "skill": "basic",
+    "cue": "Локти высоко, корпус вертикально"
+  },
+  {
+    "id": "overhead-squat",
+    "name": "Оверхед-присед",
+    "name_en": "Overhead Squat",
+    "category": "weightlifting",
+    "equipment": [
+      "barbell"
+    ],
+    "pattern": "squat",
+    "skill": "technical",
+    "cue": "Рывковый хват, гриф над пятками, активные плечи"
+  },
+  {
+    "id": "bench-press",
+    "name": "Жим лёжа",
+    "name_en": "Bench Press",
+    "category": "barbell",
+    "equipment": [
+      "barbell",
+      "bench",
+      "rack"
+    ],
+    "pattern": "push-horizontal",
+    "skill": "basic",
+    "cue": "Лопатки сведены, касание груди с паузой"
+  },
+  {
+    "id": "larsen-press",
+    "name": "Жим Ларсена",
+    "name_en": "Larsen Press",
+    "category": "barbell",
+    "equipment": [
+      "barbell",
+      "bench",
+      "rack"
+    ],
+    "pattern": "push-horizontal",
+    "skill": "basic",
+    "cue": "Жим лёжа с ногами на весу — без помощи ног"
+  },
+  {
+    "id": "deadlift",
+    "name": "Становая тяга",
+    "name_en": "Deadlift",
+    "category": "barbell",
+    "equipment": [
+      "barbell"
+    ],
+    "pattern": "hinge",
+    "skill": "basic",
+    "cue": "Гриф над серединой стопы, спина нейтральна, гриф скользит по ногам"
+  },
+  {
+    "id": "push-press",
+    "name": "Швунг жимовой",
+    "name_en": "Push Press",
+    "category": "barbell",
+    "equipment": [
+      "barbell",
+      "rack"
+    ],
+    "pattern": "push-vertical",
+    "skill": "basic",
+    "cue": "Короткий подсед, выпрямление ног, дожим руками"
+  },
+  {
+    "id": "push-jerk",
+    "name": "Швунг толчковый",
+    "name_en": "Push Jerk",
+    "category": "weightlifting",
+    "equipment": [
+      "barbell",
+      "rack"
+    ],
+    "pattern": "push-vertical",
+    "skill": "technical",
+    "cue": "Подсед — выброс — повторный подсед под гриф на прямые руки"
+  },
+  {
+    "id": "split-jerk",
+    "name": "Толчок в ножницы",
+    "name_en": "Split Jerk",
+    "category": "weightlifting",
+    "equipment": [
+      "barbell",
+      "rack"
+    ],
+    "pattern": "push-vertical",
+    "skill": "technical",
+    "cue": "Выброс и уход в ножницы, передняя голень вертикально"
+  },
+  {
+    "id": "behind-neck-split-jerk",
+    "name": "Толчок в ножницы из-за головы",
+    "name_en": "Behind-the-Neck Split Jerk",
+    "category": "weightlifting",
+    "equipment": [
+      "barbell",
+      "rack"
+    ],
+    "pattern": "push-vertical",
+    "skill": "technical",
+    "cue": "Учебный вариант: проще ровная траектория"
+  },
+  {
+    "id": "jerk-dip-drive",
+    "name": "Подсед и выброс",
+    "name_en": "Jerk Dip & Drive",
+    "category": "weightlifting",
+    "equipment": [
+      "barbell"
+    ],
+    "pattern": "push-vertical",
+    "skill": "basic",
+    "cue": "Вертикальный короткий подсед, пятки на полу, выброс ногами"
+  },
+  {
+    "id": "thruster",
+    "name": "Трастер со штангой",
+    "name_en": "Thruster",
+    "category": "barbell",
+    "equipment": [
+      "barbell"
+    ],
+    "pattern": "squat-push",
+    "skill": "basic",
+    "cue": "Фронтальный присед и жим одним движением"
+  },
+  {
+    "id": "power-snatch",
+    "name": "Силовой рывок",
+    "name_en": "Power Snatch",
+    "category": "weightlifting",
+    "equipment": [
+      "barbell"
+    ],
+    "pattern": "olympic",
+    "skill": "technical",
+    "cue": "Приём выше параллели"
+  },
+  {
+    "id": "hang-power-snatch",
+    "name": "Силовой рывок с виса",
+    "name_en": "Hang Power Snatch",
+    "category": "weightlifting",
+    "equipment": [
+      "barbell"
+    ],
+    "pattern": "olympic",
+    "skill": "technical",
+    "cue": "Старт от середины бедра или выше колена"
+  },
+  {
+    "id": "muscle-snatch",
+    "name": "Мышечный рывок",
+    "name_en": "Muscle Snatch",
+    "category": "weightlifting",
+    "equipment": [
+      "barbell"
+    ],
+    "pattern": "olympic",
+    "skill": "technical",
+    "cue": "Без подседа: тяга и выкрут грифа над головой"
+  },
+  {
+    "id": "snatch-balance",
+    "name": "Снатч-баланс",
+    "name_en": "Snatch Balance",
+    "category": "weightlifting",
+    "equipment": [
+      "barbell"
+    ],
+    "pattern": "olympic",
+    "skill": "technical",
+    "cue": "Уход под гриф из-за головы в оверхед-присед"
+  },
+  {
+    "id": "snatch-pull",
+    "name": "Рывковая тяга",
+    "name_en": "Snatch Pull",
+    "category": "weightlifting",
+    "equipment": [
+      "barbell"
+    ],
+    "pattern": "hinge",
+    "skill": "technical",
+    "cue": "Позиции рывка до середины бедра и выпрыгивание"
+  },
+  {
+    "id": "snatch",
+    "name": "Рывок",
+    "name_en": "Snatch",
+    "category": "weightlifting",
+    "equipment": [
+      "barbell"
+    ],
+    "pattern": "olympic",
+    "skill": "advanced",
+    "cue": "Классический рывок в присед"
+  },
+  {
+    "id": "power-clean",
+    "name": "Силовое взятие на грудь",
+    "name_en": "Power Clean",
+    "category": "weightlifting",
+    "equipment": [
+      "barbell"
+    ],
+    "pattern": "olympic",
+    "skill": "technical",
+    "cue": "Приём на грудь выше параллели"
+  },
+  {
+    "id": "hang-power-clean",
+    "name": "Силовое взятие с виса",
+    "name_en": "Hang Power Clean",
+    "category": "weightlifting",
+    "equipment": [
+      "barbell"
+    ],
+    "pattern": "olympic",
+    "skill": "technical",
+    "cue": "Старт от середины бедра или выше колена"
+  },
+  {
+    "id": "muscle-clean",
+    "name": "Мышечное взятие",
+    "name_en": "Muscle Clean",
+    "category": "weightlifting",
+    "equipment": [
+      "barbell"
+    ],
+    "pattern": "olympic",
+    "skill": "technical",
+    "cue": "Без подседа: тяга и проворот локтей"
+  },
+  {
+    "id": "clean-pull",
+    "name": "Тяга взятием",
+    "name_en": "Clean Pull",
+    "category": "weightlifting",
+    "equipment": [
+      "barbell"
+    ],
+    "pattern": "hinge",
+    "skill": "technical",
+    "cue": "Позиции взятия и выпрыгивание"
+  },
+  {
+    "id": "squat-clean",
+    "name": "Взятие на грудь в присед",
+    "name_en": "Squat Clean",
+    "category": "weightlifting",
+    "equipment": [
+      "barbell"
+    ],
+    "pattern": "olympic",
+    "skill": "advanced",
+    "cue": "Приём в полный присед"
+  },
+  {
+    "id": "clean-and-jerk",
+    "name": "Толчок (взятие + толчок)",
+    "name_en": "Clean & Jerk",
+    "category": "weightlifting",
+    "equipment": [
+      "barbell",
+      "rack"
+    ],
+    "pattern": "olympic",
+    "skill": "advanced",
+    "cue": "Взятие на грудь и толчок от груди"
+  },
+  {
+    "id": "chest-supported-row",
+    "name": "Тяга с упором грудью",
+    "name_en": "Chest-Supported Row",
+    "category": "accessory",
+    "equipment": [
+      "machine"
+    ],
+    "pattern": "pull-horizontal",
+    "skill": "basic",
+    "cue": "Без раскачки, лопатки сводить"
+  },
+  {
+    "id": "lat-pulldown",
+    "name": "Тяга верхнего блока",
+    "name_en": "Lat Pulldown",
+    "category": "accessory",
+    "equipment": [
+      "cable"
+    ],
+    "pattern": "pull-vertical",
+    "skill": "basic",
+    "cue": "К верху груди, без отклона"
+  },
+  {
+    "id": "face-pull",
+    "name": "Face Pull",
+    "name_en": "Face Pull",
+    "category": "accessory",
+    "equipment": [
+      "cable"
+    ],
+    "pattern": "pull-horizontal",
+    "skill": "basic",
+    "cue": "К лицу, локти высоко, наружная ротация"
+  },
+  {
+    "id": "leg-curl",
+    "name": "Сгибание ног",
+    "name_en": "Leg Curl",
+    "category": "accessory",
+    "equipment": [
+      "machine"
+    ],
+    "pattern": "knee-flexion",
+    "skill": "basic",
+    "cue": "Медленная эксцентрика"
+  },
+  {
+    "id": "biceps-curl",
+    "name": "Сгибание рук на бицепс",
+    "name_en": "Biceps Curl",
+    "category": "accessory",
+    "equipment": [
+      "dumbbell"
+    ],
+    "pattern": "elbow-flexion",
+    "skill": "basic",
+    "cue": "Без читинга корпусом"
+  },
+  {
+    "id": "lateral-raise",
+    "name": "Разведения в стороны",
+    "name_en": "Lateral Raise",
+    "category": "accessory",
+    "equipment": [
+      "dumbbell"
+    ],
+    "pattern": "shoulder-abduction",
+    "skill": "basic",
+    "cue": "До уровня плеч, локти чуть согнуты"
+  },
+  {
+    "id": "db-snatch",
+    "name": "Рывок гантели с пола",
+    "name_en": "Dumbbell Snatch",
+    "category": "accessory",
+    "equipment": [
+      "dumbbell"
+    ],
+    "pattern": "olympic",
+    "skill": "basic",
+    "cue": "Каждый повтор с пола, работа ногами"
+  },
+  {
+    "id": "kb-swing",
+    "name": "Мах гирей",
+    "name_en": "Kettlebell Swing",
+    "category": "kettlebell",
+    "equipment": [
+      "kettlebell"
+    ],
+    "pattern": "hinge",
+    "skill": "basic",
+    "cue": "Движение тазом, руки — тросы; русский — до уровня груди, американский — над головой"
+  },
+  {
+    "id": "kb-swing-double",
+    "name": "Махи двумя гирями",
+    "name_en": "Double Kettlebell Swing",
+    "category": "kettlebell",
+    "equipment": [
+      "kettlebell-pair"
+    ],
+    "pattern": "hinge",
+    "skill": "basic",
+    "cue": "Широкая стойка, гири между бёдер"
+  },
+  {
+    "id": "kb-thruster",
+    "name": "Трастер с гирей (выброс)",
+    "name_en": "Kettlebell Thruster",
+    "category": "kettlebell",
+    "equipment": [
+      "kettlebell"
+    ],
+    "pattern": "squat-push",
+    "skill": "basic",
+    "cue": "Одна гиря двумя руками у груди: присед и выталкивание над головой"
+  },
+  {
+    "id": "kb-thruster-double",
+    "name": "Трастер с двумя гирями",
+    "name_en": "Double Kettlebell Thruster",
+    "category": "kettlebell",
+    "equipment": [
+      "kettlebell-pair"
+    ],
+    "pattern": "squat-push",
+    "skill": "basic",
+    "cue": "Гири в стойке на груди"
+  },
+  {
+    "id": "kb-sumo-high-pull",
+    "name": "Тяга гири сумо к подбородку",
+    "name_en": "Kettlebell Sumo Deadlift High Pull",
+    "category": "kettlebell",
+    "equipment": [
+      "kettlebell"
+    ],
+    "pattern": "hinge-pull",
+    "skill": "basic",
+    "cue": "Широкая стойка, тяга до подбородка, локти выше кистей"
+  },
+  {
+    "id": "kb-row",
+    "name": "Тяга гири к поясу в наклоне",
+    "name_en": "Kettlebell Bent-Over Row",
+    "category": "kettlebell",
+    "equipment": [
+      "kettlebell"
+    ],
+    "pattern": "pull-horizontal",
+    "skill": "basic",
+    "cue": "Спина ровная, гиря к низу живота"
+  },
+  {
+    "id": "kb-deadlift",
+    "name": "Становая тяга с гирей",
+    "name_en": "Kettlebell Deadlift",
+    "category": "kettlebell",
+    "equipment": [
+      "kettlebell"
+    ],
+    "pattern": "hinge",
+    "skill": "basic",
+    "cue": "Гиря между стоп, спина нейтральна"
+  },
+  {
+    "id": "kb-clean-double",
+    "name": "Взятие двух гирь на грудь",
+    "name_en": "Double Kettlebell Clean",
+    "category": "kettlebell",
+    "equipment": [
+      "kettlebell-pair"
+    ],
+    "pattern": "hinge-pull",
+    "skill": "basic",
+    "cue": "Гири обворачиваются вокруг кисти, без удара по предплечью"
+  },
+  {
+    "id": "kb-clean",
+    "name": "Взятие гири на грудь",
+    "name_en": "Kettlebell Clean",
+    "category": "kettlebell",
+    "equipment": [
+      "kettlebell"
+    ],
+    "pattern": "hinge-pull",
+    "skill": "basic",
+    "cue": "Мягкий приём в стойку"
+  },
+  {
+    "id": "kb-press-double",
+    "name": "Жим двух гирь",
+    "name_en": "Double Kettlebell Press",
+    "category": "kettlebell",
+    "equipment": [
+      "kettlebell-pair"
+    ],
+    "pattern": "push-vertical",
+    "skill": "basic",
+    "cue": "Строго, без подседа"
+  },
+  {
+    "id": "kb-press",
+    "name": "Жим гири",
+    "name_en": "Kettlebell Press",
+    "category": "kettlebell",
+    "equipment": [
+      "kettlebell"
+    ],
+    "pattern": "push-vertical",
+    "skill": "basic",
+    "cue": "Строго, корпус неподвижен"
+  },
+  {
+    "id": "kb-push-press-double",
+    "name": "Швунг жимовой двух гирь",
+    "name_en": "Double Kettlebell Push Press",
+    "category": "kettlebell",
+    "equipment": [
+      "kettlebell-pair"
+    ],
+    "pattern": "push-vertical",
+    "skill": "basic",
+    "cue": "Подсед и выталкивание ногами"
+  },
+  {
+    "id": "kb-front-squat-double",
+    "name": "Фронтальный присед с двумя гирями",
+    "name_en": "Double Kettlebell Front Squat",
+    "category": "kettlebell",
+    "equipment": [
+      "kettlebell-pair"
+    ],
+    "pattern": "squat",
+    "skill": "basic",
+    "cue": "Гири в стойке, локти вниз"
+  },
+  {
+    "id": "kb-goblet-squat",
+    "name": "Гоблет-присед",
+    "name_en": "Goblet Squat",
+    "category": "kettlebell",
+    "equipment": [
+      "kettlebell"
+    ],
+    "pattern": "squat",
+    "skill": "basic",
+    "cue": "Гиря у груди, локти между коленями"
+  },
+  {
+    "id": "kb-snatch",
+    "name": "Рывок гири",
+    "name_en": "Kettlebell Snatch",
+    "category": "kettlebell",
+    "equipment": [
+      "kettlebell"
+    ],
+    "pattern": "hinge-pull",
+    "skill": "technical",
+    "cue": "Из маха над головой одним движением, мягкий приём"
+  },
+  {
+    "id": "kb-snatch-double",
+    "name": "Рывок двух гирь",
+    "name_en": "Double Kettlebell Snatch",
+    "category": "kettlebell",
+    "equipment": [
+      "kettlebell-pair"
+    ],
+    "pattern": "hinge-pull",
+    "skill": "technical",
+    "cue": "Две гири из маха над головой"
+  },
+  {
+    "id": "kb-jerk",
+    "name": "Толчок гири",
+    "name_en": "Kettlebell Jerk",
+    "category": "kettlebell",
+    "equipment": [
+      "kettlebell"
+    ],
+    "pattern": "push-vertical",
+    "skill": "technical",
+    "cue": "Двойной подсед из стойки на груди"
+  },
+  {
+    "id": "kb-long-cycle-double",
+    "name": "Толчок двух гирь длинным циклом",
+    "name_en": "Double Kettlebell Long Cycle",
+    "category": "kettlebell",
+    "equipment": [
+      "kettlebell-pair"
+    ],
+    "pattern": "olympic",
+    "skill": "technical",
+    "cue": "Взятие на грудь + толчок, каждый повтор"
+  },
+  {
+    "id": "kb-overhead-lunge",
+    "name": "Выпад с гирей над головой",
+    "name_en": "Kettlebell Overhead Lunge",
+    "category": "kettlebell",
+    "equipment": [
+      "kettlebell"
+    ],
+    "pattern": "lunge",
+    "skill": "basic",
+    "cue": "Рука с гирей зафиксирована над головой"
+  },
+  {
+    "id": "kb-overhead-lunge-double",
+    "name": "Выпад с двумя гирями над головой",
+    "name_en": "Double Kettlebell Overhead Lunge",
+    "category": "kettlebell",
+    "equipment": [
+      "kettlebell-pair"
+    ],
+    "pattern": "lunge",
+    "skill": "technical",
+    "cue": "Обе руки фиксированы над головой"
+  },
+  {
+    "id": "tgu",
+    "name": "Турецкий подъём",
+    "name_en": "Turkish Get-Up",
+    "category": "kettlebell",
+    "equipment": [
+      "kettlebell"
+    ],
+    "pattern": "full-body",
+    "skill": "technical",
+    "cue": "Взгляд на гирю, рука вертикально всё движение"
+  },
+  {
+    "id": "farmers-walk",
+    "name": "Прогулка фермера",
+    "name_en": "Farmer’s Walk",
+    "category": "carry",
+    "equipment": [
+      "kettlebell-pair"
+    ],
+    "pattern": "carry",
+    "skill": "basic",
+    "cue": "Плечи вниз, корпус ровно"
+  },
+  {
+    "id": "suitcase-carry",
+    "name": "Переноска чемодана",
+    "name_en": "Suitcase Carry",
+    "category": "carry",
+    "equipment": [
+      "kettlebell"
+    ],
+    "pattern": "carry",
+    "skill": "basic",
+    "cue": "Груз в одной руке, не наклоняться"
+  },
+  {
+    "id": "pull-up",
+    "name": "Подтягивания",
+    "name_en": "Pull-up",
+    "category": "gymnastics",
+    "equipment": [
+      "pull-up-bar"
+    ],
+    "pattern": "pull-vertical",
+    "skill": "basic",
+    "cue": "Строгие: из виса на прямых руках, подбородок выше перекладины"
+  },
+  {
+    "id": "push-up",
+    "name": "Отжимания от пола",
+    "name_en": "Push-up",
+    "category": "bodyweight",
+    "equipment": [],
+    "pattern": "push-horizontal",
+    "skill": "basic",
+    "cue": "Корпус прямой, грудь касается пола"
+  },
+  {
+    "id": "dip",
+    "name": "Отжимания на брусьях",
+    "name_en": "Dip",
+    "category": "gymnastics",
+    "equipment": [
+      "dip-bars"
+    ],
+    "pattern": "push-vertical",
+    "skill": "basic",
+    "cue": "Плечо ниже локтя внизу"
+  },
+  {
+    "id": "ring-dip",
+    "name": "Отжимания на кольцах",
+    "name_en": "Ring Dip",
+    "category": "gymnastics",
+    "equipment": [
+      "rings"
+    ],
+    "pattern": "push-vertical",
+    "skill": "technical",
+    "cue": "Кольца у корпуса, контроль ротации"
+  },
+  {
+    "id": "ring-row",
+    "name": "Тяга на кольцах",
+    "name_en": "Ring Row",
+    "category": "gymnastics",
+    "equipment": [
+      "rings"
+    ],
+    "pattern": "pull-horizontal",
+    "skill": "basic",
+    "cue": "Тело прямое, грудь к кольцам"
+  },
+  {
+    "id": "air-squat",
+    "name": "Воздушные приседания",
+    "name_en": "Air Squat",
+    "category": "bodyweight",
+    "equipment": [],
+    "pattern": "squat",
+    "skill": "basic",
+    "cue": "Ниже параллели, пятки на полу"
+  },
+  {
+    "id": "sit-up",
+    "name": "Ситапы",
+    "name_en": "Sit-up",
+    "category": "bodyweight",
+    "equipment": [],
+    "pattern": "core-flexion",
+    "skill": "basic",
+    "cue": "Касание пола за головой и носков"
+  },
+  {
+    "id": "burpee",
+    "name": "Бурпи",
+    "name_en": "Burpee",
+    "category": "bodyweight",
+    "equipment": [],
+    "pattern": "full-body",
+    "skill": "basic",
+    "cue": "Грудь касается пола, прыжок с хлопком над головой"
+  },
+  {
+    "id": "box-jump",
+    "name": "Прыжки на тумбу",
+    "name_en": "Box Jump",
+    "category": "bodyweight",
+    "equipment": [
+      "box"
+    ],
+    "pattern": "jump",
+    "skill": "basic",
+    "cue": "Полное выпрямление наверху"
+  },
+  {
+    "id": "toes-to-bar",
+    "name": "Подъём ног к перекладине",
+    "name_en": "Toes-to-Bar",
+    "category": "gymnastics",
+    "equipment": [
+      "pull-up-bar"
+    ],
+    "pattern": "core-flexion",
+    "skill": "technical",
+    "cue": "Носки касаются перекладины"
+  },
+  {
+    "id": "lunge",
+    "name": "Выпады",
+    "name_en": "Lunge",
+    "category": "bodyweight",
+    "equipment": [],
+    "pattern": "lunge",
+    "skill": "basic",
+    "cue": "Колено сзади касается пола"
+  },
+  {
+    "id": "jumping-lunge",
+    "name": "Прыжковые выпады",
+    "name_en": "Jumping Lunge",
+    "category": "bodyweight",
+    "equipment": [],
+    "pattern": "lunge",
+    "skill": "basic",
+    "cue": "Смена ног в прыжке"
+  },
+  {
+    "id": "hspu",
+    "name": "Отжимания в стойке на руках",
+    "name_en": "Handstand Push-up",
+    "category": "gymnastics",
+    "equipment": [
+      "wall"
+    ],
+    "pattern": "push-vertical",
+    "skill": "advanced",
+    "cue": "Строгие: голова касается пола"
+  },
+  {
+    "id": "pistol",
+    "name": "Пистолеты",
+    "name_en": "Pistol Squat",
+    "category": "gymnastics",
+    "equipment": [],
+    "pattern": "squat",
+    "skill": "advanced",
+    "cue": "Присед на одной ноге"
+  },
+  {
+    "id": "muscle-up",
+    "name": "Выход силой на кольцах",
+    "name_en": "Ring Muscle-up",
+    "category": "gymnastics",
+    "equipment": [
+      "rings"
+    ],
+    "pattern": "pull-push",
+    "skill": "advanced",
+    "cue": "Тяга и переход в упор"
+  },
+  {
+    "id": "double-under",
+    "name": "Двойные прыжки на скакалке",
+    "name_en": "Double-Under",
+    "category": "gymnastics",
+    "equipment": [
+      "jump-rope"
+    ],
+    "pattern": "jump",
+    "skill": "technical",
+    "cue": "Два оборота скакалки за прыжок"
+  },
+  {
+    "id": "bear-crawl",
+    "name": "Медвежья ходьба",
+    "name_en": "Bear Crawl",
+    "category": "core",
+    "equipment": [],
+    "pattern": "core",
+    "skill": "basic",
+    "cue": "Колени у пола, спина ровная"
+  },
+  {
+    "id": "dead-bug",
+    "name": "Dead Bug",
+    "name_en": "Dead Bug",
+    "category": "core",
+    "equipment": [],
+    "pattern": "core",
+    "skill": "basic",
+    "cue": "Поясница прижата к полу"
+  },
+  {
+    "id": "bird-dog",
+    "name": "Bird Dog",
+    "name_en": "Bird Dog",
+    "category": "core",
+    "equipment": [],
+    "pattern": "core",
+    "skill": "basic",
+    "cue": "Пауза 2–3 с, таз не вращается"
+  },
+  {
+    "id": "pallof-press",
+    "name": "Pallof Press",
+    "name_en": "Pallof Press",
+    "category": "core",
+    "equipment": [
+      "cable"
+    ],
+    "pattern": "core",
+    "skill": "basic",
+    "cue": "Антиротация: корпус не поворачивается"
+  },
+  {
+    "id": "side-plank",
+    "name": "Боковая планка",
+    "name_en": "Side Plank",
+    "category": "core",
+    "equipment": [],
+    "pattern": "core",
+    "skill": "basic",
+    "cue": "Таз не проваливается"
+  },
+  {
+    "id": "cable-crunch",
+    "name": "Скручивания на блоке",
+    "name_en": "Cable Crunch",
+    "category": "core",
+    "equipment": [
+      "cable"
+    ],
+    "pattern": "core-flexion",
+    "skill": "basic",
+    "cue": "Сгибание позвоночника, таз неподвижен"
+  },
+  {
+    "id": "ab-wheel",
+    "name": "Ролик для пресса",
+    "name_en": "Ab Wheel Rollout",
+    "category": "core",
+    "equipment": [
+      "ab-wheel"
+    ],
+    "pattern": "core",
+    "skill": "basic",
+    "cue": "Без прогиба в пояснице"
+  },
+  {
+    "id": "run",
+    "name": "Бег",
+    "name_en": "Run",
+    "category": "cardio",
+    "equipment": [],
+    "pattern": "cardio",
+    "skill": "basic",
+    "cue": "Ровный темп"
+  },
+  {
+    "id": "row-erg",
+    "name": "Гребной тренажёр",
+    "name_en": "Row Erg",
+    "category": "cardio",
+    "equipment": [
+      "rower"
+    ],
+    "pattern": "cardio",
+    "skill": "basic",
+    "cue": "Ноги — корпус — руки"
+  },
+  {
+    "id": "airbike",
+    "name": "AirBike",
+    "name_en": "Air Bike",
+    "category": "cardio",
+    "equipment": [
+      "airbike"
+    ],
+    "pattern": "cardio",
+    "skill": "basic",
+    "cue": "Работают руки и ноги"
+  },
+  {
+    "id": "treadmill-walk",
+    "name": "Ходьба в горку",
+    "name_en": "Incline Treadmill Walk",
+    "category": "cardio",
+    "equipment": [
+      "treadmill"
+    ],
+    "pattern": "cardio",
+    "skill": "basic",
+    "cue": "Разговорный темп"
+  },
+  {
+    "id": "sled-push",
+    "name": "Санки",
+    "name_en": "Sled Push",
+    "category": "cardio",
+    "equipment": [
+      "sled"
+    ],
+    "pattern": "push-legs",
+    "skill": "basic",
+    "cue": "Ровное усилие, не спринт"
+  },
+  {
+    "id": "broad-jump",
+    "name": "Прыжки в длину",
+    "name_en": "Broad Jump",
+    "category": "bodyweight",
+    "equipment": [],
+    "pattern": "jump",
+    "skill": "basic",
+    "cue": "Мягкое приземление, полный отдых"
+  }
+]

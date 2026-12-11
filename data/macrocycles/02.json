@@ -1,0 +1,1699 @@
+{
+  "id": "02",
+  "title": "Сила × гиря — макроцикл 02",
+  "goal": "Развитие тела: сила, мышцы, выносливость и навыки. 6 недель нагрузки + неделя разгрузки, Пн/Ср/Пт.",
+  "principles": [
+    {
+      "title": "Ядро и опционально",
+      "text": "Блоки с пометкой «опционально» — только при хорошей готовности и времени. Тренировка, урезанная до ядра, считается выполненной."
+    },
+    {
+      "title": "Рабочие веса",
+      "text": "Основные движения — на RPE 7. Двойная прогрессия: когда все подходы идут по верхней границе повторов с запасом — добавь вес. В дефиците веса могут стоять на месте."
+    },
+    {
+      "title": "Рывок и толчок",
+      "text": "Только в разминке, 10–12 мин, палка или пустой гриф, к W6 до 35–40 кг. Переход на следующую ступень — когда три подхода подряд выглядят одинаково на видео."
+    },
+    {
+      "title": "Комплексы",
+      "text": "Каждую среду новый. RPE около 8, техника важнее времени. Время записывай для себя."
+    },
+    {
+      "title": "Когда сбавить",
+      "text": "Привычные веса заметно тяжелее больше недели, подтягиваний стабильно меньше, плохой сон несколько дней. Тогда на неделю: комплекс вдвое, аксессуары убрать, основные — на подход меньше. Не отпускает — разгрузка раньше."
+    },
+    {
+      "title": "Отдых",
+      "text": "Основные движения 2–3 мин, аксессуары 60–120 с, в комплексах — по описанию."
+    }
+  ],
+  "weeks": [
+    {
+      "n": 1,
+      "label": "Неделя 1",
+      "focus": "Первая неделя: подбери рабочие веса на RPE 7 — дальше от них двойная прогрессия.",
+      "days": [
+        {
+          "day": "mon",
+          "title": "Присед + жим",
+          "blocks": [
+            {
+              "title": "Разминка и техника · рывок: Позиции",
+              "items": [
+                {
+                  "name": "Общая разминка",
+                  "dose": "5 мин",
+                  "note": "Пульс вверх, таз, голеностоп, плечи"
+                },
+                {
+                  "exercise": "overhead-squat",
+                  "dose": "3×3",
+                  "load": "палка"
+                },
+                {
+                  "exercise": "snatch-pull",
+                  "dose": "3×3",
+                  "load": "пустой гриф",
+                  "note": "до середины бедра"
+                }
+              ]
+            },
+            {
+              "title": "Сила",
+              "items": [
+                {
+                  "exercise": "back-squat",
+                  "dose": "4×5",
+                  "load": "~120–125 кг",
+                  "note": "RPE 7"
+                },
+                {
+                  "exercise": "bench-press",
+                  "dose": "4×6",
+                  "load": "~100 кг",
+                  "note": "RPE 7, пауза на груди"
+                }
+              ]
+            },
+            {
+              "title": "Мышцы",
+              "items": [
+                {
+                  "exercise": "pull-up",
+                  "dose": "4×6–8",
+                  "note": "RIR 1–2; с отягощением, когда 4×8 идут легко"
+                },
+                {
+                  "exercise": "chest-supported-row",
+                  "dose": "3×10–12",
+                  "note": "RIR 1–2"
+                },
+                {
+                  "exercise": "biceps-curl",
+                  "dose": "3×10–12",
+                  "note": "суперсет с разведениями"
+                },
+                {
+                  "exercise": "lateral-raise",
+                  "dose": "3×12–15",
+                  "note": "близко к отказу"
+                }
+              ]
+            },
+            {
+              "title": "Кор",
+              "items": [
+                {
+                  "exercise": "bird-dog",
+                  "dose": "2×6–8 / сторона"
+                },
+                {
+                  "exercise": "cable-crunch",
+                  "dose": "2×10–15"
+                }
+              ],
+              "optional": true
+            },
+            {
+              "title": "Ходьба",
+              "items": [
+                {
+                  "exercise": "treadmill-walk",
+                  "dose": "40–50 мин",
+                  "note": "Комфортно, разговорный темп"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "day": "wed",
+          "title": "Push Press + комплекс",
+          "blocks": [
+            {
+              "title": "Разминка и техника · толчок: Подсед и выброс",
+              "items": [
+                {
+                  "name": "Общая разминка",
+                  "dose": "8 мин",
+                  "note": "Плечи, грудной отдел, запястья"
+                },
+                {
+                  "exercise": "jerk-dip-drive",
+                  "dose": "4×3",
+                  "load": "пустой гриф",
+                  "note": "без отрыва пяток в подседе"
+                }
+              ]
+            },
+            {
+              "title": "Сила",
+              "items": [
+                {
+                  "exercise": "push-press",
+                  "dose": "4×5",
+                  "load": "~55–60 кг",
+                  "note": "RPE 7"
+                },
+                {
+                  "exercise": "ring-row",
+                  "dose": "3×10–12",
+                  "note": "или тяга верхнего блока, RIR 1–2"
+                }
+              ]
+            },
+            {
+              "title": "Комплекс",
+              "items": [
+                {
+                  "complex": "minotaur",
+                  "dose": "лесенка 10→1",
+                  "load": "одна гиря 24 кг",
+                  "note": "Двумя руками. Стандарт — 32 кг"
+                }
+              ]
+            },
+            {
+              "title": "Кор и переноски",
+              "items": [
+                {
+                  "exercise": "dead-bug",
+                  "dose": "2×8 / сторона"
+                }
+              ],
+              "optional": true
+            },
+            {
+              "title": "Ходьба",
+              "items": [
+                {
+                  "exercise": "treadmill-walk",
+                  "dose": "40–50 мин",
+                  "note": "Комфортно, разговорный темп"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "day": "fri",
+          "title": "Становая + задняя цепь",
+          "blocks": [
+            {
+              "title": "Разминка и техника · взятие: Позиции",
+              "items": [
+                {
+                  "name": "Общая разминка",
+                  "dose": "5 мин",
+                  "note": "Тазобедренные, корпус"
+                },
+                {
+                  "exercise": "front-squat",
+                  "dose": "2×3",
+                  "load": "пустой гриф",
+                  "note": "фронтальная стойка"
+                },
+                {
+                  "exercise": "clean-pull",
+                  "dose": "3×3",
+                  "load": "пустой гриф",
+                  "note": "до середины бедра"
+                }
+              ]
+            },
+            {
+              "title": "Сила",
+              "items": [
+                {
+                  "exercise": "deadlift",
+                  "dose": "3×4",
+                  "load": "~155–160 кг",
+                  "note": "После Минотавра — на подход меньше"
+                },
+                {
+                  "exercise": "dip",
+                  "dose": "3×8–10",
+                  "load": "+15–20 кг",
+                  "note": "RIR 1–2"
+                }
+              ]
+            },
+            {
+              "title": "Мышцы",
+              "items": [
+                {
+                  "exercise": "face-pull",
+                  "dose": "3×12–15"
+                },
+                {
+                  "exercise": "leg-curl",
+                  "dose": "3×10–12",
+                  "note": "медленная эксцентрика"
+                }
+              ]
+            },
+            {
+              "title": "Кор и санки",
+              "items": [
+                {
+                  "exercise": "pallof-press",
+                  "dose": "2×10 / сторона"
+                },
+                {
+                  "exercise": "side-plank",
+                  "dose": "2×30 с / сторона"
+                },
+                {
+                  "exercise": "sled-push",
+                  "dose": "3–4×15–20 м",
+                  "load": "~75 кг",
+                  "note": "умеренно, не спринт"
+                }
+              ],
+              "optional": true
+            },
+            {
+              "title": "Ходьба",
+              "items": [
+                {
+                  "exercise": "treadmill-walk",
+                  "dose": "40–50 мин",
+                  "note": "Комфортно, разговорный темп"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "n": 2,
+      "label": "Неделя 2",
+      "focus": "Jordan: много повторов с лёгкой гирей — темп ровный.",
+      "days": [
+        {
+          "day": "mon",
+          "title": "Присед + жим",
+          "blocks": [
+            {
+              "title": "Разминка и техника · рывок: Мышечный рывок",
+              "items": [
+                {
+                  "name": "Общая разминка",
+                  "dose": "5 мин",
+                  "note": "Пульс вверх, таз, голеностоп, плечи"
+                },
+                {
+                  "exercise": "muscle-snatch",
+                  "dose": "4×3",
+                  "load": "пустой гриф",
+                  "note": "с виса у бедра"
+                },
+                {
+                  "exercise": "snatch-balance",
+                  "dose": "3×3",
+                  "load": "палка"
+                }
+              ]
+            },
+            {
+              "title": "Сила",
+              "items": [
+                {
+                  "exercise": "back-squat",
+                  "dose": "4×5",
+                  "load": "~120–125 кг",
+                  "note": "RPE 7"
+                },
+                {
+                  "exercise": "bench-press",
+                  "dose": "4×6",
+                  "load": "~100 кг",
+                  "note": "RPE 7, пауза на груди"
+                }
+              ]
+            },
+            {
+              "title": "Мышцы",
+              "items": [
+                {
+                  "exercise": "pull-up",
+                  "dose": "4×6–8",
+                  "note": "RIR 1–2; с отягощением, когда 4×8 идут легко"
+                },
+                {
+                  "exercise": "chest-supported-row",
+                  "dose": "3×10–12",
+                  "note": "RIR 1–2"
+                },
+                {
+                  "exercise": "biceps-curl",
+                  "dose": "3×10–12",
+                  "note": "суперсет с разведениями"
+                },
+                {
+                  "exercise": "lateral-raise",
+                  "dose": "3×12–15",
+                  "note": "близко к отказу"
+                }
+              ]
+            },
+            {
+              "title": "Кор",
+              "items": [
+                {
+                  "exercise": "bird-dog",
+                  "dose": "2×6–8 / сторона"
+                },
+                {
+                  "exercise": "cable-crunch",
+                  "dose": "2×10–15"
+                }
+              ],
+              "optional": true
+            },
+            {
+              "title": "Ходьба",
+              "items": [
+                {
+                  "exercise": "treadmill-walk",
+                  "dose": "40–50 мин",
+                  "note": "Комфортно, разговорный темп"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "day": "wed",
+          "title": "Push Press + комплекс",
+          "blocks": [
+            {
+              "title": "Разминка и техника · толчок: Швунг толчковый",
+              "items": [
+                {
+                  "name": "Общая разминка",
+                  "dose": "8 мин",
+                  "note": "Плечи, грудной отдел, запястья"
+                },
+                {
+                  "exercise": "push-jerk",
+                  "dose": "5×2",
+                  "load": "до 40 кг"
+                }
+              ]
+            },
+            {
+              "title": "Сила",
+              "items": [
+                {
+                  "exercise": "push-press",
+                  "dose": "4×5",
+                  "load": "~55–60 кг",
+                  "note": "RPE 7"
+                },
+                {
+                  "exercise": "ring-row",
+                  "dose": "3×10–12",
+                  "note": "или тяга верхнего блока, RIR 1–2"
+                }
+              ]
+            },
+            {
+              "title": "Комплекс",
+              "items": [
+                {
+                  "complex": "jordan",
+                  "dose": "100/100/100/100, на время",
+                  "load": "мах 24 кг",
+                  "note": "Удобно раундами по 10"
+                }
+              ]
+            },
+            {
+              "title": "Кор и переноски",
+              "items": [
+                {
+                  "exercise": "farmers-walk",
+                  "dose": "3×20–25 м",
+                  "note": "тяжело, без потери осанки"
+                },
+                {
+                  "exercise": "dead-bug",
+                  "dose": "2×8 / сторона"
+                }
+              ],
+              "optional": true
+            },
+            {
+              "title": "Ходьба",
+              "items": [
+                {
+                  "exercise": "treadmill-walk",
+                  "dose": "40–50 мин",
+                  "note": "Комфортно, разговорный темп"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "day": "fri",
+          "title": "Становая + задняя цепь",
+          "blocks": [
+            {
+              "title": "Разминка и техника · взятие: Мышечное взятие",
+              "items": [
+                {
+                  "name": "Общая разминка",
+                  "dose": "5 мин",
+                  "note": "Тазобедренные, корпус"
+                },
+                {
+                  "exercise": "muscle-clean",
+                  "dose": "4×3",
+                  "load": "пустой гриф",
+                  "note": "с виса"
+                },
+                {
+                  "exercise": "clean-pull",
+                  "dose": "2×3",
+                  "load": "лёгкий вес",
+                  "note": "с виса"
+                }
+              ]
+            },
+            {
+              "title": "Сила",
+              "items": [
+                {
+                  "exercise": "deadlift",
+                  "dose": "4×4",
+                  "load": "~155–160 кг",
+                  "note": "RPE 7"
+                },
+                {
+                  "exercise": "dip",
+                  "dose": "3×8–10",
+                  "load": "+15–20 кг",
+                  "note": "RIR 1–2"
+                }
+              ]
+            },
+            {
+              "title": "Мышцы",
+              "items": [
+                {
+                  "exercise": "face-pull",
+                  "dose": "3×12–15"
+                },
+                {
+                  "exercise": "leg-curl",
+                  "dose": "3×10–12",
+                  "note": "медленная эксцентрика"
+                }
+              ]
+            },
+            {
+              "title": "Кор и санки",
+              "items": [
+                {
+                  "exercise": "pallof-press",
+                  "dose": "2×10 / сторона"
+                },
+                {
+                  "exercise": "side-plank",
+                  "dose": "2×30 с / сторона"
+                },
+                {
+                  "exercise": "sled-push",
+                  "dose": "3–4×15–20 м",
+                  "load": "~75 кг",
+                  "note": "умеренно, не спринт"
+                }
+              ],
+              "optional": true
+            },
+            {
+              "title": "Ходьба",
+              "items": [
+                {
+                  "exercise": "treadmill-walk",
+                  "dose": "40–50 мин",
+                  "note": "Комфортно, разговорный темп"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "n": 3,
+      "label": "Неделя 3",
+      "focus": "Helen: махи и подтягивания, бег в комфортном темпе.",
+      "days": [
+        {
+          "day": "mon",
+          "title": "Присед + жим",
+          "blocks": [
+            {
+              "title": "Разминка и техника · рывок: Рывок с виса",
+              "items": [
+                {
+                  "name": "Общая разминка",
+                  "dose": "5 мин",
+                  "note": "Пульс вверх, таз, голеностоп, плечи"
+                },
+                {
+                  "exercise": "hang-power-snatch",
+                  "dose": "5×2",
+                  "load": "пустой гриф",
+                  "note": "от середины бедра"
+                }
+              ]
+            },
+            {
+              "title": "Сила",
+              "items": [
+                {
+                  "exercise": "back-squat",
+                  "dose": "4×5",
+                  "load": "~120–125 кг",
+                  "note": "RPE 7"
+                },
+                {
+                  "exercise": "bench-press",
+                  "dose": "4×6",
+                  "load": "~100 кг",
+                  "note": "RPE 7, пауза на груди"
+                }
+              ]
+            },
+            {
+              "title": "Мышцы",
+              "items": [
+                {
+                  "exercise": "pull-up",
+                  "dose": "4×6–8",
+                  "note": "RIR 1–2; с отягощением, когда 4×8 идут легко"
+                },
+                {
+                  "exercise": "chest-supported-row",
+                  "dose": "3×10–12",
+                  "note": "RIR 1–2"
+                },
+                {
+                  "exercise": "biceps-curl",
+                  "dose": "3×10–12",
+                  "note": "суперсет с разведениями"
+                },
+                {
+                  "exercise": "lateral-raise",
+                  "dose": "3×12–15",
+                  "note": "близко к отказу"
+                }
+              ]
+            },
+            {
+              "title": "Кор",
+              "items": [
+                {
+                  "exercise": "bird-dog",
+                  "dose": "2×6–8 / сторона"
+                },
+                {
+                  "exercise": "cable-crunch",
+                  "dose": "2×10–15"
+                }
+              ],
+              "optional": true
+            },
+            {
+              "title": "Ходьба",
+              "items": [
+                {
+                  "exercise": "treadmill-walk",
+                  "dose": "40–50 мин",
+                  "note": "Комфортно, разговорный темп"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "day": "wed",
+          "title": "Push Press + комплекс",
+          "blocks": [
+            {
+              "title": "Разминка и техника · толчок: Ножницы",
+              "items": [
+                {
+                  "name": "Общая разминка",
+                  "dose": "8 мин",
+                  "note": "Плечи, грудной отдел, запястья"
+                },
+                {
+                  "exercise": "split-jerk",
+                  "dose": "5×2",
+                  "load": "без грифа → палка",
+                  "note": "шаг в ножницы, позиция приёма"
+                }
+              ]
+            },
+            {
+              "title": "Сила",
+              "items": [
+                {
+                  "exercise": "push-press",
+                  "dose": "4×5",
+                  "load": "~55–60 кг",
+                  "note": "RPE 7"
+                },
+                {
+                  "exercise": "ring-row",
+                  "dose": "3×10–12",
+                  "note": "или тяга верхнего блока, RIR 1–2"
+                }
+              ]
+            },
+            {
+              "title": "Комплекс",
+              "items": [
+                {
+                  "complex": "helen",
+                  "dose": "3 раунда, на время",
+                  "load": "мах 24–32 кг",
+                  "note": "Бег можно заменить 500 м гребли"
+                }
+              ]
+            },
+            {
+              "title": "Кор и переноски",
+              "items": [
+                {
+                  "exercise": "farmers-walk",
+                  "dose": "3×20–25 м",
+                  "note": "тяжело, без потери осанки"
+                },
+                {
+                  "exercise": "dead-bug",
+                  "dose": "2×8 / сторона"
+                }
+              ],
+              "optional": true
+            },
+            {
+              "title": "Ходьба",
+              "items": [
+                {
+                  "exercise": "treadmill-walk",
+                  "dose": "40–50 мин",
+                  "note": "Комфортно, разговорный темп"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "day": "fri",
+          "title": "Становая + задняя цепь",
+          "blocks": [
+            {
+              "title": "Разминка и техника · взятие: Взятие с виса",
+              "items": [
+                {
+                  "name": "Общая разминка",
+                  "dose": "5 мин",
+                  "note": "Тазобедренные, корпус"
+                },
+                {
+                  "exercise": "hang-power-clean",
+                  "dose": "5×2",
+                  "load": "пустой гриф",
+                  "note": "от середины бедра"
+                }
+              ]
+            },
+            {
+              "title": "Сила",
+              "items": [
+                {
+                  "exercise": "deadlift",
+                  "dose": "4×4",
+                  "load": "~155–160 кг",
+                  "note": "RPE 7"
+                },
+                {
+                  "exercise": "dip",
+                  "dose": "3×8–10",
+                  "load": "+15–20 кг",
+                  "note": "RIR 1–2"
+                }
+              ]
+            },
+            {
+              "title": "Мышцы",
+              "items": [
+                {
+                  "exercise": "face-pull",
+                  "dose": "3×12–15"
+                },
+                {
+                  "exercise": "leg-curl",
+                  "dose": "3×10–12",
+                  "note": "медленная эксцентрика"
+                }
+              ]
+            },
+            {
+              "title": "Кор и санки",
+              "items": [
+                {
+                  "exercise": "pallof-press",
+                  "dose": "2×10 / сторона"
+                },
+                {
+                  "exercise": "side-plank",
+                  "dose": "2×30 с / сторона"
+                },
+                {
+                  "exercise": "sled-push",
+                  "dose": "3–4×15–20 м",
+                  "load": "~75 кг",
+                  "note": "умеренно, не спринт"
+                }
+              ],
+              "optional": true
+            },
+            {
+              "title": "Ходьба",
+              "items": [
+                {
+                  "exercise": "treadmill-walk",
+                  "dose": "40–50 мин",
+                  "note": "Комфортно, разговорный темп"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "n": 4,
+      "label": "Неделя 4",
+      "focus": "ABC: силовой комплекс с двумя гирями — следи за строгим жимом.",
+      "days": [
+        {
+          "day": "mon",
+          "title": "Присед + жим",
+          "blocks": [
+            {
+              "title": "Разминка и техника · рывок: Выше колена",
+              "items": [
+                {
+                  "name": "Общая разминка",
+                  "dose": "5 мин",
+                  "note": "Пульс вверх, таз, голеностоп, плечи"
+                },
+                {
+                  "exercise": "hang-power-snatch",
+                  "dose": "5×2",
+                  "load": "лёгкий вес",
+                  "note": "с виса выше колена, удержание в оверхед-приседе"
+                }
+              ]
+            },
+            {
+              "title": "Сила",
+              "items": [
+                {
+                  "exercise": "back-squat",
+                  "dose": "4×5",
+                  "load": "~120–125 кг",
+                  "note": "RPE 7"
+                },
+                {
+                  "exercise": "bench-press",
+                  "dose": "4×6",
+                  "load": "~100 кг",
+                  "note": "RPE 7, пауза на груди"
+                }
+              ]
+            },
+            {
+              "title": "Мышцы",
+              "items": [
+                {
+                  "exercise": "pull-up",
+                  "dose": "4×6–8",
+                  "note": "RIR 1–2; с отягощением, когда 4×8 идут легко"
+                },
+                {
+                  "exercise": "chest-supported-row",
+                  "dose": "3×10–12",
+                  "note": "RIR 1–2"
+                },
+                {
+                  "exercise": "biceps-curl",
+                  "dose": "3×10–12",
+                  "note": "суперсет с разведениями"
+                },
+                {
+                  "exercise": "lateral-raise",
+                  "dose": "3×12–15",
+                  "note": "близко к отказу"
+                }
+              ]
+            },
+            {
+              "title": "Кор",
+              "items": [
+                {
+                  "exercise": "bird-dog",
+                  "dose": "2×6–8 / сторона"
+                },
+                {
+                  "exercise": "cable-crunch",
+                  "dose": "2×10–15"
+                }
+              ],
+              "optional": true
+            },
+            {
+              "title": "Ходьба",
+              "items": [
+                {
+                  "exercise": "treadmill-walk",
+                  "dose": "40–50 мин",
+                  "note": "Комфортно, разговорный темп"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "day": "wed",
+          "title": "Push Press + комплекс",
+          "blocks": [
+            {
+              "title": "Разминка и техника · толчок: Ножницы с грифом",
+              "items": [
+                {
+                  "name": "Общая разминка",
+                  "dose": "8 мин",
+                  "note": "Плечи, грудной отдел, запястья"
+                },
+                {
+                  "exercise": "behind-neck-split-jerk",
+                  "dose": "5×2",
+                  "load": "пустой гриф"
+                }
+              ]
+            },
+            {
+              "title": "Сила",
+              "items": [
+                {
+                  "exercise": "push-press",
+                  "dose": "4×5",
+                  "load": "~55–60 кг",
+                  "note": "RPE 7"
+                },
+                {
+                  "exercise": "ring-row",
+                  "dose": "3×10–12",
+                  "note": "или тяга верхнего блока, RIR 1–2"
+                }
+              ]
+            },
+            {
+              "title": "Комплекс",
+              "items": [
+                {
+                  "complex": "armor-building-complex",
+                  "dose": "EMOM 10 мин",
+                  "load": "2×20 кг",
+                  "note": "Раунд дольше 40 с — 2×16"
+                }
+              ]
+            },
+            {
+              "title": "Кор и переноски",
+              "items": [
+                {
+                  "exercise": "farmers-walk",
+                  "dose": "3×20–25 м",
+                  "note": "тяжело, без потери осанки"
+                },
+                {
+                  "exercise": "dead-bug",
+                  "dose": "2×8 / сторона"
+                }
+              ],
+              "optional": true
+            },
+            {
+              "title": "Ходьба",
+              "items": [
+                {
+                  "exercise": "treadmill-walk",
+                  "dose": "40–50 мин",
+                  "note": "Комфортно, разговорный темп"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "day": "fri",
+          "title": "Становая + задняя цепь",
+          "blocks": [
+            {
+              "title": "Разминка и техника · взятие: Выше колена",
+              "items": [
+                {
+                  "name": "Общая разминка",
+                  "dose": "5 мин",
+                  "note": "Тазобедренные, корпус"
+                },
+                {
+                  "exercise": "hang-power-clean",
+                  "dose": "5×2",
+                  "load": "лёгкий вес",
+                  "note": "с виса выше колена"
+                }
+              ]
+            },
+            {
+              "title": "Сила",
+              "items": [
+                {
+                  "exercise": "deadlift",
+                  "dose": "4×4",
+                  "load": "~155–160 кг",
+                  "note": "RPE 7"
+                },
+                {
+                  "exercise": "dip",
+                  "dose": "3×8–10",
+                  "load": "+15–20 кг",
+                  "note": "RIR 1–2"
+                }
+              ]
+            },
+            {
+              "title": "Мышцы",
+              "items": [
+                {
+                  "exercise": "face-pull",
+                  "dose": "3×12–15"
+                },
+                {
+                  "exercise": "leg-curl",
+                  "dose": "3×10–12",
+                  "note": "медленная эксцентрика"
+                }
+              ]
+            },
+            {
+              "title": "Кор и санки",
+              "items": [
+                {
+                  "exercise": "pallof-press",
+                  "dose": "2×10 / сторона"
+                },
+                {
+                  "exercise": "side-plank",
+                  "dose": "2×30 с / сторона"
+                },
+                {
+                  "exercise": "sled-push",
+                  "dose": "3–4×15–20 м",
+                  "load": "~75 кг",
+                  "note": "умеренно, не спринт"
+                }
+              ],
+              "optional": true
+            },
+            {
+              "title": "Ходьба",
+              "items": [
+                {
+                  "exercise": "treadmill-walk",
+                  "dose": "40–50 мин",
+                  "note": "Комфортно, разговорный темп"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "n": 5,
+      "label": "Неделя 5",
+      "focus": "Jackie: длинный и ровный, без рывков темпа.",
+      "days": [
+        {
+          "day": "mon",
+          "title": "Присед + жим",
+          "blocks": [
+            {
+              "title": "Разминка и техника · рывок: С пола",
+              "items": [
+                {
+                  "name": "Общая разминка",
+                  "dose": "5 мин",
+                  "note": "Пульс вверх, таз, голеностоп, плечи"
+                },
+                {
+                  "exercise": "power-snatch",
+                  "dose": "5×2",
+                  "load": "лёгкий вес"
+                }
+              ]
+            },
+            {
+              "title": "Сила",
+              "items": [
+                {
+                  "exercise": "back-squat",
+                  "dose": "4×5",
+                  "load": "~120–125 кг",
+                  "note": "RPE 7"
+                },
+                {
+                  "exercise": "bench-press",
+                  "dose": "4×6",
+                  "load": "~100 кг",
+                  "note": "RPE 7, пауза на груди"
+                }
+              ]
+            },
+            {
+              "title": "Мышцы",
+              "items": [
+                {
+                  "exercise": "pull-up",
+                  "dose": "4×6–8",
+                  "note": "RIR 1–2; с отягощением, когда 4×8 идут легко"
+                },
+                {
+                  "exercise": "chest-supported-row",
+                  "dose": "3×10–12",
+                  "note": "RIR 1–2"
+                },
+                {
+                  "exercise": "biceps-curl",
+                  "dose": "3×10–12",
+                  "note": "суперсет с разведениями"
+                },
+                {
+                  "exercise": "lateral-raise",
+                  "dose": "3×12–15",
+                  "note": "близко к отказу"
+                }
+              ]
+            },
+            {
+              "title": "Кор",
+              "items": [
+                {
+                  "exercise": "bird-dog",
+                  "dose": "2×6–8 / сторона"
+                },
+                {
+                  "exercise": "cable-crunch",
+                  "dose": "2×10–15"
+                }
+              ],
+              "optional": true
+            },
+            {
+              "title": "Ходьба",
+              "items": [
+                {
+                  "exercise": "treadmill-walk",
+                  "dose": "40–50 мин",
+                  "note": "Комфортно, разговорный темп"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "day": "wed",
+          "title": "Push Press + комплекс",
+          "blocks": [
+            {
+              "title": "Разминка и техника · толчок: От груди",
+              "items": [
+                {
+                  "name": "Общая разминка",
+                  "dose": "8 мин",
+                  "note": "Плечи, грудной отдел, запястья"
+                },
+                {
+                  "exercise": "split-jerk",
+                  "dose": "5×2",
+                  "load": "лёгкий вес"
+                }
+              ]
+            },
+            {
+              "title": "Сила",
+              "items": [
+                {
+                  "exercise": "push-press",
+                  "dose": "4×5",
+                  "load": "~55–60 кг",
+                  "note": "RPE 7"
+                },
+                {
+                  "exercise": "ring-row",
+                  "dose": "3×10–12",
+                  "note": "или тяга верхнего блока, RIR 1–2"
+                }
+              ]
+            },
+            {
+              "title": "Комплекс",
+              "items": [
+                {
+                  "complex": "jackie",
+                  "dose": "на время",
+                  "load": "штанга 20 кг",
+                  "note": "Трастеры можно дробить"
+                }
+              ]
+            },
+            {
+              "title": "Кор и переноски",
+              "items": [
+                {
+                  "exercise": "farmers-walk",
+                  "dose": "3×20–25 м",
+                  "note": "тяжело, без потери осанки"
+                },
+                {
+                  "exercise": "dead-bug",
+                  "dose": "2×8 / сторона"
+                }
+              ],
+              "optional": true
+            },
+            {
+              "title": "Ходьба",
+              "items": [
+                {
+                  "exercise": "treadmill-walk",
+                  "dose": "40–50 мин",
+                  "note": "Комфортно, разговорный темп"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "day": "fri",
+          "title": "Становая + задняя цепь",
+          "blocks": [
+            {
+              "title": "Разминка и техника · взятие: С пола",
+              "items": [
+                {
+                  "name": "Общая разминка",
+                  "dose": "5 мин",
+                  "note": "Тазобедренные, корпус"
+                },
+                {
+                  "exercise": "power-clean",
+                  "dose": "5×2",
+                  "load": "лёгкий вес"
+                }
+              ]
+            },
+            {
+              "title": "Сила",
+              "items": [
+                {
+                  "exercise": "deadlift",
+                  "dose": "4×4",
+                  "load": "~155–160 кг",
+                  "note": "RPE 7"
+                },
+                {
+                  "exercise": "dip",
+                  "dose": "3×8–10",
+                  "load": "+15–20 кг",
+                  "note": "RIR 1–2"
+                }
+              ]
+            },
+            {
+              "title": "Мышцы",
+              "items": [
+                {
+                  "exercise": "face-pull",
+                  "dose": "3×12–15"
+                },
+                {
+                  "exercise": "leg-curl",
+                  "dose": "3×10–12",
+                  "note": "медленная эксцентрика"
+                }
+              ]
+            },
+            {
+              "title": "Кор и санки",
+              "items": [
+                {
+                  "exercise": "pallof-press",
+                  "dose": "2×10 / сторона"
+                },
+                {
+                  "exercise": "side-plank",
+                  "dose": "2×30 с / сторона"
+                },
+                {
+                  "exercise": "sled-push",
+                  "dose": "3–4×15–20 м",
+                  "load": "~75 кг",
+                  "note": "умеренно, не спринт"
+                }
+              ],
+              "optional": true
+            },
+            {
+              "title": "Ходьба",
+              "items": [
+                {
+                  "exercise": "treadmill-walk",
+                  "dose": "40–50 мин",
+                  "note": "Комфортно, разговорный темп"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "n": 6,
+      "label": "Неделя 6",
+      "focus": "Fran: короткий и интенсивный, но без отказа. Последняя нагрузочная неделя.",
+      "days": [
+        {
+          "day": "mon",
+          "title": "Присед + жим",
+          "blocks": [
+            {
+              "title": "Разминка и техника · рывок: Связка",
+              "items": [
+                {
+                  "name": "Общая разминка",
+                  "dose": "5 мин",
+                  "note": "Пульс вверх, таз, голеностоп, плечи"
+                },
+                {
+                  "exercise": "power-snatch",
+                  "dose": "5×(1+2)",
+                  "load": "лёгкий вес",
+                  "note": "силовой рывок + 2 оверхед-приседа"
+                }
+              ]
+            },
+            {
+              "title": "Сила",
+              "items": [
+                {
+                  "exercise": "back-squat",
+                  "dose": "4×5",
+                  "load": "~120–125 кг",
+                  "note": "RPE 7"
+                },
+                {
+                  "exercise": "bench-press",
+                  "dose": "4×6",
+                  "load": "~100 кг",
+                  "note": "RPE 7, пауза на груди"
+                }
+              ]
+            },
+            {
+              "title": "Мышцы",
+              "items": [
+                {
+                  "exercise": "pull-up",
+                  "dose": "4×6–8",
+                  "note": "RIR 1–2; с отягощением, когда 4×8 идут легко"
+                },
+                {
+                  "exercise": "chest-supported-row",
+                  "dose": "3×10–12",
+                  "note": "RIR 1–2"
+                },
+                {
+                  "exercise": "biceps-curl",
+                  "dose": "3×10–12",
+                  "note": "суперсет с разведениями"
+                },
+                {
+                  "exercise": "lateral-raise",
+                  "dose": "3×12–15",
+                  "note": "близко к отказу"
+                }
+              ]
+            },
+            {
+              "title": "Кор",
+              "items": [
+                {
+                  "exercise": "bird-dog",
+                  "dose": "2×6–8 / сторона"
+                },
+                {
+                  "exercise": "cable-crunch",
+                  "dose": "2×10–15"
+                }
+              ],
+              "optional": true
+            },
+            {
+              "title": "Ходьба",
+              "items": [
+                {
+                  "exercise": "treadmill-walk",
+                  "dose": "40–50 мин",
+                  "note": "Комфортно, разговорный темп"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "day": "wed",
+          "title": "Push Press + комплекс",
+          "blocks": [
+            {
+              "title": "Разминка и техника · толчок: Связка",
+              "items": [
+                {
+                  "name": "Общая разминка",
+                  "dose": "8 мин",
+                  "note": "Плечи, грудной отдел, запястья"
+                },
+                {
+                  "exercise": "hang-power-clean",
+                  "dose": "5×(1+1)",
+                  "load": "лёгкий вес",
+                  "note": "взятие с виса + толчок в ножницы"
+                }
+              ]
+            },
+            {
+              "title": "Сила",
+              "items": [
+                {
+                  "exercise": "push-press",
+                  "dose": "4×5",
+                  "load": "~55–60 кг",
+                  "note": "RPE 7"
+                },
+                {
+                  "exercise": "ring-row",
+                  "dose": "3×10–12",
+                  "note": "или тяга верхнего блока, RIR 1–2"
+                }
+              ]
+            },
+            {
+              "title": "Комплекс",
+              "items": [
+                {
+                  "complex": "fran",
+                  "dose": "21-15-9",
+                  "load": "42,5 кг",
+                  "note": "Ровный темп, без отказа в подтягиваниях"
+                }
+              ]
+            },
+            {
+              "title": "Кор и переноски",
+              "items": [
+                {
+                  "exercise": "farmers-walk",
+                  "dose": "3×20–25 м",
+                  "note": "тяжело, без потери осанки"
+                },
+                {
+                  "exercise": "dead-bug",
+                  "dose": "2×8 / сторона"
+                }
+              ],
+              "optional": true
+            },
+            {
+              "title": "Ходьба",
+              "items": [
+                {
+                  "exercise": "treadmill-walk",
+                  "dose": "40–50 мин",
+                  "note": "Комфортно, разговорный темп"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "day": "fri",
+          "title": "Становая + задняя цепь",
+          "blocks": [
+            {
+              "title": "Разминка и техника · взятие: Связка",
+              "items": [
+                {
+                  "name": "Общая разминка",
+                  "dose": "5 мин",
+                  "note": "Тазобедренные, корпус"
+                },
+                {
+                  "exercise": "power-clean",
+                  "dose": "5×(1+1)",
+                  "load": "лёгкий вес",
+                  "note": "силовое взятие + швунг толчковый"
+                }
+              ]
+            },
+            {
+              "title": "Сила",
+              "items": [
+                {
+                  "exercise": "deadlift",
+                  "dose": "4×4",
+                  "load": "~155–160 кг",
+                  "note": "RPE 7"
+                },
+                {
+                  "exercise": "dip",
+                  "dose": "3×8–10",
+                  "load": "+15–20 кг",
+                  "note": "RIR 1–2"
+                }
+              ]
+            },
+            {
+              "title": "Мышцы",
+              "items": [
+                {
+                  "exercise": "face-pull",
+                  "dose": "3×12–15"
+                },
+                {
+                  "exercise": "leg-curl",
+                  "dose": "3×10–12",
+                  "note": "медленная эксцентрика"
+                }
+              ]
+            },
+            {
+              "title": "Кор и санки",
+              "items": [
+                {
+                  "exercise": "pallof-press",
+                  "dose": "2×10 / сторона"
+                },
+                {
+                  "exercise": "side-plank",
+                  "dose": "2×30 с / сторона"
+                },
+                {
+                  "exercise": "sled-push",
+                  "dose": "3–4×15–20 м",
+                  "load": "~75 кг",
+                  "note": "умеренно, не спринт"
+                }
+              ],
+              "optional": true
+            },
+            {
+              "title": "Ходьба",
+              "items": [
+                {
+                  "exercise": "treadmill-walk",
+                  "dose": "40–50 мин",
+                  "note": "Комфортно, разговорный темп"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "n": 7,
+      "label": "Разгрузка",
+      "focus": "Разгрузка: объём примерно вдвое меньше, RPE 3–4, без комплексов и санок.",
+      "deload": true,
+      "days": [
+        {
+          "day": "mon",
+          "title": "Лёгкая сила",
+          "blocks": [
+            {
+              "title": "Техника рывка",
+              "items": [
+                {
+                  "name": "Ступень, на которой остановился в W6",
+                  "dose": "10–12 мин"
+                }
+              ]
+            },
+            {
+              "title": "Лёгкая сила",
+              "items": [
+                {
+                  "exercise": "back-squat",
+                  "dose": "2×3",
+                  "load": "85 кг",
+                  "note": "RPE 3–4"
+                },
+                {
+                  "exercise": "bench-press",
+                  "dose": "2×4",
+                  "load": "70 кг",
+                  "note": "RPE 3–4"
+                },
+                {
+                  "exercise": "pull-up",
+                  "dose": "2×5",
+                  "note": "далеко от отказа"
+                }
+              ]
+            },
+            {
+              "title": "Ходьба",
+              "items": [
+                {
+                  "exercise": "treadmill-walk",
+                  "dose": "40 мин",
+                  "note": "легко"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "day": "wed",
+          "title": "Лёгкая техника",
+          "blocks": [
+            {
+              "title": "Техника толчка",
+              "items": [
+                {
+                  "name": "Ступень W6, лёгкий вес",
+                  "dose": "10–12 мин"
+                }
+              ]
+            },
+            {
+              "title": "Лёгкая сила",
+              "items": [
+                {
+                  "exercise": "push-press",
+                  "dose": "2×4",
+                  "load": "40 кг",
+                  "note": "RPE 3–4"
+                },
+                {
+                  "exercise": "ring-row",
+                  "dose": "2×10"
+                },
+                {
+                  "exercise": "kb-swing",
+                  "dose": "3×10",
+                  "load": "24 кг",
+                  "note": "вместо комплекса"
+                }
+              ]
+            },
+            {
+              "title": "Ходьба",
+              "items": [
+                {
+                  "exercise": "treadmill-walk",
+                  "dose": "40 мин",
+                  "note": "легко"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "day": "fri",
+          "title": "Лёгкая становая",
+          "blocks": [
+            {
+              "title": "Техника взятия",
+              "items": [
+                {
+                  "name": "Ступень W6",
+                  "dose": "10–12 мин"
+                }
+              ]
+            },
+            {
+              "title": "Лёгкая сила",
+              "items": [
+                {
+                  "exercise": "deadlift",
+                  "dose": "2×3",
+                  "load": "110 кг",
+                  "note": "RPE 3–4"
+                },
+                {
+                  "exercise": "dip",
+                  "dose": "2×6",
+                  "load": "собственный вес"
+                }
+              ]
+            },
+            {
+              "title": "Ходьба",
+              "items": [
+                {
+                  "exercise": "treadmill-walk",
+                  "dose": "40 мин",
+                  "note": "легко, без санок"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
