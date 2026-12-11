@@ -72,3 +72,10 @@ dialog::backdrop { background: rgb(0 0 0 / .45); }
 dialog form { padding: 0 18px 18px; }
 .close { width: 100%; min-height: 44px; border: 1px solid var(--line); background: var(--soft); border-radius: 10px; font-weight: 700; cursor: pointer; }
 .yt { display: inline-block; margin-top: 10px; font-weight: 700; color: var(--brick); }
+
+.start { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; margin: 0 0 14px; }
+.start label { display: flex; align-items: center; gap: 8px; font-weight: 700; }
+.start input { padding: 8px 10px; min-height: 44px; border: 1px solid var(--line); border-radius: 10px; background: var(--panel); }
+.chip.now:not(.on) { border-color: var(--brick); color: var(--brick); }
+.card.today { border-color: var(--brick); box-shadow: 0 0 0 2px var(--brick); scroll-margin-top: 120px; }
+.badge { background: var(--brick); color: #fff; border-radius: 6px; padding: 1px 6px; }

@@ -64,30 +64,74 @@ function itemHtml(i) {
   return `<div class="it"><b>${name} · ${esc(i.dose)}</b><span>${[i.load, i.note].filter(Boolean).map(esc).join(' · ')}</span></div>`;
 }
 
+const DAY_KEYS = ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'];
+const DAY_MS = 864e5;
+const weekPick = new Map(); // ручной выбор недели — только до перезапуска приложения
+const midnight = (d) => new Date(d.getFullYear(), d.getMonth(), d.getDate());
+const parseDate = (s) => { const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(s ?? ''); return m ? new Date(+m[1], +m[2] - 1, +m[3]) : null; };
+
+// Где мы в макроцикле сегодня: номер недели и ключ дня, либо до старта / после конца.
+function today(mc, startStr, now = new Date()) {
+  const date = parseDate(startStr);
+  if (!date) return null;
+  const start = new Date(date.getFullYear(), date.getMonth(), date.getDate() - (date.getDay() + 6) % 7); // неделя начинается с понедельника
+  const diff = Math.round((midnight(now) - start) / DAY_MS);
+  if (diff < 0) return { state: 'before', days: -diff };
+  const n = mc.weeks[0].n + Math.floor(diff / 7);
+  if (!mc.weeks.some((w) => w.n === n)) return { state: 'after' };
+  return { state: 'on', n, day: DAY_KEYS[now.getDay()] };
+}
+
+// Карточка, которую подсвечиваем: тренировка сегодня, иначе ближайшая следующая на этой неделе.
+function targetDay(wk, day) {
+  const order = ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'];
+  const i = order.indexOf(day);
+  const exact = wk.days.find((d) => d.day === day);
+  if (exact) return { day: exact.day, label: 'Сегодня' };
+  const next = wk.days.find((d) => order.indexOf(d.day) > i);
+  return next ? { day: next.day, label: 'Следующая' } : null;
+}
+
 async function renderPlan() {
   const macroId = store.get('macro', MACROS[0]?.id);
   const meta = MACROS.find((m) => m.id === macroId) ?? MACROS[0];
   if (!meta) { view.innerHTML = '<p class="muted">Макроциклов пока нет.</p>'; return; }
   if (!macroCache.has(meta.id)) macroCache.set(meta.id, await load('data/macrocycles/' + meta.file));
   const mc = macroCache.get(meta.id);
-  let n = store.get('week.' + mc.id, 1);
+  const start = store.get('start.' + mc.id, '');
+  const t = today(mc, start);
+  let n = weekPick.get(mc.id) ?? (t?.state === 'on' ? t.n : store.get('week.' + mc.id, 1));
   if (!mc.weeks.some((w) => w.n === n)) n = mc.weeks[0].n;
   const wk = mc.weeks.find((w) => w.n === n);
+  const cur = t?.state === 'on' ? targetDay(mc.weeks.find((w) => w.n === t.n), t.day) : null;
+  const hl = t?.state === 'on' && t.n === n ? cur : null;
   document.getElementById('title').textContent = mc.title;
+
+  const status = !t ? 'Укажи дату старта — неделя и день будут выбираться сами.'
+    : t.state === 'before' ? `До старта ${t.days} дн.`
+    : t.state === 'after' ? 'Макроцикл завершён.'
+    : `Сейчас W${t.n}, ${DAY[t.day].toLowerCase()}${cur ? '' : ' — на этой неделе тренировок больше нет'}.`;
 
   view.innerHTML = `
     ${MACROS.length > 1 ? `<div class="bar"><select id="macro" aria-label="Макроцикл">${MACROS.map((m) => `<option value="${esc(m.id)}"${m.id === mc.id ? ' selected' : ''}>${esc(m.title)}</option>`).join('')}</select></div>` : ''}
     <details class="principles"><summary>${esc(mc.goal)}</summary><dl>${(mc.principles ?? []).map((p) => `<dt>${esc(p.title)}</dt><dd>${esc(p.text)}</dd>`).join('')}</dl></details>
-    <div class="bar" id="weeks">${mc.weeks.map((w) => `<button class="chip${w.n === n ? ' on' : ''}" data-week="${w.n}">${w.deload ? 'W' + w.n + ' · разгрузка' : 'W' + w.n}</button>`).join('')}</div>
+    <div class="start"><label>Старт макроцикла <input type="date" id="start" value="${esc(start)}"></label><span class="muted">${esc(status)}</span></div>
+    <div class="bar" id="weeks">${mc.weeks.map((w) => `<button class="chip${w.n === n ? ' on' : ''}${t?.state === 'on' && w.n === t.n ? ' now' : ''}" data-week="${w.n}" aria-pressed="${w.n === n}">${w.deload ? 'W' + w.n + ' · разгрузка' : 'W' + w.n}</button>`).join('')}</div>
     <div class="focus"><h2>${esc(wk.label)}</h2><p>${esc(wk.focus)}</p></div>
-    <div class="days">${wk.days.map((d) => `<article class="card"><header><small>${esc(DAY[d.day] ?? d.day)}</small><h3>${esc(d.title)}</h3></header>
+    <div class="days">${wk.days.map((d) => `<article class="card${hl?.day === d.day ? ' today' : ''}"${hl?.day === d.day ? ' id="today"' : ''}><header><small>${esc(DAY[d.day] ?? d.day)}${hl?.day === d.day ? ` · <span class="badge">${hl.label}</span>` : ''}</small><h3>${esc(d.title)}</h3></header>
       ${d.blocks.map((b) => `<div class="blk${b.optional ? ' opt' : ''}"><h4>${esc(b.title)}</h4>${b.items.map(itemHtml).join('')}</div>`).join('')}</article>`).join('')}</div>`;
 
   view.querySelector('#weeks').addEventListener('click', (e) => {
     const b = e.target.closest('[data-week]');
-    if (b) { store.set('week.' + mc.id, Number(b.dataset.week)); renderPlan(); }
+    if (b) { const w = Number(b.dataset.week); weekPick.set(mc.id, w); store.set('week.' + mc.id, w); renderPlan(); }
+  });
+  view.querySelector('#start').addEventListener('change', (e) => {
+    store.set('start.' + mc.id, parseDate(e.target.value) ? e.target.value : '');
+    weekPick.delete(mc.id);
+    renderPlan();
   });
   view.querySelector('#macro')?.addEventListener('change', (e) => { store.set('macro', e.target.value); renderPlan(); });
+  if (hl && !weekPick.has(mc.id) && matchMedia('(max-width: 900px)').matches) view.querySelector('#today')?.scrollIntoView({ block: 'start' });
 }
 
 function renderComplexes() {
