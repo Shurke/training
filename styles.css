@@ -204,3 +204,25 @@ dialog::backdrop { background: rgb(20 18 16 / .38); animation: fade .14s linear;
 
 .skeleton { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); }
 .skeleton i { height: 320px; border-radius: var(--r); background: var(--panel); box-shadow: var(--sh-1); opacity: .6; }
+
+/* Командная палитра. */
+.search-btn { color: var(--mut); padding: 0 8px 0 10px; }
+.search-btn span { margin-right: 18px; }
+@media (max-width: 600px) { .search-btn { width: 36px; padding: 0; } .search-btn span, .search-btn .kbd { display: none; } }
+.palette { width: min(640px, calc(100vw - 24px)); margin: 12vh auto auto; max-height: min(70vh, 560px); border-radius: 14px; }
+.palette[open] { animation: pop .12s var(--ease); }
+@media (max-width: 600px) { .palette { width: calc(100vw - 16px); max-width: none; margin: calc(env(safe-area-inset-top) + 8px) auto auto; border-radius: 14px; max-height: 70dvh; } .palette[open] { animation: pop .12s var(--ease); } .pal-foot { display: none !important; } }
+.pal-input { display: flex; align-items: center; gap: 10px; padding: 0 16px; border-bottom: 1px solid var(--line); color: var(--mut); }
+.pal-input input { flex: 1; min-height: 52px; border: 0; outline: 0; background: none; font-size: 17px; color: var(--ink); }
+.pal-input svg { width: 20px; height: 20px; }
+.pal-list { overflow-y: auto; overscroll-behavior: contain; padding: 6px; scroll-padding: 6px; }
+.pal-group { padding: 10px 10px 4px; font-size: 12px; font-weight: 600; color: var(--mut); }
+.pal-item { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 40px; padding: 6px 10px; border: 0; border-radius: 8px; background: none; text-align: left; }
+.pal-item svg { color: var(--mut); }
+.pal-item b { font-weight: 500; flex: none; max-width: 60%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pal-item span { flex: 1; font-size: 13px; color: var(--mut); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pal-item mark { background: none; color: var(--brick); font-weight: 600; }
+.pal-item[aria-selected="true"] { background: var(--sunken); box-shadow: inset 0 0 0 1px var(--line); }
+.pal-item[aria-selected="true"] svg { color: var(--brick); }
+.pal-foot { display: flex; gap: 16px; padding: 8px 14px; border-top: 1px solid var(--line); font-size: 12px; color: var(--mut); background: var(--sunken); }
+.pal-foot span { display: inline-flex; align-items: center; gap: 4px; }

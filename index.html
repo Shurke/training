@@ -42,7 +42,7 @@
   <div class="main">
     <header class="toolbar">
       <h1 id="title">Тренировки</h1>
-      <div class="tools" id="tools"></div>
+      <div class="tools" id="tools"><button class="btn search-btn" id="open-palette" aria-label="Поиск" aria-keyshortcuts="Meta+K Control+K"><svg><use href="#i-search"/></svg><span>Поиск</span><kbd class="kbd" id="kbd-k">⌘K</kbd></button></div>
     </header>
     <main id="view"><div class="skeleton" aria-hidden="true"><i></i><i></i><i></i></div></main>
   </div>
@@ -50,6 +50,11 @@
 <dialog id="sheet" aria-labelledby="sheet-title">
   <header class="sheet-head"><button id="sheet-back" class="back" hidden><svg><use href="#i-left"/></svg><span></span></button><span id="sheet-title" class="sheet-crumb"></span><form method="dialog"><button class="icon-btn" aria-label="Закрыть"><svg><use href="#i-x"/></svg></button></form></header>
   <div id="sheet-body"></div>
+</dialog>
+<dialog id="palette" class="palette" aria-label="Поиск">
+  <label class="pal-input"><svg><use href="#i-search"/></svg><input id="pal-q" type="text" placeholder="Найти комплекс, упражнение или неделю" autocomplete="off" spellcheck="false" role="combobox" aria-expanded="true" aria-controls="pal-list" aria-autocomplete="list"></label>
+  <div id="pal-list" class="pal-list" role="listbox"></div>
+  <footer class="pal-foot"><span><kbd class="kbd">↑</kbd><kbd class="kbd">↓</kbd> выбор</span><span><kbd class="kbd">↵</kbd> открыть</span><span><kbd class="kbd">esc</kbd> закрыть</span></footer>
 </dialog>
 </body>
 </html>

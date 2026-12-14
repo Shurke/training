@@ -167,6 +167,7 @@ async function renderPlan() {
   let n = weekPick.get(mc.id) ?? (t?.state === 'on' ? t.n : store.get('week.' + mc.id, 1));
   if (!mc.weeks.some((w) => w.n === n)) n = mc.weeks[0].n;
   Object.assign(plan, { mc, t, n });
+  palIndex = null;
   const cur = t?.state === 'on' ? targetDay(mc.weeks.find((w) => w.n === t.n), t.day) : null;
   TITLES.plan = mc.title;
   if (currentTab === 'plan') title.textContent = mc.title;
@@ -255,6 +256,109 @@ function buildExercises() {
       <span>${esc(e.name_en)} · ${esc(CATEGORY[e.category] ?? e.category)}</span>${e.skill === 'basic' ? '' : `<span class="tags"><span class="tag${e.skill === 'advanced' ? ' warn' : ''}">${esc(SKILL[e.skill])}</span></span>`}</button>`,
   });
 }
+
+/* ---------- Командная палитра: ⌘K или / — переход к чему угодно с клавиатуры ---------- */
+
+const palette = $('#palette');
+const palQ = $('#pal-q');
+const palList = $('#pal-list');
+const norm = (s) => s.toLowerCase().replaceAll('ё', 'е');
+let palIndex = null;
+let palHits = [];
+let palSel = 0;
+
+function buildPalIndex() {
+  const out = [
+    ...[['plan', 'План', 'plan'], ['complexes', 'Комплексы', 'cx'], ['exercises', 'Упражнения', 'ex']].map(([tab, name, ic]) => ({ group: 'Разделы', name, sub: '', icon: ic, go: () => { location.hash = tab; } })),
+    ...(plan.mc?.weeks ?? []).map((w) => ({ group: 'Недели', name: `W${w.n} · ${w.label}`, sub: w.focus, icon: 'plan', go: () => goWeek(w.n) })),
+    ...[...CX.values()].map((c) => ({ group: 'Комплексы', name: c.name, sub: cxSummary(c), extra: (c.aliases ?? []).join(' '), icon: 'cx', go: () => openItem('cx', c.id) })),
+    ...[...EX.values()].map((e) => ({ group: 'Упражнения', name: e.name, sub: e.name_en, icon: 'ex', go: () => openItem('ex', e.id) })),
+  ];
+  for (const it of out) { it.n = norm(it.name); it.h = norm(`${it.name} ${it.sub} ${it.extra ?? ''}`); }
+  return out;
+}
+
+// Ранжирование: начало названия, затем начало слова, затем любое вхождение.
+function palSearch(q) {
+  if (!q) return palIndex.filter((it) => it.group === 'Разделы' || it.group === 'Недели');
+  const scored = [];
+  for (const it of palIndex) {
+    const i = it.n.indexOf(q);
+    const score = i === 0 ? 0 : i > 0 && /[\s(«-]/.test(it.n[i - 1]) ? 1 : i > 0 ? 2 : it.h.includes(q) ? 3 : -1;
+    if (score >= 0) scored.push([score, it]);
+  }
+  // Группы выводим по лучшему совпадению в каждой, внутри группы — по рангу.
+  const groups = new Map();
+  for (const [, it] of scored.sort((x, y) => x[0] - y[0]).slice(0, 60)) {
+    if (!groups.has(it.group)) groups.set(it.group, []);
+    groups.get(it.group).push(it);
+  }
+  return [...groups.values()].flat();
+}
+
+function hl(name, q) {
+  const i = q ? norm(name).indexOf(q) : -1;
+  return i < 0 ? esc(name) : `${esc(name.slice(0, i))}<mark>${esc(name.slice(i, i + q.length))}</mark>${esc(name.slice(i + q.length))}`;
+}
+
+function palRender() {
+  const q = norm(palQ.value.trim());
+  palHits = palSearch(q);
+  palSel = 0;
+  let group = '';
+  palList.innerHTML = palHits.length ? palHits.map((it, i) => `${it.group !== group ? `<div class="pal-group">${(group = it.group)}</div>` : ''}<button class="pal-item" role="option" id="pal-${i}" data-i="${i}" aria-selected="${i === 0}" tabindex="-1">${icon(it.icon)}<b>${hl(it.name, q)}</b><span>${esc(it.sub)}</span></button>`).join('') : '<p class="empty">Ничего не найдено</p>';
+  palQ.setAttribute('aria-activedescendant', palHits.length ? 'pal-0' : '');
+}
+
+function palMove(i) {
+  if (!palHits.length) return;
+  palList.querySelector(`#pal-${palSel}`)?.setAttribute('aria-selected', 'false');
+  palSel = (i + palHits.length) % palHits.length;
+  const el = palList.querySelector(`#pal-${palSel}`);
+  el.setAttribute('aria-selected', 'true');
+  el.scrollIntoView({ block: 'nearest' });
+  palQ.setAttribute('aria-activedescendant', el.id);
+}
+
+function palPick(i) {
+  const it = palHits[i];
+  if (!it) return;
+  palette.close();
+  it.go();
+}
+
+function openPalette() {
+  if (palette.open) { palQ.select(); return; }
+  if (!palIndex) palIndex = buildPalIndex();
+  palQ.value = '';
+  palRender();
+  palette.showModal();
+  palQ.focus();
+}
+
+function goWeek(n) {
+  if (location.hash.slice(1).split('/')[0] !== 'plan') location.hash = 'plan';
+  if (!plan.mc) return;
+  weekPick.set(plan.mc.id, n);
+  store.set('week.' + plan.mc.id, n);
+  showWeek(n);
+}
+
+palQ.addEventListener('input', palRender);
+palQ.addEventListener('keydown', (e) => {
+  if (e.key === 'ArrowDown') { e.preventDefault(); palMove(palSel + 1); }
+  else if (e.key === 'ArrowUp') { e.preventDefault(); palMove(palSel - 1); }
+  else if (e.key === 'Enter') { e.preventDefault(); palPick(palSel); }
+});
+palList.addEventListener('pointermove', (e) => { const b = e.target.closest('[data-i]'); if (b && +b.dataset.i !== palSel) palMove(+b.dataset.i); });
+palList.addEventListener('click', (e) => { const b = e.target.closest('[data-i]'); if (b) palPick(+b.dataset.i); });
+palette.addEventListener('click', (e) => { if (e.target === palette) palette.close(); });
+$('#open-palette').addEventListener('click', openPalette);
+if (!/Mac|iPhone|iPad/.test(navigator.platform)) $('#kbd-k').textContent = 'Ctrl K';
+
+document.addEventListener('keydown', (e) => {
+  if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); openPalette(); }
+});
 
 /* ---------- Маршрутизация: экраны живут в DOM, переключение — смена hidden ---------- */
 
