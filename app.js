@@ -192,13 +192,48 @@ function dayProgress(n, d) {
 }
 const progHtml = ({ total, done }) => `<span class="prog${done === total ? ' full' : ''}" style="--p:${total ? done / total : 0}" role="img" aria-label="Выполнено ${done} из ${total}" title="Выполнено без опциональных блоков">${done === total ? icon('check') : ''}${done}/${total}</span>`;
 
+// Объём недели: рабочие подходы обязательных блоков по группам движений, с разницей к прошлой неделе.
+const VOL_GROUPS = [
+  ['Присед', ['squat', 'squat-push', 'lunge']],
+  ['Задняя цепь', ['hinge', 'hinge-pull', 'knee-flexion']],
+  ['Жимы', ['push-horizontal', 'push-vertical', 'push-legs']],
+  ['Тяги', ['pull-horizontal', 'pull-vertical', 'pull-push']],
+  ['Руки и плечи', ['elbow-flexion', 'shoulder-abduction']],
+  ['Кор', ['core', 'core-flexion', 'carry']],
+];
+const PATTERN_GROUP = new Map(VOL_GROUPS.flatMap(([g, ps]) => ps.map((p) => [p, g])));
+const volCache = new Map();
+function weekVolume(wk) {
+  if (volCache.has(wk)) return volCache.get(wk);
+  const v = Object.fromEntries(VOL_GROUPS.map(([g]) => [g, 0]));
+  for (const d of wk.days) for (const b of d.blocks) {
+    if (b.optional || /разминк/i.test(b.title)) continue;
+    for (const i of b.items) {
+      const g = PATTERN_GROUP.get(EX.get(i.exercise)?.pattern);
+      const sets = /^(\d+)\s*[×x]/.exec(i.dose ?? '');
+      if (g && sets) v[g] += +sets[1];
+    }
+  }
+  volCache.set(wk, v);
+  return v;
+}
+function volumeHtml(wk, prevWk) {
+  const v = weekVolume(wk);
+  const p = prevWk && weekVolume(prevWk);
+  return `<dl class="vol" aria-label="Рабочие подходы за неделю">${VOL_GROUPS.filter(([g]) => v[g]).map(([g]) => {
+    const d = p ? v[g] - p[g] : 0;
+    return `<div><dt>${g}</dt><dd>${v[g]}${d ? `<small class="${d > 0 ? 'up' : 'dn'}">${d > 0 ? '+' : '−'}${Math.abs(d)}</small>` : ''}</dd></div>`;
+  }).join('')}</dl>`;
+}
+
 function weekHtml() {
   const { mc, t, n } = plan;
   log.use(mc.id);
   const wk = mc.weeks.find((w) => w.n === n);
   const cur = t?.state === 'on' ? targetDay(mc.weeks.find((w) => w.n === t.n), t.day) : null;
   const hl = t?.state === 'on' && t.n === n ? cur : null;
-  return `<div class="focus"><h2>${esc(wk.label)}</h2><p>${esc(wk.focus)}</p></div>
+  const prevWk = mc.weeks[mc.weeks.indexOf(wk) - 1];
+  return `<div class="focus"><div class="focus-text"><h2>${esc(wk.label)}</h2><p>${esc(wk.focus)}</p></div>${volumeHtml(wk, prevWk)}</div>
     <div class="days">${wk.days.map((d) => `<article class="card${hl?.day === d.day ? ' today' : ''}" data-day="${d.day}" aria-label="${esc(DAY[d.day] ?? d.day)}: ${esc(d.title)}"${hl?.day === d.day ? ' id="today"' : ''}><header><div><span class="day">${esc(DAY[d.day] ?? d.day)}${hl?.day === d.day ? `<span class="badge">${hl.label}</span>` : ''}</span><h3>${esc(d.title)}</h3></div>${progHtml(dayProgress(n, d))}</header>
       ${d.blocks.map((b, bi) => `<div class="blk${b.optional ? ' opt' : ''}"><h4>${esc(b.title)}</h4>${b.items.map((i, ii) => itemHtml(i, `${n}/${d.day}/${bi}/${ii}`, n, d.day)).join('')}</div>`).join('')}</article>`).join('')}</div>`;
 }

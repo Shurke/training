@@ -121,7 +121,8 @@ select, input[type="date"] { min-height: 36px; padding: 0 10px; border: 0; borde
 .wk.now::after { content: ""; position: absolute; left: 50%; bottom: 3px; width: 4px; height: 4px; margin-left: -2px; border-radius: 50%; background: var(--brick); }
 .wk small { font-weight: 500; color: var(--mut); margin-left: 4px; }
 
-.focus { display: flex; gap: 14px; align-items: baseline; flex-wrap: wrap; padding: 14px 18px; margin-bottom: 16px; border-radius: var(--r); background: var(--side); color: var(--side-ink); box-shadow: 0 0 0 1px #000, inset 0 1px 0 rgb(255 255 255 / .08), 0 8px 20px -10px rgb(0 0 0 / .5); }
+.focus { display: grid; gap: 12px; padding: 14px 18px; margin-bottom: 16px; border-radius: var(--r); background: var(--side); color: var(--side-ink); box-shadow: 0 0 0 1px #000, inset 0 1px 0 rgb(255 255 255 / .08), 0 8px 20px -10px rgb(0 0 0 / .5); }
+.focus-text { display: flex; gap: 6px 14px; align-items: baseline; flex-wrap: wrap; }
 .focus h2 { font-size: 16px; }
 .focus p { margin: 0; color: #c4bcb2; flex: 1 1 320px; }
 
@@ -322,3 +323,11 @@ main:focus { outline: 0; }
   .res { padding: 6px 8px; }
 }
 @media (forced-colors: active) { .chk, .chip, .wk, .btn, .row, .card { border: 1px solid CanvasText; } .it.done .chk { background: Highlight; } }
+
+.vol { display: flex; flex-wrap: wrap; gap: 4px 22px; margin: 0; padding-top: 10px; border-top: 1px solid rgb(255 255 255 / .08); }
+.vol div { display: flex; align-items: baseline; gap: 6px; font-size: 13px; }
+.vol dt { color: #968e84; }
+.vol dd { margin: 0; font-weight: 700; font-variant-numeric: tabular-nums; }
+.vol small { margin-left: 4px; font-size: 11px; font-weight: 600; }
+.vol .up { color: #f0a08e; }
+.vol .dn { color: #8fd3a9; }
