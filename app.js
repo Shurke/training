@@ -180,7 +180,7 @@ function itemHtml(i, key, n, day) {
   }
   const meta = [i.load, i.note].filter(Boolean).map(esc).join(' · ');
   return `<div class="it${e?.d ? ' done' : ''}" data-k="${key}"${k ? ` data-kind="${esc(k)}"` : ''}>
-    <button class="chk" aria-pressed="${!!e?.d}" aria-label="Выполнено">${icon('check')}</button>
+    <button class="chk" aria-pressed="${!!e?.d}" aria-label="Выполнено: ${esc(i.exercise ? exName(i.exercise) : i.complex ? CX.get(i.complex)?.name ?? i.complex : i.name)}">${icon('check')}</button>
     <div class="it-body"><b>${head} <span class="dose">· ${esc(i.dose)}</span></b>${meta ? `<span>${meta}</span>` : ''}${extra}${prev ? `<span class="prev">W${prev.n}: ${esc(prev.r)}</span>` : ''}${k ? `<button class="res${e?.r ? ' has' : ''}" aria-label="Результат">${e?.r ? esc(e.r) : '+ результат'}</button>` : ''}</div>
   </div>`;
 }
@@ -190,7 +190,7 @@ function dayProgress(n, d) {
   d.blocks.forEach((b, bi) => { if (b.optional) return; b.items.forEach((_, ii) => { total++; done += !!log.get(`${n}/${d.day}/${bi}/${ii}`)?.d; }); });
   return { total, done };
 }
-const progHtml = ({ total, done }) => `<span class="prog${done === total ? ' full' : ''}" style="--p:${total ? done / total : 0}" title="Выполнено без опциональных блоков">${done === total ? icon('check') : ''}${done}/${total}</span>`;
+const progHtml = ({ total, done }) => `<span class="prog${done === total ? ' full' : ''}" style="--p:${total ? done / total : 0}" role="img" aria-label="Выполнено ${done} из ${total}" title="Выполнено без опциональных блоков">${done === total ? icon('check') : ''}${done}/${total}</span>`;
 
 function weekHtml() {
   const { mc, t, n } = plan;
@@ -199,7 +199,7 @@ function weekHtml() {
   const cur = t?.state === 'on' ? targetDay(mc.weeks.find((w) => w.n === t.n), t.day) : null;
   const hl = t?.state === 'on' && t.n === n ? cur : null;
   return `<div class="focus"><h2>${esc(wk.label)}</h2><p>${esc(wk.focus)}</p></div>
-    <div class="days">${wk.days.map((d) => `<article class="card${hl?.day === d.day ? ' today' : ''}" data-day="${d.day}"${hl?.day === d.day ? ' id="today"' : ''}><header><div><span class="day">${esc(DAY[d.day] ?? d.day)}${hl?.day === d.day ? `<span class="badge">${hl.label}</span>` : ''}</span><h3>${esc(d.title)}</h3></div>${progHtml(dayProgress(n, d))}</header>
+    <div class="days">${wk.days.map((d) => `<article class="card${hl?.day === d.day ? ' today' : ''}" data-day="${d.day}" aria-label="${esc(DAY[d.day] ?? d.day)}: ${esc(d.title)}"${hl?.day === d.day ? ' id="today"' : ''}><header><div><span class="day">${esc(DAY[d.day] ?? d.day)}${hl?.day === d.day ? `<span class="badge">${hl.label}</span>` : ''}</span><h3>${esc(d.title)}</h3></div>${progHtml(dayProgress(n, d))}</header>
       ${d.blocks.map((b, bi) => `<div class="blk${b.optional ? ' opt' : ''}"><h4>${esc(b.title)}</h4>${b.items.map((i, ii) => itemHtml(i, `${n}/${d.day}/${bi}/${ii}`, n, d.day)).join('')}</div>`).join('')}</article>`).join('')}</div>`;
 }
 
@@ -313,7 +313,7 @@ async function renderPlan() {
         <span class="status">${status}</span>
       </div>
     </section>
-    <div class="scroller"><div class="bar weeks" role="group" aria-label="Недели">${mc.weeks.map((w) => `<button class="wk${t?.state === 'on' && w.n === t.n ? ' now' : ''}" data-week="${w.n}">W${w.n}${w.deload ? '<small>разгрузка</small>' : ''}</button>`).join('')}</div></div>
+    <div class="scroller"><div class="bar weeks" role="group" aria-label="Недели">${mc.weeks.map((w) => `<button class="wk${t?.state === 'on' && w.n === t.n ? ' now' : ''}" data-week="${w.n}"${t?.state === 'on' && w.n === t.n ? ' aria-description="текущая неделя"' : ''}>W${w.n}${w.deload ? '<small>разгрузка</small>' : ''}</button>`).join('')}</div></div>
     <div id="week"></div>
     <div class="data-row"><span>Журнал хранится на этом устройстве.</span><button class="btn" data-act="export">${icon('download')} Сохранить в файл</button><label class="btn">${icon('upload')} Загрузить из файла<input type="file" accept="application/json,.json" data-act="import" hidden></label></div>
     <details class="principles"><summary>Принципы макроцикла ${icon('down')}</summary><dl>${(mc.principles ?? []).map((p) => `<div><dt>${esc(p.title)}</dt><dd>${esc(p.text)}</dd></div>`).join('')}</dl></details>`;

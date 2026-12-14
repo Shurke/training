@@ -311,3 +311,14 @@ dialog::backdrop { background: rgb(20 18 16 / .38); animation: fade .14s linear;
 .timer.min .t-ctrl .t-main { width: 40px; min-height: 40px; height: 40px; padding: 0; flex: none; }
 .timer.min #t-close { display: none; }
 .cta .btn.primary { min-height: 40px; }
+
+/* Доступность: пропуск навигации, крупные цели касания на сенсорных экранах. */
+.skip { position: fixed; z-index: 100; top: 8px; left: 8px; padding: 8px 12px; border-radius: var(--r-s); background: var(--ink); color: var(--panel); font-weight: 600; transform: translateY(-200%); }
+.skip:focus { transform: none; }
+main:focus { outline: 0; }
+@media (pointer: coarse) {
+  .chip, .wk, .btn { min-height: 42px; }
+  .icon-btn { width: 42px; height: 42px; }
+  .res { padding: 6px 8px; }
+}
+@media (forced-colors: active) { .chk, .chip, .wk, .btn, .row, .card { border: 1px solid CanvasText; } .it.done .chk { background: Highlight; } }
