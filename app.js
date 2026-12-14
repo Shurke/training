@@ -22,10 +22,12 @@ const macroCache = new Map();
 const exName = (id) => EX.get(id)?.name ?? id;
 const cxSummary = (c) => [FORMAT[c.format] ?? c.format, c.scheme, c.rounds && `${c.rounds} р.`, c.time_cap_min && `${c.time_cap_min} мин`].filter(Boolean).join(' · ');
 const cxSimple = (c) => c.movements.every((m) => EX.get(m.exercise)?.skill === 'basic');
-const movementLine = (m) => [m.reps, `<button class="link" data-ex="${esc(m.exercise)}">${esc(exName(m.exercise))}</button>`, m.load && `· ${esc(m.load)}`, m.note && `<span class="muted">(${esc(m.note)})</span>`].filter(Boolean).join(' ');
+const icon = (id) => `<svg aria-hidden="true"><use href="#i-${id}"/></svg>`;
+const movementLine = (m) => `<span>${m.reps ? `<b class="dose">${esc(m.reps)}</b> ` : ''}<button class="link" data-ex="${esc(m.exercise)}">${esc(exName(m.exercise))}</button>${m.load ? ` <span class="muted">· ${esc(m.load)}</span>` : ''}${m.note ? ` <span class="muted">(${esc(m.note)})</span>` : ''}</span>`;
 
-function openSheet(html) {
+function openSheet(html, crumb) {
   sheetBody.innerHTML = html;
+  document.getElementById('sheet-title').textContent = crumb;
   if (!sheet.open) sheet.showModal();
   sheetBody.scrollTop = 0;
 }
@@ -35,9 +37,9 @@ function complexSheet(id) {
   if (!c) return;
   openSheet(`<h2>${esc(c.name)}</h2>
     <p class="muted">${esc(cxSummary(c))}${c.aliases?.length ? ' · ' + esc(c.aliases.join(', ')) : ''}</p>
-    <ol>${c.movements.map((m) => `<li>${movementLine(m)}</li>`).join('')}</ol>
-    ${c.notes ? `<p>${esc(c.notes)}</p>` : ''}
-    ${c.source ? `<p class="muted">Источник: <a href="${esc(c.source.url)}" target="_blank" rel="noopener">${esc(c.source.title)}</a></p>` : ''}`);
+    <ol class="steps">${c.movements.map((m) => `<li>${movementLine(m)}</li>`).join('')}</ol>
+    ${c.notes ? `<p class="lead">${esc(c.notes)}</p>` : ''}
+    ${c.source ? `<div class="cta"><a class="btn" href="${esc(c.source.url)}" target="_blank" rel="noopener">${esc(c.source.title)} ${icon('ext')}</a></div>` : ''}`, 'Комплекс');
 }
 
 function exerciseSheet(id) {
@@ -47,21 +49,21 @@ function exerciseSheet(id) {
   const q = encodeURIComponent(`${e.name_en} ${e.name} техника`);
   openSheet(`<h2>${esc(e.name)}</h2>
     <p class="muted">${esc(e.name_en)} · ${esc(CATEGORY[e.category] ?? e.category)} · ${esc(SKILL[e.skill] ?? e.skill)}</p>
-    <p>${esc(e.cue)}</p>
-    ${e.equipment.length ? `<p class="muted">Оборудование: ${esc(e.equipment.join(', '))}</p>` : ''}
-    <a class="yt" href="https://www.youtube.com/results?search_query=${q}" target="_blank" rel="noopener">Видео на YouTube →</a>
-    ${used.length ? `<h3 style="margin-top:16px">В комплексах</h3><ul>${used.map((c) => `<li><button class="link" data-cx="${esc(c.id)}">${esc(c.name)}</button></li>`).join('')}</ul>` : ''}`);
+    <p class="lead">${esc(e.cue)}</p>
+    ${e.equipment.length ? `<div class="tags">${e.equipment.map((q) => `<span class="tag">${esc(q)}</span>`).join('')}</div>` : ''}
+    <div class="cta"><a class="btn" href="https://www.youtube.com/results?search_query=${q}" target="_blank" rel="noopener">${icon('play')} Видео техники</a></div>
+    ${used.length ? `<h3>В комплексах</h3><ul class="links">${used.map((c) => `<li><button class="row" data-cx="${esc(c.id)}"><b>${esc(c.name)}</b><span>${esc(cxSummary(c))}</span></button></li>`).join('')}</ul>` : ''}`, 'Упражнение');
 }
 
 function itemHtml(i) {
   if (i.complex) {
     const c = CX.get(i.complex);
-    return `<div class="it"><b><button class="link" data-cx="${esc(i.complex)}">${esc(c?.name ?? i.complex)}</button> · ${esc(i.dose)}</b>
+    return `<div class="it"><b><button class="link" data-cx="${esc(i.complex)}">${esc(c?.name ?? i.complex)}</button> <span class="dose">· ${esc(i.dose)}</span></b>
       <span>${[i.load, i.note].filter(Boolean).map(esc).join(' · ')}</span>
       ${c ? `<span>${c.movements.map((m) => esc(exName(m.exercise))).join(', ')}</span>` : ''}</div>`;
   }
   const name = i.exercise ? `<button class="link" data-ex="${esc(i.exercise)}">${esc(exName(i.exercise))}</button>` : esc(i.name);
-  return `<div class="it"><b>${name} · ${esc(i.dose)}</b><span>${[i.load, i.note].filter(Boolean).map(esc).join(' · ')}</span></div>`;
+  return `<div class="it"><b>${name} <span class="dose">· ${esc(i.dose)}</span></b><span>${[i.load, i.note].filter(Boolean).map(esc).join(' · ')}</span></div>`;
 }
 
 const DAY_KEYS = ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'];
@@ -107,19 +109,25 @@ async function renderPlan() {
   const hl = t?.state === 'on' && t.n === n ? cur : null;
   document.getElementById('title').textContent = mc.title;
 
-  const status = !t ? 'Укажи дату старта — неделя и день будут выбираться сами.'
-    : t.state === 'before' ? `До старта ${t.days} дн.`
+  const status = !t ? 'Укажи дату старта, и неделя с днём будут выбираться сами.'
+    : t.state === 'before' ? `До старта <b>${t.days} дн.</b>`
     : t.state === 'after' ? 'Макроцикл завершён.'
-    : `Сейчас W${t.n}, ${DAY[t.day].toLowerCase()}${cur ? '' : ' — на этой неделе тренировок больше нет'}.`;
+    : `Сейчас <b>W${t.n}</b>, ${DAY[t.day].toLowerCase()}${cur ? '' : '. На этой неделе тренировок больше нет'}.`;
 
   view.innerHTML = `
-    ${MACROS.length > 1 ? `<div class="bar"><select id="macro" aria-label="Макроцикл">${MACROS.map((m) => `<option value="${esc(m.id)}"${m.id === mc.id ? ' selected' : ''}>${esc(m.title)}</option>`).join('')}</select></div>` : ''}
-    <details class="principles"><summary>${esc(mc.goal)}</summary><dl>${(mc.principles ?? []).map((p) => `<dt>${esc(p.title)}</dt><dd>${esc(p.text)}</dd>`).join('')}</dl></details>
-    <div class="start"><label>Старт макроцикла <input type="date" id="start" value="${esc(start)}"></label><span class="muted">${esc(status)}</span></div>
-    <div class="bar" id="weeks">${mc.weeks.map((w) => `<button class="chip${w.n === n ? ' on' : ''}${t?.state === 'on' && w.n === t.n ? ' now' : ''}" data-week="${w.n}" aria-pressed="${w.n === n}">${w.deload ? 'W' + w.n + ' · разгрузка' : 'W' + w.n}</button>`).join('')}</div>
+    <section class="plan-head">
+      <p class="goal">${esc(mc.goal)}</p>
+      <div class="meta">
+        ${MACROS.length > 1 ? `<select id="macro" aria-label="Макроцикл">${MACROS.map((m) => `<option value="${esc(m.id)}"${m.id === mc.id ? ' selected' : ''}>${esc(m.title)}</option>`).join('')}</select>` : ''}
+        <label>Старт <input type="date" id="start" value="${esc(start)}"></label>
+        <span class="status">${status}</span>
+      </div>
+    </section>
+    <div class="scroller"><div class="bar weeks" id="weeks" role="group" aria-label="Недели">${mc.weeks.map((w) => `<button class="wk${w.n === n ? ' on' : ''}${t?.state === 'on' && w.n === t.n ? ' now' : ''}" data-week="${w.n}" aria-pressed="${w.n === n}">W${w.n}${w.deload ? '<small>разгрузка</small>' : ''}</button>`).join('')}</div></div>
     <div class="focus"><h2>${esc(wk.label)}</h2><p>${esc(wk.focus)}</p></div>
-    <div class="days">${wk.days.map((d) => `<article class="card${hl?.day === d.day ? ' today' : ''}"${hl?.day === d.day ? ' id="today"' : ''}><header><small>${esc(DAY[d.day] ?? d.day)}${hl?.day === d.day ? ` · <span class="badge">${hl.label}</span>` : ''}</small><h3>${esc(d.title)}</h3></header>
-      ${d.blocks.map((b) => `<div class="blk${b.optional ? ' opt' : ''}"><h4>${esc(b.title)}</h4>${b.items.map(itemHtml).join('')}</div>`).join('')}</article>`).join('')}</div>`;
+    <div class="days">${wk.days.map((d) => `<article class="card${hl?.day === d.day ? ' today' : ''}"${hl?.day === d.day ? ' id="today"' : ''}><header><div><span class="day">${esc(DAY[d.day] ?? d.day)}${hl?.day === d.day ? `<span class="badge">${hl.label}</span>` : ''}</span><h3>${esc(d.title)}</h3></div></header>
+      ${d.blocks.map((b) => `<div class="blk${b.optional ? ' opt' : ''}"><h4>${esc(b.title)}</h4>${b.items.map(itemHtml).join('')}</div>`).join('')}</article>`).join('')}</div>
+    <details class="principles"><summary>Принципы макроцикла ${icon('down')}</summary><dl>${(mc.principles ?? []).map((p) => `<div><dt>${esc(p.title)}</dt><dd>${esc(p.text)}</dd></div>`).join('')}</dl></details>`;
 
   view.querySelector('#weeks').addEventListener('click', (e) => {
     const b = e.target.closest('[data-week]');
@@ -144,15 +152,14 @@ function renderComplexes() {
       (!st.format || c.format === st.format) && (!st.simple || cxSimple(c)) &&
       (!q || [c.name, ...(c.aliases ?? []), ...c.movements.map((m) => exName(m.exercise))].join(' ').toLowerCase().includes(q)));
     view.querySelector('#cx-list').innerHTML = items.length ? items.map((c) => `<button class="row" data-cx="${esc(c.id)}"><b>${esc(c.name)}</b>
-      <span>${esc(cxSummary(c))}</span><span>${c.movements.map((m) => esc(exName(m.exercise))).join(', ')}</span>
-      ${cxSimple(c) ? '' : '<span class="tag warn">нужна сложная техника</span>'}</button>`).join('') : '<p class="muted">Ничего не найдено.</p>';
+      <span class="sub">${esc(cxSummary(c))}</span><span>${c.movements.map((m) => esc(exName(m.exercise))).join(', ')}</span>
+      ${cxSimple(c) ? '' : '<span class="tags"><span class="tag warn">сложная техника</span></span>'}</button>`).join('') : '<p class="empty">Ничего не найдено</p>';
     view.querySelectorAll('[data-format]').forEach((b) => b.classList.toggle('on', b.dataset.format === st.format));
     view.querySelector('#simple').classList.toggle('on', st.simple);
     store.set('cx.filter', st);
   };
-  view.innerHTML = `<input class="search" id="q" type="search" placeholder="Название или упражнение" value="${esc(st.q)}">
-    <div class="bar"><button class="chip" data-format="">Все</button>${formats.map((f) => `<button class="chip" data-format="${esc(f)}">${esc(FORMAT[f] ?? f)}</button>`).join('')}</div>
-    <div class="bar"><button class="chip" id="simple">Только базовые движения</button></div>
+  view.innerHTML = `<div class="filters"><label class="field">${icon('search')}<input id="q" type="search" placeholder="Название или упражнение" value="${esc(st.q)}" autocomplete="off"></label>
+    <div class="scroller"><button class="chip" data-format="">Все</button>${formats.map((f) => `<button class="chip" data-format="${esc(f)}">${esc(FORMAT[f] ?? f)}</button>`).join('')}<button class="chip" id="simple">Только базовые движения</button></div></div>
     <div class="list" id="cx-list"></div>`;
   view.querySelector('#q').addEventListener('input', (e) => { st.q = e.target.value; draw(); });
   view.querySelectorAll('[data-format]').forEach((b) => b.addEventListener('click', () => { st.format = b.dataset.format; draw(); }));
@@ -168,12 +175,12 @@ function renderExercises() {
     const q = st.q.trim().toLowerCase();
     const items = [...EX.values()].filter((e) => (!st.cat || e.category === st.cat) && (!q || `${e.name} ${e.name_en}`.toLowerCase().includes(q)));
     view.querySelector('#ex-list').innerHTML = items.length ? items.map((e) => `<button class="row" data-ex="${esc(e.id)}"><b>${esc(e.name)}</b>
-      <span>${esc(e.name_en)} · ${esc(CATEGORY[e.category] ?? e.category)}</span>${e.skill === 'basic' ? '' : `<span class="tag${e.skill === 'advanced' ? ' warn' : ''}">${esc(SKILL[e.skill])}</span>`}</button>`).join('') : '<p class="muted">Ничего не найдено.</p>';
+      <span>${esc(e.name_en)} · ${esc(CATEGORY[e.category] ?? e.category)}</span>${e.skill === 'basic' ? '' : `<span class="tags"><span class="tag${e.skill === 'advanced' ? ' warn' : ''}">${esc(SKILL[e.skill])}</span></span>`}</button>`).join('') : '<p class="empty">Ничего не найдено</p>';
     view.querySelectorAll('[data-cat]').forEach((b) => b.classList.toggle('on', b.dataset.cat === st.cat));
     store.set('ex.filter', st);
   };
-  view.innerHTML = `<input class="search" id="q" type="search" placeholder="Поиск по названию" value="${esc(st.q)}">
-    <div class="bar"><button class="chip" data-cat="">Все</button>${cats.map((c) => `<button class="chip" data-cat="${esc(c)}">${esc(CATEGORY[c] ?? c)}</button>`).join('')}</div>
+  view.innerHTML = `<div class="filters"><label class="field">${icon('search')}<input id="q" type="search" placeholder="Название по-русски или по-английски" value="${esc(st.q)}" autocomplete="off"></label>
+    <div class="scroller"><button class="chip" data-cat="">Все</button>${cats.map((c) => `<button class="chip" data-cat="${esc(c)}">${esc(CATEGORY[c] ?? c)}</button>`).join('')}</div></div>
     <div class="list" id="ex-list"></div>`;
   view.querySelector('#q').addEventListener('input', (e) => { st.q = e.target.value; draw(); });
   view.querySelectorAll('[data-cat]').forEach((b) => b.addEventListener('click', () => { st.cat = b.dataset.cat; draw(); }));
@@ -184,6 +191,7 @@ const ROUTES = { plan: renderPlan, complexes: renderComplexes, exercises: render
 function route() {
   const tab = location.hash.slice(1) in ROUTES ? location.hash.slice(1) : 'plan';
   document.querySelectorAll('#tabs a').forEach((a) => a.classList.toggle('on', a.dataset.tab === tab));
+  scrollTo(0, 0);
   Promise.resolve(ROUTES[tab]()).catch((err) => { view.innerHTML = `<p class="muted">Ошибка: ${esc(err.message)}</p>`; });
 }
 
