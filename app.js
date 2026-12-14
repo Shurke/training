@@ -35,12 +35,40 @@ const movementLine = (m) => `<span>${m.reps ? `<b class="dose">${esc(m.reps)}</b
 
 /* ---------- Карточка-диалог ---------- */
 
+// У каждой открытой карточки своя запись в истории: «Назад» в браузере и жест на телефоне
+// возвращают к предыдущей карточке, а ссылку на карточку можно открыть напрямую.
+const sheetBack = $('#sheet-back');
+const SHEETS = { ex: (id) => exerciseSheet(id), cx: (id) => complexSheet(id) };
+const NAMES = { ex: (id) => EX.get(id)?.name, cx: (id) => CX.get(id)?.name };
+const parseHash = () => { const [tab, kind, id] = location.hash.slice(1).split('/'); return { tab, kind, id: id && decodeURIComponent(id) }; };
+
 function openSheet(html, crumb) {
   sheetBody.innerHTML = html;
   $('#sheet-title').textContent = crumb;
+  const prev = history.state?.prev;
+  sheetBack.hidden = !prev;
+  if (prev) sheetBack.lastChild.textContent = prev;
   if (!sheet.open) sheet.showModal();
   sheetBody.scrollTop = 0;
 }
+
+function openItem(kind, id) {
+  const h = parseHash();
+  if (h.kind === kind && h.id === id && sheet.open) return;
+  const d = sheet.open ? (history.state?.d ?? 0) + 1 : 1;
+  const prev = sheet.open && h.kind ? NAMES[h.kind](h.id) : null;
+  history.pushState({ d, prev }, '', `#${currentTab}/${kind}/${encodeURIComponent(id)}`);
+  SHEETS[kind](id);
+}
+
+let routing = false;
+sheet.addEventListener('close', () => {
+  if (routing) return;
+  const d = history.state?.d;
+  if (d) history.go(-d);
+  else if (parseHash().kind) history.replaceState(null, '', '#' + currentTab);
+});
+sheetBack.addEventListener('click', () => history.back());
 
 function complexSheet(id) {
   const c = CX.get(id);
@@ -239,7 +267,13 @@ const BUILD = {
 };
 
 function route() {
-  const tab = location.hash.slice(1) in BUILD ? location.hash.slice(1) : 'plan';
+  const h = parseHash();
+  showTab(h.tab in BUILD ? h.tab : 'plan');
+  if (h.kind in SHEETS && NAMES[h.kind](h.id)) SHEETS[h.kind](h.id);
+  else if (sheet.open) { routing = true; sheet.close(); routing = false; }
+}
+
+function showTab(tab) {
   if (tab === currentTab) return;
   if (!panes[tab]) {
     panes[tab] = BUILD[tab]();
@@ -262,8 +296,8 @@ function fail(err) { (plan.el ?? view).innerHTML = `<p class="empty">Ошибк�
 /* ---------- События: одна делегированная подписка на всё приложение ---------- */
 
 function activate(t) {
-  if (t.dataset.ex) exerciseSheet(t.dataset.ex);
-  else if (t.dataset.cx) complexSheet(t.dataset.cx);
+  if (t.dataset.ex) openItem('ex', t.dataset.ex);
+  else if (t.dataset.cx) openItem('cx', t.dataset.cx);
 }
 
 // Мышью карточка открывается по нажатию, а не по отпусканию — на 60–100 мс раньше.
