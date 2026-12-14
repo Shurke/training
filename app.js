@@ -2,10 +2,13 @@ const DAY = { mon: 'Понедельник', tue: 'Вторник', wed: 'Сре
 const FORMAT = { for_time: 'на время', amrap: 'AMRAP', emom: 'EMOM', ladder: 'лесенка', chipper: 'чиппер', max_set: 'один подход', tabata: 'табата', rounds: 'раунды на время' };
 const CATEGORY = { barbell: 'Штанга', weightlifting: 'Тяжёлая атлетика', kettlebell: 'Гиря', bodyweight: 'Собственный вес', gymnastics: 'Гимнастика', core: 'Кор', accessory: 'Аксессуары', cardio: 'Кардио', carry: 'Переноски' };
 const SKILL = { basic: 'базовое', technical: 'техничное', advanced: 'сложное' };
+const TITLES = { complexes: 'Комплексы', exercises: 'Упражнения' };
 
-const view = document.getElementById('view');
-const sheet = document.getElementById('sheet');
-const sheetBody = document.getElementById('sheet-body');
+const $ = (s, root = document) => root.querySelector(s);
+const view = $('#view');
+const title = $('#title');
+const sheet = $('#sheet');
+const sheetBody = $('#sheet-body');
 
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const store = {
@@ -17,7 +20,12 @@ const load = (p) => fetch(p).then((r) => { if (!r.ok) throw new Error(p + ': ' +
 let EX = new Map();
 let CX = new Map();
 let MACROS = [];
-const macroCache = new Map();
+const USED_IN = new Map(); // упражнение → комплексы, где оно встречается
+const macroCache = new Map(); // id → Promise, чтобы быстрые переключения не грузили файл дважды
+const loadMacro = (meta) => {
+  if (!macroCache.has(meta.id)) macroCache.set(meta.id, load('data/macrocycles/' + meta.file));
+  return macroCache.get(meta.id);
+};
 
 const exName = (id) => EX.get(id)?.name ?? id;
 const cxSummary = (c) => [FORMAT[c.format] ?? c.format, c.scheme, c.rounds && `${c.rounds} р.`, c.time_cap_min && `${c.time_cap_min} мин`].filter(Boolean).join(' · ');
@@ -25,9 +33,11 @@ const cxSimple = (c) => c.movements.every((m) => EX.get(m.exercise)?.skill === '
 const icon = (id) => `<svg aria-hidden="true"><use href="#i-${id}"/></svg>`;
 const movementLine = (m) => `<span>${m.reps ? `<b class="dose">${esc(m.reps)}</b> ` : ''}<button class="link" data-ex="${esc(m.exercise)}">${esc(exName(m.exercise))}</button>${m.load ? ` <span class="muted">· ${esc(m.load)}</span>` : ''}${m.note ? ` <span class="muted">(${esc(m.note)})</span>` : ''}</span>`;
 
+/* ---------- Карточка-диалог ---------- */
+
 function openSheet(html, crumb) {
   sheetBody.innerHTML = html;
-  document.getElementById('sheet-title').textContent = crumb;
+  $('#sheet-title').textContent = crumb;
   if (!sheet.open) sheet.showModal();
   sheetBody.scrollTop = 0;
 }
@@ -45,7 +55,7 @@ function complexSheet(id) {
 function exerciseSheet(id) {
   const e = EX.get(id);
   if (!e) return;
-  const used = [...CX.values()].filter((c) => c.movements.some((m) => m.exercise === id));
+  const used = USED_IN.get(id) ?? [];
   const q = encodeURIComponent(`${e.name_en} ${e.name} техника`);
   openSheet(`<h2>${esc(e.name)}</h2>
     <p class="muted">${esc(e.name_en)} · ${esc(CATEGORY[e.category] ?? e.category)} · ${esc(SKILL[e.skill] ?? e.skill)}</p>
@@ -55,16 +65,7 @@ function exerciseSheet(id) {
     ${used.length ? `<h3>В комплексах</h3><ul class="links">${used.map((c) => `<li><button class="row" data-cx="${esc(c.id)}"><b>${esc(c.name)}</b><span>${esc(cxSummary(c))}</span></button></li>`).join('')}</ul>` : ''}`, 'Упражнение');
 }
 
-function itemHtml(i) {
-  if (i.complex) {
-    const c = CX.get(i.complex);
-    return `<div class="it"><b><button class="link" data-cx="${esc(i.complex)}">${esc(c?.name ?? i.complex)}</button> <span class="dose">· ${esc(i.dose)}</span></b>
-      <span>${[i.load, i.note].filter(Boolean).map(esc).join(' · ')}</span>
-      ${c ? `<span>${c.movements.map((m) => esc(exName(m.exercise))).join(', ')}</span>` : ''}</div>`;
-  }
-  const name = i.exercise ? `<button class="link" data-ex="${esc(i.exercise)}">${esc(exName(i.exercise))}</button>` : esc(i.name);
-  return `<div class="it"><b>${name} <span class="dose">· ${esc(i.dose)}</span></b><span>${[i.load, i.note].filter(Boolean).map(esc).join(' · ')}</span></div>`;
-}
+/* ---------- План ---------- */
 
 const DAY_KEYS = ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'];
 const DAY_MS = 864e5;
@@ -94,27 +95,60 @@ function targetDay(wk, day) {
   return next ? { day: next.day, label: 'Следующая' } : null;
 }
 
+function itemHtml(i) {
+  if (i.complex) {
+    const c = CX.get(i.complex);
+    return `<div class="it"><b><button class="link" data-cx="${esc(i.complex)}">${esc(c?.name ?? i.complex)}</button> <span class="dose">· ${esc(i.dose)}</span></b>
+      <span>${[i.load, i.note].filter(Boolean).map(esc).join(' · ')}</span>
+      ${c ? `<span>${c.movements.map((m) => esc(exName(m.exercise))).join(', ')}</span>` : ''}</div>`;
+  }
+  const name = i.exercise ? `<button class="link" data-ex="${esc(i.exercise)}">${esc(exName(i.exercise))}</button>` : esc(i.name);
+  return `<div class="it"><b>${name} <span class="dose">· ${esc(i.dose)}</span></b><span>${[i.load, i.note].filter(Boolean).map(esc).join(' · ')}</span></div>`;
+}
+
+const plan = { el: null, mc: null, t: null, n: 0 };
+
+function weekHtml() {
+  const { mc, t, n } = plan;
+  const wk = mc.weeks.find((w) => w.n === n);
+  const cur = t?.state === 'on' ? targetDay(mc.weeks.find((w) => w.n === t.n), t.day) : null;
+  const hl = t?.state === 'on' && t.n === n ? cur : null;
+  return `<div class="focus"><h2>${esc(wk.label)}</h2><p>${esc(wk.focus)}</p></div>
+    <div class="days">${wk.days.map((d) => `<article class="card${hl?.day === d.day ? ' today' : ''}"${hl?.day === d.day ? ' id="today"' : ''}><header><div><span class="day">${esc(DAY[d.day] ?? d.day)}${hl?.day === d.day ? `<span class="badge">${hl.label}</span>` : ''}</span><h3>${esc(d.title)}</h3></div></header>
+      ${d.blocks.map((b) => `<div class="blk${b.optional ? ' opt' : ''}"><h4>${esc(b.title)}</h4>${b.items.map(itemHtml).join('')}</div>`).join('')}</article>`).join('')}</div>`;
+}
+
+// Неделю перерисовываем отдельно от шапки: переключение — один innerHTML без пересборки всего экрана.
+function showWeek(n) {
+  plan.n = n;
+  for (const b of plan.el.querySelectorAll('[data-week]')) {
+    const on = Number(b.dataset.week) === n;
+    b.classList.toggle('on', on);
+    b.setAttribute('aria-pressed', on);
+  }
+  $('#week', plan.el).innerHTML = weekHtml();
+}
+
 async function renderPlan() {
   const macroId = store.get('macro', MACROS[0]?.id);
   const meta = MACROS.find((m) => m.id === macroId) ?? MACROS[0];
-  if (!meta) { view.innerHTML = '<p class="muted">Макроциклов пока нет.</p>'; return; }
-  if (!macroCache.has(meta.id)) macroCache.set(meta.id, await load('data/macrocycles/' + meta.file));
-  const mc = macroCache.get(meta.id);
+  if (!meta) { plan.el.innerHTML = '<p class="empty">Макроциклов пока нет</p>'; return; }
+  const mc = await loadMacro(meta);
   const start = store.get('start.' + mc.id, '');
   const t = today(mc, start);
   let n = weekPick.get(mc.id) ?? (t?.state === 'on' ? t.n : store.get('week.' + mc.id, 1));
   if (!mc.weeks.some((w) => w.n === n)) n = mc.weeks[0].n;
-  const wk = mc.weeks.find((w) => w.n === n);
+  Object.assign(plan, { mc, t, n });
   const cur = t?.state === 'on' ? targetDay(mc.weeks.find((w) => w.n === t.n), t.day) : null;
-  const hl = t?.state === 'on' && t.n === n ? cur : null;
-  document.getElementById('title').textContent = mc.title;
+  TITLES.plan = mc.title;
+  if (currentTab === 'plan') title.textContent = mc.title;
 
   const status = !t ? 'Укажи дату старта, и неделя с днём будут выбираться сами.'
     : t.state === 'before' ? `До старта <b>${t.days} дн.</b>`
     : t.state === 'after' ? 'Макроцикл завершён.'
     : `Сейчас <b>W${t.n}</b>, ${DAY[t.day].toLowerCase()}${cur ? '' : '. На этой неделе тренировок больше нет'}.`;
 
-  view.innerHTML = `
+  plan.el.innerHTML = `
     <section class="plan-head">
       <p class="goal">${esc(mc.goal)}</p>
       <div class="meta">
@@ -123,85 +157,153 @@ async function renderPlan() {
         <span class="status">${status}</span>
       </div>
     </section>
-    <div class="scroller"><div class="bar weeks" id="weeks" role="group" aria-label="Недели">${mc.weeks.map((w) => `<button class="wk${w.n === n ? ' on' : ''}${t?.state === 'on' && w.n === t.n ? ' now' : ''}" data-week="${w.n}" aria-pressed="${w.n === n}">W${w.n}${w.deload ? '<small>разгрузка</small>' : ''}</button>`).join('')}</div></div>
-    <div class="focus"><h2>${esc(wk.label)}</h2><p>${esc(wk.focus)}</p></div>
-    <div class="days">${wk.days.map((d) => `<article class="card${hl?.day === d.day ? ' today' : ''}"${hl?.day === d.day ? ' id="today"' : ''}><header><div><span class="day">${esc(DAY[d.day] ?? d.day)}${hl?.day === d.day ? `<span class="badge">${hl.label}</span>` : ''}</span><h3>${esc(d.title)}</h3></div></header>
-      ${d.blocks.map((b) => `<div class="blk${b.optional ? ' opt' : ''}"><h4>${esc(b.title)}</h4>${b.items.map(itemHtml).join('')}</div>`).join('')}</article>`).join('')}</div>
+    <div class="scroller"><div class="bar weeks" role="group" aria-label="Недели">${mc.weeks.map((w) => `<button class="wk${t?.state === 'on' && w.n === t.n ? ' now' : ''}" data-week="${w.n}">W${w.n}${w.deload ? '<small>разгрузка</small>' : ''}</button>`).join('')}</div></div>
+    <div id="week"></div>
     <details class="principles"><summary>Принципы макроцикла ${icon('down')}</summary><dl>${(mc.principles ?? []).map((p) => `<div><dt>${esc(p.title)}</dt><dd>${esc(p.text)}</dd></div>`).join('')}</dl></details>`;
-
-  view.querySelector('#weeks').addEventListener('click', (e) => {
-    const b = e.target.closest('[data-week]');
-    if (b) { const w = Number(b.dataset.week); weekPick.set(mc.id, w); store.set('week.' + mc.id, w); renderPlan(); }
-  });
-  view.querySelector('#start').addEventListener('change', (e) => {
-    store.set('start.' + mc.id, parseDate(e.target.value) ? e.target.value : '');
-    weekPick.delete(mc.id);
-    renderPlan();
-  });
-  view.querySelector('#macro')?.addEventListener('change', (e) => { store.set('macro', e.target.value); renderPlan(); });
-  if (hl && !weekPick.has(mc.id) && matchMedia('(max-width: 900px)').matches) view.querySelector('#today')?.scrollIntoView({ block: 'start' });
+  showWeek(n);
+  if (t?.state === 'on' && t.n === n && !weekPick.has(mc.id) && matchMedia('(max-width: 900px)').matches) $('#today', plan.el)?.scrollIntoView({ block: 'start' });
 }
 
-function renderComplexes() {
-  document.getElementById('title').textContent = 'Комплексы';
-  const st = store.get('cx.filter', { q: '', format: '', simple: false });
-  const formats = [...new Set([...CX.values()].map((c) => c.format))];
+/* ---------- Списки: строки строятся один раз, фильтр только прячет лишние ---------- */
+
+function makeList({ key, items, placeholder, chips, chipOf, extra, row, hay }) {
+  const st = store.get(key, { q: '', chip: '', extra: false });
+  const el = document.createElement('section');
+  el.innerHTML = `<div class="filters"><label class="field">${icon('search')}<input type="search" placeholder="${placeholder}" value="${esc(st.q)}" autocomplete="off" aria-label="Поиск"></label>
+    <div class="scroller"><button class="chip" data-chip="">Все</button>${chips.map(([v, label]) => `<button class="chip" data-chip="${esc(v)}">${esc(label)}</button>`).join('')}${extra ? `<button class="chip" data-extra>${extra.label}</button>` : ''}</div></div>
+    <div class="list">${items.map(row).join('')}</div><p class="empty" hidden>Ничего не найдено</p>`;
+  const rows = [...el.querySelector('.list').children];
+  const hays = items.map((it) => hay(it).toLowerCase());
+  const chipEls = [...el.querySelectorAll('[data-chip]')];
+  const extraEl = el.querySelector('[data-extra]');
+  const empty = el.querySelector('.empty');
   const draw = () => {
     const q = st.q.trim().toLowerCase();
-    const items = [...CX.values()].filter((c) =>
-      (!st.format || c.format === st.format) && (!st.simple || cxSimple(c)) &&
-      (!q || [c.name, ...(c.aliases ?? []), ...c.movements.map((m) => exName(m.exercise))].join(' ').toLowerCase().includes(q)));
-    view.querySelector('#cx-list').innerHTML = items.length ? items.map((c) => `<button class="row" data-cx="${esc(c.id)}"><b>${esc(c.name)}</b>
+    let shown = 0;
+    items.forEach((it, i) => {
+      const ok = (!st.chip || chipOf(it) === st.chip) && (!st.extra || extra.test(it)) && (!q || hays[i].includes(q));
+      if (rows[i].hidden === ok) rows[i].hidden = !ok;
+      shown += ok;
+    });
+    empty.hidden = shown > 0;
+    for (const b of chipEls) { const on = b.dataset.chip === st.chip; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); }
+    if (extraEl) { extraEl.classList.toggle('on', st.extra); extraEl.setAttribute('aria-pressed', st.extra); }
+    store.set(key, st);
+  };
+  el.querySelector('input').addEventListener('input', (e) => { st.q = e.target.value; draw(); });
+  el.addEventListener('click', (e) => {
+    const c = e.target.closest('[data-chip]');
+    if (c) { st.chip = c.dataset.chip; draw(); return; }
+    if (e.target.closest('[data-extra]')) { st.extra = !st.extra; draw(); }
+  });
+  draw();
+  return el;
+}
+
+const unique = (arr) => [...new Set(arr)];
+
+function buildComplexes() {
+  const items = [...CX.values()];
+  return makeList({
+    key: 'cx.list', items, placeholder: 'Название или упражнение',
+    chips: unique(items.map((c) => c.format)).map((f) => [f, FORMAT[f] ?? f]),
+    chipOf: (c) => c.format,
+    extra: { label: 'Только базовые движения', test: cxSimple },
+    hay: (c) => [c.name, ...(c.aliases ?? []), ...c.movements.map((m) => exName(m.exercise))].join(' '),
+    row: (c) => `<button class="row" data-cx="${esc(c.id)}"><b>${esc(c.name)}</b>
       <span class="sub">${esc(cxSummary(c))}</span><span>${c.movements.map((m) => esc(exName(m.exercise))).join(', ')}</span>
-      ${cxSimple(c) ? '' : '<span class="tags"><span class="tag warn">сложная техника</span></span>'}</button>`).join('') : '<p class="empty">Ничего не найдено</p>';
-    view.querySelectorAll('[data-format]').forEach((b) => b.classList.toggle('on', b.dataset.format === st.format));
-    view.querySelector('#simple').classList.toggle('on', st.simple);
-    store.set('cx.filter', st);
-  };
-  view.innerHTML = `<div class="filters"><label class="field">${icon('search')}<input id="q" type="search" placeholder="Название или упражнение" value="${esc(st.q)}" autocomplete="off"></label>
-    <div class="scroller"><button class="chip" data-format="">Все</button>${formats.map((f) => `<button class="chip" data-format="${esc(f)}">${esc(FORMAT[f] ?? f)}</button>`).join('')}<button class="chip" id="simple">Только базовые движения</button></div></div>
-    <div class="list" id="cx-list"></div>`;
-  view.querySelector('#q').addEventListener('input', (e) => { st.q = e.target.value; draw(); });
-  view.querySelectorAll('[data-format]').forEach((b) => b.addEventListener('click', () => { st.format = b.dataset.format; draw(); }));
-  view.querySelector('#simple').addEventListener('click', () => { st.simple = !st.simple; draw(); });
-  draw();
+      ${cxSimple(c) ? '' : '<span class="tags"><span class="tag warn">сложная техника</span></span>'}</button>`,
+  });
 }
 
-function renderExercises() {
-  document.getElementById('title').textContent = 'Упражнения';
-  const st = store.get('ex.filter', { q: '', cat: '' });
-  const cats = [...new Set([...EX.values()].map((e) => e.category))];
-  const draw = () => {
-    const q = st.q.trim().toLowerCase();
-    const items = [...EX.values()].filter((e) => (!st.cat || e.category === st.cat) && (!q || `${e.name} ${e.name_en}`.toLowerCase().includes(q)));
-    view.querySelector('#ex-list').innerHTML = items.length ? items.map((e) => `<button class="row" data-ex="${esc(e.id)}"><b>${esc(e.name)}</b>
-      <span>${esc(e.name_en)} · ${esc(CATEGORY[e.category] ?? e.category)}</span>${e.skill === 'basic' ? '' : `<span class="tags"><span class="tag${e.skill === 'advanced' ? ' warn' : ''}">${esc(SKILL[e.skill])}</span></span>`}</button>`).join('') : '<p class="empty">Ничего не найдено</p>';
-    view.querySelectorAll('[data-cat]').forEach((b) => b.classList.toggle('on', b.dataset.cat === st.cat));
-    store.set('ex.filter', st);
-  };
-  view.innerHTML = `<div class="filters"><label class="field">${icon('search')}<input id="q" type="search" placeholder="Название по-русски или по-английски" value="${esc(st.q)}" autocomplete="off"></label>
-    <div class="scroller"><button class="chip" data-cat="">Все</button>${cats.map((c) => `<button class="chip" data-cat="${esc(c)}">${esc(CATEGORY[c] ?? c)}</button>`).join('')}</div></div>
-    <div class="list" id="ex-list"></div>`;
-  view.querySelector('#q').addEventListener('input', (e) => { st.q = e.target.value; draw(); });
-  view.querySelectorAll('[data-cat]').forEach((b) => b.addEventListener('click', () => { st.cat = b.dataset.cat; draw(); }));
-  draw();
+function buildExercises() {
+  const items = [...EX.values()];
+  return makeList({
+    key: 'ex.list', items, placeholder: 'Название по-русски или по-английски',
+    chips: unique(items.map((e) => e.category)).map((c) => [c, CATEGORY[c] ?? c]),
+    chipOf: (e) => e.category,
+    hay: (e) => `${e.name} ${e.name_en}`,
+    row: (e) => `<button class="row" data-ex="${esc(e.id)}"><b>${esc(e.name)}</b>
+      <span>${esc(e.name_en)} · ${esc(CATEGORY[e.category] ?? e.category)}</span>${e.skill === 'basic' ? '' : `<span class="tags"><span class="tag${e.skill === 'advanced' ? ' warn' : ''}">${esc(SKILL[e.skill])}</span></span>`}</button>`,
+  });
 }
 
-const ROUTES = { plan: renderPlan, complexes: renderComplexes, exercises: renderExercises };
+/* ---------- Маршрутизация: экраны живут в DOM, переключение — смена hidden ---------- */
+
+const panes = {};
+let currentTab = '';
+const BUILD = {
+  plan() { const el = document.createElement('section'); plan.el = el; el.innerHTML = '<div class="skeleton" aria-hidden="true"><i></i><i></i><i></i></div>'; return el; },
+  complexes: buildComplexes,
+  exercises: buildExercises,
+};
+
 function route() {
-  const tab = location.hash.slice(1) in ROUTES ? location.hash.slice(1) : 'plan';
-  document.querySelectorAll('#tabs a').forEach((a) => a.classList.toggle('on', a.dataset.tab === tab));
+  const tab = location.hash.slice(1) in BUILD ? location.hash.slice(1) : 'plan';
+  if (tab === currentTab) return;
+  if (!panes[tab]) {
+    panes[tab] = BUILD[tab]();
+    view.append(panes[tab]);
+    if (tab === 'plan') renderPlan().catch(fail);
+  }
+  for (const [k, el] of Object.entries(panes)) el.hidden = k !== tab;
+  currentTab = tab;
+  for (const a of document.querySelectorAll('#tabs a')) {
+    const on = a.dataset.tab === tab;
+    a.classList.toggle('on', on);
+    if (on) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
+  }
+  title.textContent = TITLES[tab] ?? 'Тренировки';
   scrollTo(0, 0);
-  Promise.resolve(ROUTES[tab]()).catch((err) => { view.innerHTML = `<p class="muted">Ошибка: ${esc(err.message)}</p>`; });
 }
+
+function fail(err) { (plan.el ?? view).innerHTML = `<p class="empty">Ошибка: ${esc(err.message)}</p>`; }
+
+/* ---------- События: одна делегированная подписка на всё приложение ---------- */
+
+function activate(t) {
+  if (t.dataset.ex) exerciseSheet(t.dataset.ex);
+  else if (t.dataset.cx) complexSheet(t.dataset.cx);
+}
+
+// Мышью карточка открывается по нажатию, а не по отпусканию — на 60–100 мс раньше.
+let pressed = null;
+document.addEventListener('pointerdown', (e) => {
+  if (e.pointerType !== 'mouse' || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey) return;
+  const t = e.target.closest('[data-ex],[data-cx]');
+  if (!t) return;
+  pressed = t;
+  activate(t);
+});
 
 document.addEventListener('click', (e) => {
-  const ex = e.target.closest('[data-ex]');
-  if (ex) { exerciseSheet(ex.dataset.ex); return; }
-  const cx = e.target.closest('[data-cx]');
-  if (cx) complexSheet(cx.dataset.cx);
+  const t = e.target.closest('[data-ex],[data-cx]');
+  if (t) { if (t !== pressed) activate(t); pressed = null; return; }
+  pressed = null;
+  const w = e.target.closest('[data-week]');
+  if (w && plan.el?.contains(w)) {
+    const n = Number(w.dataset.week);
+    weekPick.set(plan.mc.id, n);
+    store.set('week.' + plan.mc.id, n);
+    showWeek(n);
+  }
 });
-sheet.addEventListener('click', (e) => { if (e.target === sheet) sheet.close(); });
+
+document.addEventListener('change', (e) => {
+  if (e.target.id === 'start' && plan.mc) {
+    store.set('start.' + plan.mc.id, parseDate(e.target.value) ? e.target.value : '');
+    weekPick.delete(plan.mc.id);
+    renderPlan().catch(fail);
+  } else if (e.target.id === 'macro') {
+    store.set('macro', e.target.value);
+    renderPlan().catch(fail);
+  }
+});
+
+// Закрываем по фону, только если и нажали, и отпустили на фоне — выделение текста не закрывает карточку.
+let downOnBackdrop = false;
+sheet.addEventListener('pointerdown', (e) => { downOnBackdrop = e.target === sheet; });
+sheet.addEventListener('click', (e) => { if (e.target === sheet && downOnBackdrop) sheet.close(); });
 window.addEventListener('hashchange', route);
 
 (async () => {
@@ -210,9 +312,16 @@ window.addEventListener('hashchange', route);
     EX = new Map(ex.map((e) => [e.id, e]));
     CX = new Map(cx.map((c) => [c.id, c]));
     MACROS = macros;
+    for (const c of CX.values()) for (const id of unique(c.movements.map((m) => m.exercise))) {
+      if (!USED_IN.has(id)) USED_IN.set(id, []);
+      USED_IN.get(id).push(c);
+    }
+    const meta = MACROS.find((m) => m.id === store.get('macro')) ?? MACROS[0];
+    if (meta) loadMacro(meta).catch(() => {}); // план начинает грузиться сразу, не дожидаясь отрисовки
+    view.textContent = '';
     route();
   } catch (err) {
-    view.innerHTML = `<p class="muted">Не удалось загрузить данные: ${esc(err.message)}</p>`;
+    view.innerHTML = `<p class="empty">Не удалось загрузить данные: ${esc(err.message)}</p>`;
   }
 })();
 

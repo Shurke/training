@@ -12,6 +12,10 @@
 <link rel="icon" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="stylesheet" href="styles.css">
+<link rel="preload" href="data/exercises.json" as="fetch" crossorigin>
+<link rel="preload" href="data/complexes.json" as="fetch" crossorigin>
+<link rel="preload" href="data/macrocycles/index.json" as="fetch" crossorigin>
+<script src="app.js" type="module"></script>
 </head>
 <body>
 <svg class="sprite" aria-hidden="true">
@@ -47,6 +51,5 @@
   <header class="sheet-head"><span id="sheet-title" class="sheet-crumb"></span><form method="dialog"><button class="icon-btn" aria-label="Закрыть"><svg><use href="#i-x"/></svg></button></form></header>
   <div id="sheet-body"></div>
 </dialog>
-<script src="app.js" type="module"></script>
 </body>
 </html>

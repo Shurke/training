@@ -41,6 +41,7 @@ button, input, select { font: inherit; color: inherit; }
 button { cursor: pointer; }
 :focus-visible { outline: 2px solid var(--brick); outline-offset: 2px; }
 .muted { color: var(--mut); }
+[hidden] { display: none !important; }
 .sprite { display: none; }
 svg { width: 18px; height: 18px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; animation: none !important; } }
@@ -158,6 +159,7 @@ select, input[type="date"] { min-height: 36px; padding: 0 10px; border: 0; borde
 .list { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 10px; }
 .row { display: grid; align-content: start; gap: 2px; width: 100%; text-align: left; border: 0; background: var(--panel); border-radius: var(--r); padding: 13px 16px; box-shadow: var(--sh-1); transition: box-shadow .12s, transform .12s; }
 .row:hover { box-shadow: var(--sh-2); }
+.list .row { content-visibility: auto; contain-intrinsic-size: auto 96px; }
 .row b { font-size: 15.5px; font-weight: 600; }
 .row span { font-size: 13.5px; color: var(--mut); }
 .row .sub { color: var(--ink-2); }
@@ -169,8 +171,8 @@ select, input[type="date"] { min-height: 36px; padding: 0 10px; border: 0; borde
 
 /* Карточка-диалог: по центру на компьютере, снизу на телефоне. */
 dialog { border: 0; padding: 0; width: min(600px, calc(100vw - 32px)); max-height: min(86vh, 820px); background: var(--panel); color: var(--ink); border-radius: 16px; box-shadow: var(--sh-3); overflow: hidden; display: none; flex-direction: column; }
-dialog[open] { display: flex; animation: pop .16s var(--ease); }
-dialog::backdrop { background: rgb(20 18 16 / .38); animation: fade .16s linear; }
+dialog[open] { display: flex; animation: pop .14s var(--ease); }
+dialog::backdrop { background: rgb(20 18 16 / .38); animation: fade .14s linear; }
 @keyframes pop { from { opacity: 0; transform: translateY(6px) scale(.985); } }
 @keyframes fade { from { opacity: 0; } }
 @media (max-width: 600px) {
