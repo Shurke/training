@@ -896,6 +896,7 @@ document.addEventListener('click', (e) => {
   const res = e.target.closest('.res');
   if (res) { editResult(res); return; }
   if (e.target.closest('[data-act="export"]')) { exportLog(); return; }
+  if (e.target.closest('[data-act="reload"]')) { location.reload(); return; }
   const fv = e.target.closest('[data-fav]');
   if (fv) { toggleFav(fv.dataset.fav); return; }
   const tm = e.target.closest('[data-timer]');
@@ -947,4 +948,11 @@ window.addEventListener('hashchange', route);
   }
 })();
 
-if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+// Новая версия приложения или плана: сервис-воркер сообщает, страница предлагает перезагрузиться.
+if ('serviceWorker' in navigator) {
+  const hadController = !!navigator.serviceWorker.controller;
+  const offerReload = () => toast(`Есть новая версия <button class="btn" data-act="reload">Обновить</button>`, 0);
+  navigator.serviceWorker.addEventListener('message', (e) => { if (e.data?.type === 'updated') offerReload(); });
+  navigator.serviceWorker.addEventListener('controllerchange', () => { if (hadController) offerReload(); });
+  navigator.serviceWorker.register('sw.js').catch(() => {});
+}
