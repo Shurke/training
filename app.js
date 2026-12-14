@@ -1,6 +1,7 @@
 const DAY = { mon: 'Понедельник', tue: 'Вторник', wed: 'Среда', thu: 'Четверг', fri: 'Пятница', sat: 'Суббота', sun: 'Воскресенье' };
 const FORMAT = { for_time: 'на время', amrap: 'AMRAP', emom: 'EMOM', ladder: 'лесенка', chipper: 'чиппер', max_set: 'один подход', tabata: 'табата', rounds: 'раунды на время' };
 const CATEGORY = { barbell: 'Штанга', weightlifting: 'Тяжёлая атлетика', kettlebell: 'Гиря', bodyweight: 'Собственный вес', gymnastics: 'Гимнастика', core: 'Кор', accessory: 'Аксессуары', cardio: 'Кардио', carry: 'Переноски' };
+const EQUIP = { 'ab-wheel': 'ролик для пресса', airbike: 'аэробайк', barbell: 'штанга', bench: 'скамья', box: 'тумба', cable: 'блочный тренажёр', 'dip-bars': 'брусья', dumbbell: 'гантели', 'jump-rope': 'скакалка', kettlebell: 'гиря', 'kettlebell-pair': 'две гири', machine: 'тренажёр', 'pull-up-bar': 'турник', rack: 'стойки', rings: 'кольца', rower: 'гребной тренажёр', sled: 'сани', treadmill: 'беговая дорожка', wall: 'стена' };
 const SKILL = { basic: 'базовое', technical: 'техничное', advanced: 'сложное' };
 const TITLES = { complexes: 'Комплексы', exercises: 'Упражнения' };
 
@@ -99,7 +100,7 @@ function exerciseSheet(id) {
   openSheet(`<h2>${esc(e.name)}</h2>
     <p class="muted">${esc(e.name_en)} · ${esc(CATEGORY[e.category] ?? e.category)} · ${esc(SKILL[e.skill] ?? e.skill)}</p>
     <p class="lead">${esc(e.cue)}</p>
-    ${e.equipment.length ? `<div class="tags">${e.equipment.map((q) => `<span class="tag">${esc(q)}</span>`).join('')}</div>` : ''}
+    ${e.equipment.length ? `<div class="tags">${e.equipment.map((q) => `<span class="tag">${esc(EQUIP[q] ?? q)}</span>`).join('')}</div>` : ''}
     <div class="cta"><a class="btn" href="https://www.youtube.com/results?search_query=${q}" target="_blank" rel="noopener">${icon('play')} Видео техники</a></div>
     ${historyHtml('ex:' + id)}
     ${used.length ? `<h3>В комплексах</h3><ul class="links">${used.map((c) => `<li><button class="row" data-cx="${esc(c.id)}"><b>${esc(c.name)}</b><span>${esc(cxSummary(c))}</span></button></li>`).join('')}</ul>` : ''}`, 'Упражнение');
@@ -375,10 +376,10 @@ function buildComplexes() {
 function buildExercises() {
   const items = [...EX.values()];
   return makeList({
-    key: 'ex.list', items, placeholder: 'Название по-русски или по-английски',
+    key: 'ex.list', items, placeholder: 'Название или оборудование',
     chips: unique(items.map((e) => e.category)).map((c) => [c, CATEGORY[c] ?? c]),
     chipOf: (e) => e.category,
-    hay: (e) => `${e.name} ${e.name_en}`,
+    hay: (e) => `${e.name} ${e.name_en} ${e.equipment.map((q) => EQUIP[q] ?? q).join(' ')}`,
     row: (e) => `<button class="row" data-ex="${esc(e.id)}"><b>${esc(e.name)}</b>
       <span>${esc(e.name_en)} · ${esc(CATEGORY[e.category] ?? e.category)}</span>${e.skill === 'basic' ? '' : `<span class="tags"><span class="tag${e.skill === 'advanced' ? ' warn' : ''}">${esc(SKILL[e.skill])}</span></span>`}</button>`,
   });
