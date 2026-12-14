@@ -78,7 +78,7 @@ function complexSheet(id) {
     <ol class="steps">${c.movements.map((m) => `<li>${movementLine(m)}</li>`).join('')}</ol>
     ${c.notes ? `<p class="lead">${esc(c.notes)}</p>` : ''}
     ${historyHtml('cx:' + id)}
-    ${c.source ? `<div class="cta"><a class="btn" href="${esc(c.source.url)}" target="_blank" rel="noopener">${esc(c.source.title)} ${icon('ext')}</a></div>` : ''}`, 'Комплекс');
+    <div class="cta"><button class="btn primary" data-timer="${esc(c.id)}">${icon('timer')} Таймер · ${esc(cfgLabel({ ...T.cfg, ...complexTimer(c) }))}</button>${c.source ? `<a class="btn" href="${esc(c.source.url)}" target="_blank" rel="noopener">${esc(c.source.title)} ${icon('ext')}</a>` : ''}</div>`, 'Комплекс');
 }
 
 // Записанные результаты движения в текущем макроцикле, от новых к старым.
@@ -384,6 +384,207 @@ function buildExercises() {
   });
 }
 
+/* ---------- Таймер: на время, AMRAP, EMOM, табата, отдых ---------- */
+
+const T = {
+  el: $('#timer'), big: $('#t-big'), sub: $('#t-sub'), label: $('#t-label'), main: $('#t-main'), round: $('#t-round'), param: $('#t-param'),
+  cfg: store.get('timer', { mode: 'up', min: 20, rest: 90 }),
+  segs: [], start: 0, paused: 0, running: false, ticker: 0, rounds: [], lastBeep: '', title: '',
+};
+const LEAD = 5; // секунд на «приготовиться» перед стартом
+
+const fmt = (sec) => { sec = Math.max(0, Math.ceil(sec)); const m = Math.floor(sec / 60); const s = sec % 60; return `${m}:${String(s).padStart(2, '0')}`; };
+const fmtUp = (sec) => { sec = Math.max(0, Math.floor(sec)); const m = Math.floor(sec / 60); const s = sec % 60; return `${m}:${String(s).padStart(2, '0')}`; };
+
+// Любой режим — это список отрезков; отображение и сигналы считаются от прошедшего времени.
+function buildSegs({ mode, min, rest }) {
+  const lead = mode === 'rest' ? [] : [{ kind: 'lead', dur: LEAD }];
+  if (mode === 'up') return [...lead, { kind: 'work', dur: min ? min * 60 : Infinity, up: true }];
+  if (mode === 'down') return [...lead, { kind: 'work', dur: min * 60 }];
+  if (mode === 'rest') return [{ kind: 'rest', dur: rest }];
+  if (mode === 'emom') return [...lead, ...Array.from({ length: min }, (_, i) => ({ kind: 'work', dur: 60, i: i + 1, of: min }))];
+  return [...lead, ...Array.from({ length: 8 }, (_, i) => [{ kind: 'work', dur: 20, i: i + 1, of: 8 }, { kind: 'rest', dur: 10, i: i + 1, of: 8 }]).flat()];
+}
+
+const MODE_LABEL = { up: 'На время', down: 'AMRAP', emom: 'EMOM', tabata: 'Табата', rest: 'Отдых' };
+function cfgLabel(c) {
+  return c.mode === 'rest' ? `Отдых ${fmt(c.rest)}` : c.mode === 'tabata' ? 'Табата 8 × 20/10' : c.mode === 'up' && !c.min ? 'На время' : `${MODE_LABEL[c.mode]} ${c.min} мин`;
+}
+
+function renderParam() {
+  const c = T.cfg;
+  for (const b of T.el.querySelectorAll('[data-mode]')) b.classList.toggle('on', b.dataset.mode === c.mode);
+  T.param.innerHTML = c.mode === 'tabata' ? '<span class="muted">8 раундов: 20 с работы, 10 с отдыха</span>'
+    : c.mode === 'rest' ? [60, 90, 120, 180].map((s) => `<button class="chip${c.rest === s ? ' on' : ''}" data-rest="${s}">${fmt(s)}</button>`).join('')
+    : `<button class="icon-btn" data-step="-1" aria-label="Меньше">${icon('minus')}</button><span class="t-min"><b>${c.min || '—'}</b> ${c.mode === 'up' ? (c.min ? 'мин лимит' : 'без лимита') : 'мин'}</span><button class="icon-btn" data-step="1" aria-label="Больше">${icon('plus')}</button>`;
+}
+
+function timerReset() {
+  clearInterval(T.ticker);
+  T.running = false; T.start = 0; T.paused = 0; T.rounds = []; T.lastBeep = '';
+  T.segs = buildSegs(T.cfg);
+  T.el.classList.remove('live', 'is-rest', 'is-lead', 'finished');
+  T.el.classList.add('idle');
+  T.label.textContent = T.title || cfgLabel(T.cfg);
+  T.round.hidden = true;
+  setMain(false);
+  renderParam();
+  paint();
+  wake(false);
+}
+
+function setMain(running) {
+  T.main.innerHTML = running ? `${icon('pause')}<span>Пауза</span>` : `${icon('play')}<span>${T.start ? 'Дальше' : 'Старт'}</span>`;
+}
+
+function elapsed() { return T.start ? ((T.running ? performance.now() : T.paused) - T.start) / 1000 : 0; }
+
+function where(t) {
+  let acc = 0;
+  for (const s of T.segs) {
+    if (t < acc + s.dur) return { s, into: t - acc, left: acc + s.dur - t };
+    acc += s.dur;
+  }
+  return null;
+}
+
+let lastPaint = '';
+function paint() {
+  const t = elapsed();
+  const w = where(t);
+  if (!w) return finish();
+  const { s, into, left } = w;
+  const big = s.kind === 'lead' ? fmt(left) : s.up ? fmtUp(into) : fmt(left);
+  const sub = s.kind === 'lead' ? 'Приготовиться'
+    : s.of ? `${T.cfg.mode === 'emom' ? 'Минута' : 'Раунд'} ${s.i} из ${s.of}${T.cfg.mode === 'tabata' ? (s.kind === 'work' ? ' · работа' : ' · отдых') : ''}`
+    : s.up && s.dur !== Infinity ? `лимит ${fmt(s.dur)}`
+    : T.rounds.length ? `Раундов: ${T.rounds.length} · последний ${fmtUp(T.rounds.at(-1).split)}`
+    : T.cfg.mode === 'rest' ? 'Отдых' : '';
+  const key = big + sub + s.kind;
+  if (key !== lastPaint) {
+    lastPaint = key;
+    T.big.textContent = big;
+    T.sub.textContent = sub;
+    T.el.classList.toggle('is-rest', s.kind === 'rest');
+    T.el.classList.toggle('is-lead', s.kind === 'lead');
+    document.title = T.running ? `${big} · Тренировки` : 'Тренировки';
+  }
+  if (!T.running) return;
+  // Сигналы: короткие на 3-2-1 перед концом отрезка, длинный — на смену отрезка.
+  const sec = Math.ceil(left);
+  if (left <= 3 && s.dur !== Infinity && sec >= 1) beepOnce(`${T.segs.indexOf(s)}:${sec}`, 660, 0.12);
+  if (into < 0.3 && s.kind !== 'lead') beepOnce(`${T.segs.indexOf(s)}:go`, s.kind === 'rest' ? 520 : 990, 0.35);
+}
+
+function finish() {
+  clearInterval(T.ticker);
+  T.running = false;
+  beepOnce('end', 990, 0.8);
+  navigator.vibrate?.([200, 100, 200]);
+  const total = T.segs.reduce((a, s) => a + (s.kind === 'lead' ? 0 : s.dur), 0);
+  T.big.textContent = T.cfg.mode === 'up' ? fmtUp(total) : '0:00';
+  T.sub.textContent = T.rounds.length ? `Готово · раундов: ${T.rounds.length}` : 'Готово';
+  T.el.classList.add('finished');
+  T.el.classList.remove('live');
+  T.round.hidden = true;
+  T.main.innerHTML = `${icon('reset')}<span>Заново</span>`;
+  T.start = 0;
+  document.title = 'Тренировки';
+  wake(false);
+}
+
+function timerToggle() {
+  if (T.el.classList.contains('finished')) { timerReset(); return; }
+  if (T.running) {
+    T.paused = performance.now();
+    T.running = false;
+    clearInterval(T.ticker);
+    wake(false);
+  } else {
+    audio();
+    const now = performance.now();
+    T.start = T.start ? T.start + (now - T.paused) : now;
+    T.running = true;
+    T.ticker = setInterval(paint, 100);
+    wake(true);
+  }
+  T.el.classList.toggle('live', T.running);
+  T.el.classList.toggle('idle', !T.start);
+  T.round.hidden = !(T.cfg.mode === 'up' || T.cfg.mode === 'down') || !T.start;
+  setMain(T.running);
+  paint();
+}
+
+function addRound() {
+  const t = elapsed() - (T.segs[0].kind === 'lead' ? LEAD : 0);
+  if (t <= 0) return;
+  const prev = T.rounds.at(-1)?.t ?? 0;
+  T.rounds.push({ t, split: t - prev });
+  navigator.vibrate?.(30);
+  lastPaint = '';
+  paint();
+}
+
+function openTimer(cfg, title = '') {
+  if (T.running && !confirmReplace()) return;
+  if (cfg) { T.cfg = { ...T.cfg, ...cfg }; store.set('timer', T.cfg); }
+  T.title = title;
+  T.el.hidden = false;
+  T.el.classList.remove('min');
+  timerReset();
+}
+const confirmReplace = () => { T.el.classList.remove('min'); toast('Таймер уже идёт. Останови его, чтобы начать новый.'); return false; };
+
+// Настройки таймера из описания комплекса.
+function complexTimer(c) {
+  const min = c.time_cap_min ?? 0;
+  if (c.format === 'amrap' && min) return { mode: 'down', min };
+  if (c.format === 'emom' && min) return { mode: 'emom', min };
+  if (c.format === 'tabata') return { mode: 'tabata' };
+  return { mode: 'up', min };
+}
+
+// Экран не гаснет, пока таймер идёт.
+let lock = null;
+async function wake(on) {
+  try {
+    if (on && !lock && 'wakeLock' in navigator) { lock = await navigator.wakeLock.request('screen'); lock.addEventListener('release', () => { lock = null; }); }
+    else if (!on && lock) { await lock.release(); lock = null; }
+  } catch { /* ignore */ }
+}
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && T.running) { wake(true); paint(); } });
+
+let ctx = null;
+const beeped = new Set();
+function audio() { try { ctx ??= new AudioContext(); if (ctx.state === 'suspended') ctx.resume(); } catch { /* ignore */ } }
+function beepOnce(id, freq, dur) {
+  if (beeped.has(id)) return;
+  beeped.add(id);
+  if (!ctx) return;
+  const o = ctx.createOscillator(); const g = ctx.createGain();
+  o.frequency.value = freq; o.type = 'sine';
+  g.gain.setValueAtTime(0.0001, ctx.currentTime);
+  g.gain.exponentialRampToValueAtTime(0.3, ctx.currentTime + 0.01);
+  g.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + dur);
+  o.connect(g).connect(ctx.destination);
+  o.start(); o.stop(ctx.currentTime + dur + 0.02);
+}
+
+T.el.addEventListener('click', (e) => {
+  const m = e.target.closest('[data-mode]');
+  if (m) { if (T.running) return confirmReplace(); T.cfg.mode = m.dataset.mode; if (T.cfg.mode !== 'up' && !T.cfg.min) T.cfg.min = 10; T.title = ''; store.set('timer', T.cfg); beeped.clear(); timerReset(); return; }
+  const st = e.target.closest('[data-step]');
+  if (st) { T.cfg.min = Math.max(T.cfg.mode === 'up' ? 0 : 1, Math.min(90, (T.cfg.min || 0) + Number(st.dataset.step))); T.title = ''; store.set('timer', T.cfg); timerReset(); return; }
+  const r = e.target.closest('[data-rest]');
+  if (r) { T.cfg.rest = Number(r.dataset.rest); T.title = ''; store.set('timer', T.cfg); timerReset(); }
+});
+T.main.addEventListener('click', () => { if (!T.start) beeped.clear(); timerToggle(); });
+$('#t-reset').addEventListener('click', () => { beeped.clear(); timerReset(); });
+T.round.addEventListener('click', addRound);
+$('#t-close').addEventListener('click', () => { beeped.clear(); timerReset(); T.el.hidden = true; });
+$('#t-toggle').addEventListener('click', () => { const min = T.el.classList.toggle('min'); $('#t-toggle').setAttribute('aria-expanded', !min); });
+$('#open-timer').addEventListener('click', () => { if (T.el.hidden) openTimer(); else T.el.classList.remove('min'); });
+
 /* ---------- Резервная копия журнала ---------- */
 
 const toastEl = $('#toast');
@@ -638,6 +839,8 @@ document.addEventListener('click', (e) => {
   const res = e.target.closest('.res');
   if (res) { editResult(res); return; }
   if (e.target.closest('[data-act="export"]')) { exportLog(); return; }
+  const tm = e.target.closest('[data-timer]');
+  if (tm) { const c = CX.get(tm.dataset.timer); sheet.close(); openTimer(complexTimer(c), `${c.name} · ${cfgLabel({ ...T.cfg, ...complexTimer(c) })}`); return; }
   const w = e.target.closest('[data-week]');
   if (w && plan.el?.contains(w)) {
     const n = Number(w.dataset.week);

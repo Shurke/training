@@ -31,6 +31,11 @@
   <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></symbol>
   <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 4v11M7 10.5l5 5 5-5M5 19.5h14"/></symbol>
   <symbol id="i-upload" viewBox="0 0 24 24"><path d="M12 15.5v-11M7 9l5-5 5 5M5 19.5h14"/></symbol>
+  <symbol id="i-timer" viewBox="0 0 24 24"><circle cx="12" cy="13.5" r="7.5"/><path d="M12 13.5V10M9.5 2.5h5M18.5 6.5l1.5-1.5"/></symbol>
+  <symbol id="i-pause" viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></symbol>
+  <symbol id="i-reset" viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 2.4-5.7M4 4.5v4h4"/></symbol>
+  <symbol id="i-minus" viewBox="0 0 24 24"><path d="M6 12h12"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 6v12M6 12h12"/></symbol>
   <symbol id="i-play" viewBox="0 0 24 24"><path d="M7 4.5v15l12.5-7.5L7 4.5Z"/></symbol>
 </svg>
 <div class="app">
@@ -46,11 +51,26 @@
   <div class="main">
     <header class="toolbar">
       <h1 id="title">Тренировки</h1>
-      <div class="tools" id="tools"><button class="btn" id="go-today" hidden aria-keyshortcuts="T">Сегодня</button><button class="btn search-btn" id="open-palette" aria-label="Поиск" aria-keyshortcuts="Meta+K Control+K"><svg><use href="#i-search"/></svg><span>Поиск</span><kbd class="kbd" id="kbd-k">⌘K</kbd></button></div>
+      <div class="tools" id="tools"><button class="icon-btn" id="open-timer" aria-label="Таймер"><svg><use href="#i-timer"/></svg></button><button class="btn" id="go-today" hidden aria-keyshortcuts="T">Сегодня</button><button class="btn search-btn" id="open-palette" aria-label="Поиск" aria-keyshortcuts="Meta+K Control+K"><svg><use href="#i-search"/></svg><span>Поиск</span><kbd class="kbd" id="kbd-k">⌘K</kbd></button></div>
     </header>
     <main id="view"><div class="skeleton" aria-hidden="true"><i></i><i></i><i></i></div></main>
   </div>
 </div>
+<section id="timer" class="timer" hidden aria-label="Таймер">
+  <header class="t-head"><button class="t-title" id="t-toggle" aria-expanded="true"><span id="t-label">Таймер</span><svg><use href="#i-down"/></svg></button><button class="icon-btn" id="t-close" aria-label="Закрыть таймер"><svg><use href="#i-x"/></svg></button></header>
+  <div class="t-setup" id="t-setup">
+    <div class="weeks t-modes" role="group" aria-label="Режим">
+      <button class="wk" data-mode="up">На время</button><button class="wk" data-mode="down">AMRAP</button><button class="wk" data-mode="emom">EMOM</button><button class="wk" data-mode="tabata">Табата</button><button class="wk" data-mode="rest">Отдых</button>
+    </div>
+    <div class="t-param" id="t-param"></div>
+  </div>
+  <div class="t-face" aria-live="off"><div class="t-big" id="t-big">0:00</div><div class="t-sub" id="t-sub"></div></div>
+  <div class="t-ctrl">
+    <button class="icon-btn" id="t-reset" aria-label="Сбросить"><svg><use href="#i-reset"/></svg></button>
+    <button class="btn primary t-main" id="t-main"><svg><use href="#i-play"/></svg><span>Старт</span></button>
+    <button class="btn" id="t-round" hidden>+ раунд</button>
+  </div>
+</section>
 <div id="toast" class="toast" role="status" hidden></div>
 <dialog id="sheet" aria-labelledby="sheet-title">
   <header class="sheet-head"><button id="sheet-back" class="back" hidden><svg><use href="#i-left"/></svg><span></span></button><span id="sheet-title" class="sheet-crumb"></span><form method="dialog"><button class="icon-btn" aria-label="Закрыть"><svg><use href="#i-x"/></svg></button></form></header>

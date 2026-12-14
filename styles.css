@@ -272,3 +272,42 @@ dialog::backdrop { background: rgb(20 18 16 / .38); animation: fade .14s linear;
 .toast .btn { min-height: 30px; font-size: 13px; }
 @keyframes toast { from { opacity: 0; transform: translate(-50%, 8px); } }
 @media (max-width: 899.98px) { .toast { bottom: calc(env(safe-area-inset-bottom) + 76px); } }
+
+/* Таймер: плавающая панель поверх приложения, сворачивается в строку. */
+.timer { position: fixed; z-index: 30; right: 20px; bottom: 20px; width: 340px; display: grid; gap: 12px; padding: 10px 14px 14px; border-radius: 16px; background: var(--panel); box-shadow: var(--sh-3); animation: pop .16s var(--ease); }
+@media (max-width: 899.98px) { .timer { left: 8px; right: 8px; width: auto; bottom: calc(env(safe-area-inset-bottom) + 70px); } }
+.t-head { display: flex; align-items: center; gap: 6px; margin-right: -6px; }
+.t-title { flex: 1; display: flex; align-items: center; gap: 6px; min-height: 32px; padding: 0; border: 0; background: none; font-weight: 600; font-size: 14px; text-align: left; }
+.t-title span { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.t-title svg { color: var(--mut); transition: transform .15s var(--ease); }
+.t-head .icon-btn { width: 30px; height: 30px; background: none; box-shadow: none; color: var(--mut); }
+.t-head .icon-btn:hover { background: var(--sunken); color: var(--ink); }
+.t-setup { display: grid; gap: 10px; }
+.t-modes { width: 100%; display: grid; grid-template-columns: repeat(5, auto); margin: 0; }
+.t-modes .wk { padding: 0 6px; font-size: 13px; }
+.t-param { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 36px; flex-wrap: wrap; font-size: 14px; }
+.t-min { min-width: 120px; text-align: center; color: var(--mut); }
+.t-min b { font-size: 18px; color: var(--ink); font-variant-numeric: tabular-nums; }
+.t-face { text-align: center; padding: 6px 0 2px; border-radius: 12px; background: var(--sunken); box-shadow: var(--inset); }
+.t-big { font-size: 64px; line-height: 1.1; font-weight: 650; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
+.t-sub { min-height: 22px; padding-bottom: 8px; font-size: 14px; color: var(--mut); font-variant-numeric: tabular-nums; }
+.timer.is-lead .t-big { color: var(--mut); }
+.timer.is-rest .t-big { color: var(--ok); }
+.timer.finished .t-big { color: var(--brick); }
+.t-ctrl { display: flex; gap: 8px; }
+.t-ctrl .t-main { flex: 1; min-height: 44px; font-size: 16px; }
+.t-ctrl .icon-btn, .t-ctrl #t-round { min-height: 44px; height: 44px; }
+.t-ctrl .icon-btn { width: 44px; }
+.timer.live .t-setup, .timer:not(.idle) .t-setup { display: none; }
+
+/* Свёрнутый: одна строка с временем и кнопкой. */
+.timer.min { grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; gap: 8px; padding: 6px 6px 6px 14px; }
+.timer.min .t-setup, .timer.min .t-sub, .timer.min #t-reset, .timer.min #t-round, .timer.min .t-main span { display: none; }
+.timer.min .t-head { order: 0; margin: 0; }
+.timer.min .t-title svg { transform: rotate(180deg); }
+.timer.min .t-face { order: 1; background: none; box-shadow: none; padding: 0; }
+.timer.min .t-big { font-size: 22px; }
+.timer.min .t-ctrl { order: 2; }
+.timer.min .t-ctrl .t-main { width: 40px; min-height: 40px; height: 40px; padding: 0; flex: none; }
+.timer.min #t-close { display: none; }
+.cta .btn.primary { min-height: 40px; }
