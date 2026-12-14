@@ -20,7 +20,7 @@
   --edge: 0 0 0 1px var(--line);
   --sh-1: var(--edge), inset 0 1px 0 var(--hi), 0 1px 2px light-dark(rgb(26 23 20 / .06), rgb(0 0 0 / .4));
   --sh-2: var(--edge), inset 0 1px 0 var(--hi), 0 1px 2px light-dark(rgb(26 23 20 / .05), rgb(0 0 0 / .35)), 0 6px 16px -6px light-dark(rgb(26 23 20 / .14), rgb(0 0 0 / .55));
-  --sh-3: 0 0 0 1px light-dark(rgb(26 23 20 / .12), rgb(255 255 255 / .1)), inset 0 1px 0 var(--hi), 0 24px 64px -12px rgb(0 0 0 / .35), 0 8px 20px -8px rgb(0 0 0 / .25);
+  --sh-3: 0 0 0 1px light-dark(rgb(26 23 20 / .12), rgb(255 255 255 / .1)), inset 0 1px 0 var(--hi), 0 20px 40px -12px rgb(0 0 0 / .35), 0 6px 14px -6px rgb(0 0 0 / .2);
   --inset: inset 0 1px 2px light-dark(rgb(26 23 20 / .08), rgb(0 0 0 / .45)), 0 0 0 1px var(--line), 0 1px 0 var(--hi);
 
   --side: #1b1917;
@@ -43,6 +43,8 @@ button { cursor: pointer; }
 .muted { color: var(--mut); }
 [hidden] { display: none !important; }
 .sprite { display: none; }
+:root { --i-check: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m5 12.5 4.5 4.5L19 7.5'/%3E%3C/svg%3E"); --i-star: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='m12 3.5 2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8-4.3-4.1 5.9-.9L12 3.5Z'/%3E%3C/svg%3E"); }
+#view > .off { content-visibility: hidden; }
 svg { width: 18px; height: 18px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; animation: none !important; } }
 
@@ -127,7 +129,7 @@ select, input[type="date"] { min-height: 36px; padding: 0 10px; border: 0; borde
 .focus p { margin: 0; color: #c4bcb2; flex: 1 1 320px; }
 
 .days { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; align-items: start; }
-.card { background: var(--panel); border-radius: var(--r); box-shadow: var(--sh-2); overflow: clip; }
+.card { background: var(--panel); border-radius: var(--r); box-shadow: var(--sh-2); overflow: clip; content-visibility: auto; contain-intrinsic-size: auto 900px; }
 .card > header { display: flex; align-items: center; gap: 10px; padding: 14px 18px 12px; border-bottom: 1px solid var(--line); }
 .card > header .day { font-size: 12px; font-weight: 700; color: var(--mut); text-transform: uppercase; letter-spacing: .04em; }
 .card > header h3 { font-size: 17px; margin-top: 1px; }
@@ -176,8 +178,8 @@ select, input[type="date"] { min-height: 36px; padding: 0 10px; border: 0; borde
 
 /* Карточка-диалог: по центру на компьютере, снизу на телефоне. */
 dialog { border: 0; padding: 0; width: min(600px, calc(100vw - 32px)); max-height: min(86vh, 820px); background: var(--panel); color: var(--ink); border-radius: 16px; box-shadow: var(--sh-3); overflow: hidden; display: none; flex-direction: column; }
-dialog[open] { display: flex; animation: pop .14s var(--ease); }
-dialog::backdrop { background: rgb(20 18 16 / .38); animation: fade .14s linear; }
+dialog[open] { display: flex; animation: pop .12s var(--ease); }
+dialog::backdrop { background: rgb(20 18 16 / .38); animation: fade .12s linear; }
 @keyframes pop { from { opacity: 0; transform: translateY(6px) scale(.985); } }
 @keyframes fade { from { opacity: 0; } }
 @media (max-width: 600px) {
@@ -241,7 +243,7 @@ dialog::backdrop { background: rgb(20 18 16 / .38); animation: fade .14s linear;
 /* Журнал. */
 .chk { display: grid; place-items: center; width: 22px; height: 22px; margin-top: 1px; padding: 0; border: 0; border-radius: 7px; background: var(--raised); box-shadow: var(--sh-1); color: transparent; transition: background-color .12s, color .12s, box-shadow .12s; position: relative; }
 .chk::before { content: ""; position: absolute; inset: -11px; }
-.chk svg { width: 15px; height: 15px; stroke-width: 2.4; }
+.chk::after { content: ""; width: 15px; height: 15px; background: currentColor; -webkit-mask: var(--i-check) center / contain no-repeat; mask: var(--i-check) center / contain no-repeat; }
 .chk:hover { color: var(--line-2); }
 .it.done .chk { background: var(--ok); color: #fff; box-shadow: 0 0 0 1px light-dark(#276a43, #5cc98a), inset 0 1px 0 rgb(255 255 255 / .25); }
 .it.done .it-body b { color: var(--mut); }
@@ -252,7 +254,6 @@ dialog::backdrop { background: rgb(20 18 16 / .38); animation: fade .14s linear;
 .res:hover { background: var(--sunken); color: var(--ink); }
 .res.has { margin-left: 0; color: var(--ok); background: var(--ok-soft); }
 .res.has::before { content: "результат "; font-weight: 500; color: var(--mut); }
-.it:not(.done) .res:not(.has) { display: none; }
 .res-input { justify-self: start; width: min(220px, 100%); min-height: 32px; margin-top: 4px; padding: 0 10px; border: 0; border-radius: 6px; background: var(--panel); box-shadow: var(--inset), 0 0 0 3px var(--brick-soft); font-size: 16px; outline: 0; }
 @media (min-width: 600px) { .res-input { font-size: 14px; } }
 
@@ -336,9 +337,8 @@ main:focus { outline: 0; }
 .sheet-title { display: flex; align-items: flex-start; gap: 12px; }
 .sheet-title h2 { flex: 1; }
 .star { color: var(--mut); }
-.star.on, .row.fav b svg { color: #d69a1c; }
-.star.on svg, .row.fav b svg { fill: currentColor; }
-.row b svg { display: none; width: 14px; height: 14px; margin-left: 6px; vertical-align: -1px; }
-.row.fav b svg { display: inline-block; }
+.star.on { color: #d69a1c; }
+.star.on svg { fill: currentColor; }
+.row.fav b::after { content: ""; display: inline-block; width: 14px; height: 14px; margin-left: 6px; vertical-align: -1px; background: #d69a1c; -webkit-mask: var(--i-star) center / contain no-repeat; mask: var(--i-star) center / contain no-repeat; }
 .chip svg { width: 15px; height: 15px; }
 .pal-item.fav svg { color: #d69a1c; fill: currentColor; }

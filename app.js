@@ -49,8 +49,8 @@ function openSheet(html, crumb) {
   const prev = history.state?.prev;
   sheetBack.hidden = !prev;
   if (prev) sheetBack.lastChild.textContent = prev;
-  if (!sheet.open) sheet.showModal();
-  sheetBody.scrollTop = 0;
+  // Закрытый диалог не отрисован, и прокрутка у него и так нулевая — не форсируем лишнюю раскладку.
+  if (sheet.open) sheetBody.scrollTop = 0; else sheet.showModal();
 }
 
 function openItem(kind, id) {
@@ -84,11 +84,10 @@ function complexSheet(id) {
 
 // Записанные результаты движения в текущем макроцикле, от новых к старым.
 function historyHtml(k) {
-  if (!plan.mc) return '';
-  log.use(plan.mc.id);
-  const rows = Object.entries(log.data).filter(([, e]) => e.k === k && e.r)
-    .map(([key, e]) => { const [n, day] = key.split('/'); return { n: +n, day, r: e.r, pos: +n * 7 + DAY_ORDER.indexOf(day) }; })
-    .sort((a, b) => b.pos - a.pos);
+  const mc = plan.mc ?? palMc;
+  if (!mc) return '';
+  log.use(mc.id);
+  const rows = log.results(k).slice().reverse();
   return rows.length ? `<h3>Мои результаты</h3><ul class="hist">${rows.map((x) => `<li><span>W${x.n} · ${esc(DAY[x.day].toLowerCase())}</span><b>${esc(x.r)}</b></li>`).join('')}</ul>` : '';
 }
 
@@ -139,13 +138,28 @@ function targetDay(wk, day) {
 /* Журнал: отметка о выполнении и результат по каждому пункту плана, хранится на устройстве.
    Ключ пункта — неделя/день/блок/пункт; k — что это за движение, чтобы найти прошлый результат. */
 const log = {
-  mc: null, data: {},
-  use(mcId) { if (this.mc !== mcId) { this.mc = mcId; this.data = store.get('log.' + mcId, {}); } },
+  mc: null, data: {}, idx: null,
+  use(mcId) { if (this.mc !== mcId) { this.mc = mcId; this.data = store.get('log.' + mcId, {}); this.idx = null; } },
   get(key) { return this.data[key]; },
   put(key, patch) {
     const e = { ...this.data[key], ...patch, at: Date.now() };
     if (!e.d && !e.r) delete this.data[key]; else this.data[key] = e;
+    this.idx = null;
     store.set('log.' + this.mc, this.data);
+  },
+  // Результаты по движению в порядке тренировок; строится один раз до следующего изменения.
+  results(k) {
+    if (!this.idx) {
+      this.idx = new Map();
+      for (const [key, e] of Object.entries(this.data)) {
+        if (!e.k || !e.r) continue;
+        const [n, day] = key.split('/');
+        if (!this.idx.has(e.k)) this.idx.set(e.k, []);
+        this.idx.get(e.k).push({ n: +n, day, r: e.r, pos: +n * 7 + DAY_ORDER.indexOf(day) });
+      }
+      for (const list of this.idx.values()) list.sort((a, b) => a.pos - b.pos);
+    }
+    return this.idx.get(k) ?? [];
   },
 };
 const plan = { el: null, mc: null, t: null, n: 0 };
@@ -154,15 +168,8 @@ const itemKind = (i) => (i.exercise ? 'ex:' + i.exercise : i.complex ? 'cx:' + i
 
 // Последний записанный результат того же движения до этой тренировки.
 function prevResult(k, n, day) {
-  let best = null;
-  const di = DAY_ORDER.indexOf(day);
-  for (const [key, e] of Object.entries(log.data)) {
-    if (e.k !== k || !e.r) continue;
-    const [en, ed] = key.split('/');
-    const pos = +en * 7 + DAY_ORDER.indexOf(ed);
-    if (pos < n * 7 + di && (!best || pos > best.pos)) best = { pos, n: +en, r: e.r };
-  }
-  return best;
+  const pos = n * 7 + DAY_ORDER.indexOf(day);
+  return log.results(k).findLast((x) => x.pos < pos) ?? null;
 }
 
 function itemHtml(i, key, n, day) {
@@ -180,10 +187,13 @@ function itemHtml(i, key, n, day) {
   }
   const meta = [i.load, i.note].filter(Boolean).map(esc).join(' · ');
   return `<div class="it${e?.d ? ' done' : ''}" data-k="${key}"${k ? ` data-kind="${esc(k)}"` : ''}>
-    <button class="chk" aria-pressed="${!!e?.d}" aria-label="Выполнено: ${esc(i.exercise ? exName(i.exercise) : i.complex ? CX.get(i.complex)?.name ?? i.complex : i.name)}">${icon('check')}</button>
-    <div class="it-body"><b>${head} <span class="dose">· ${esc(i.dose)}</span></b>${meta ? `<span>${meta}</span>` : ''}${extra}${prev ? `<span class="prev">W${prev.n}: ${esc(prev.r)}</span>` : ''}${k ? `<button class="res${e?.r ? ' has' : ''}" aria-label="Результат">${e?.r ? esc(e.r) : '+ результат'}</button>` : ''}</div>
+    <button class="chk" aria-pressed="${!!e?.d}" aria-label="Выполнено: ${esc(i.exercise ? exName(i.exercise) : i.complex ? CX.get(i.complex)?.name ?? i.complex : i.name)}"></button>
+    <div class="it-body"><b>${head} <span class="dose">· ${esc(i.dose)}</span></b>${meta ? `<span>${meta}</span>` : ''}${extra}${prev ? `<span class="prev">W${prev.n}: ${esc(prev.r)}</span>` : ''}${k && (e?.d || e?.r) ? resHtml(e?.r) : ''}</div>
   </div>`;
 }
+
+// Кнопка результата появляется только у выполненного пункта — меньше узлов в плане.
+const resHtml = (r) => `<button class="res${r ? ' has' : ''}" aria-label="Результат">${r ? esc(r) : '+ результат'}</button>`;
 
 function dayProgress(n, d) {
   let total = 0; let done = 0;
@@ -257,6 +267,9 @@ function toggleDone(it) {
   it.classList.toggle('done', on);
   it.querySelector('.chk').setAttribute('aria-pressed', on);
   log.put(it.dataset.k, { d: on, k: it.dataset.kind });
+  const res = it.querySelector('.res');
+  if (on && !res && it.dataset.kind) it.querySelector('.it-body').insertAdjacentHTML('beforeend', resHtml(''));
+  else if (!on && res && !res.classList.contains('has')) res.remove();
   refreshProgress(it.closest('.card'));
 }
 
@@ -307,7 +320,7 @@ function showWeek(n) {
   syncToday();
 }
 
-// «Сегодня» в панели инструментов — когда открыта не текущая неделя или карточка дня не видна.
+// «Сегодня» в панели инструментов плана, пока макроцикл идёт.
 const todayBtn = $('#go-today');
 function syncToday() { todayBtn.hidden = currentTab !== 'plan' || plan.t?.state !== 'on'; }
 function goToday() {
@@ -392,7 +405,6 @@ function makeList({ key, items, placeholder, chips, chipOf, toggles = [], row, h
   });
   draw();
   el.refresh = draw;
-  el.rowAt = (i) => rows[i];
   return el;
 }
 
@@ -419,7 +431,7 @@ function buildComplexes() {
     chipOf: (c) => c.format,
     toggles: [{ id: 'fav', label: `${icon('star')} Избранные`, test: (c) => favs.has(c.id) }, { id: 'simple', label: 'Только базовые движения', test: cxSimple }],
     hay: (c) => [c.name, ...(c.aliases ?? []), ...c.movements.map((m) => exName(m.exercise))].join(' '),
-    row: (c) => `<button class="row${favs.has(c.id) ? ' fav' : ''}" data-cx="${esc(c.id)}"><b>${esc(c.name)}${icon('star')}</b>
+    row: (c) => `<button class="row${favs.has(c.id) ? ' fav' : ''}" data-cx="${esc(c.id)}"><b>${esc(c.name)}</b>
       <span class="sub">${esc(cxSummary(c))}</span><span>${c.movements.map((m) => esc(exName(m.exercise))).join(', ')}</span>
       ${cxSimple(c) ? '' : '<span class="tags"><span class="tag warn">сложная техника</span></span>'}</button>`,
   });
@@ -849,14 +861,27 @@ function route() {
   else if (sheet.open) { routing = true; sheet.close(); routing = false; }
 }
 
+function ensurePane(tab) {
+  if (panes[tab]) return;
+  panes[tab] = BUILD[tab]();
+  if (tab !== currentTab && currentTab) { panes[tab].classList.add('off'); panes[tab].inert = true; }
+  view.append(panes[tab]);
+  if (tab === 'plan') renderPlan().catch(fail);
+}
+
+// Остальные экраны собираем в простое после первой отрисовки — первый переход на них уже мгновенный.
+function prewarm() {
+  const idle = window.requestIdleCallback ?? ((f) => setTimeout(f, 200));
+  const next = Object.keys(BUILD).find((t) => !panes[t]);
+  if (next) idle(() => { ensurePane(next); prewarm(); }, { timeout: 2000 });
+}
+
 function showTab(tab) {
   if (tab === currentTab) return;
-  if (!panes[tab]) {
-    panes[tab] = BUILD[tab]();
-    view.append(panes[tab]);
-    if (tab === 'plan') renderPlan().catch(fail);
-  }
-  for (const [k, el] of Object.entries(panes)) el.hidden = k !== tab;
+  ensurePane(tab);
+  // Неактивные экраны не удаляются и не прячутся через display: content-visibility сохраняет
+  // их раскладку, и возврат на вкладку не пересчитывает её заново.
+  for (const [k, el] of Object.entries(panes)) { el.classList.toggle('off', k !== tab); el.inert = k !== tab; }
   currentTab = tab;
   for (const a of document.querySelectorAll('#tabs a')) {
     const on = a.dataset.tab === tab;
@@ -931,7 +956,13 @@ window.addEventListener('hashchange', route);
 
 (async () => {
   try {
-    const [ex, cx, macros] = await Promise.all([load('data/exercises.json'), load('data/complexes.json'), load('data/macrocycles/index.json')]);
+    // Файл плана начинает грузиться, как только известен индекс, не дожидаясь базы упражнений.
+    const macrosP = load('data/macrocycles/index.json').then((ms) => {
+      const meta = ms.find((m) => m.id === store.get('macro')) ?? ms[0];
+      if (meta) loadMacro(meta).then((mc) => { palMc = mc; palIndex = null; }, () => {});
+      return ms;
+    });
+    const [ex, cx, macros] = await Promise.all([load('data/exercises.json'), load('data/complexes.json'), macrosP]);
     EX = new Map(ex.map((e) => [e.id, e]));
     CX = new Map(cx.map((c) => [c.id, c]));
     MACROS = macros;
@@ -939,10 +970,9 @@ window.addEventListener('hashchange', route);
       if (!USED_IN.has(id)) USED_IN.set(id, []);
       USED_IN.get(id).push(c);
     }
-    const meta = MACROS.find((m) => m.id === store.get('macro')) ?? MACROS[0];
-    if (meta) loadMacro(meta).then((mc) => { palMc = mc; palIndex = null; }, () => {}); // план начинает грузиться сразу, не дожидаясь отрисовки
     view.textContent = '';
     route();
+    prewarm();
   } catch (err) {
     view.innerHTML = `<p class="empty">Не удалось загрузить данные: ${esc(err.message)}</p>`;
   }
