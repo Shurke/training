@@ -314,6 +314,7 @@ async function renderPlan() {
     </section>
     <div class="scroller"><div class="bar weeks" role="group" aria-label="Недели">${mc.weeks.map((w) => `<button class="wk${t?.state === 'on' && w.n === t.n ? ' now' : ''}" data-week="${w.n}">W${w.n}${w.deload ? '<small>разгрузка</small>' : ''}</button>`).join('')}</div></div>
     <div id="week"></div>
+    <div class="data-row"><span>Журнал хранится на этом устройстве.</span><button class="btn" data-act="export">${icon('download')} Сохранить в файл</button><label class="btn">${icon('upload')} Загрузить из файла<input type="file" accept="application/json,.json" data-act="import" hidden></label></div>
     <details class="principles"><summary>Принципы макроцикла ${icon('down')}</summary><dl>${(mc.principles ?? []).map((p) => `<div><dt>${esc(p.title)}</dt><dd>${esc(p.text)}</dd></div>`).join('')}</dl></details>`;
   showWeek(n);
   if (t?.state === 'on' && t.n === n && !weekPick.has(mc.id) && matchMedia('(max-width: 900px)').matches) $('#today', plan.el)?.scrollIntoView({ block: 'start' });
@@ -381,6 +382,63 @@ function buildExercises() {
     row: (e) => `<button class="row" data-ex="${esc(e.id)}"><b>${esc(e.name)}</b>
       <span>${esc(e.name_en)} · ${esc(CATEGORY[e.category] ?? e.category)}</span>${e.skill === 'basic' ? '' : `<span class="tags"><span class="tag${e.skill === 'advanced' ? ' warn' : ''}">${esc(SKILL[e.skill])}</span></span>`}</button>`,
   });
+}
+
+/* ---------- Резервная копия журнала ---------- */
+
+const toastEl = $('#toast');
+let toastTimer = 0;
+function toast(html, ms = 3200) {
+  toastEl.innerHTML = html;
+  toastEl.hidden = false;
+  clearTimeout(toastTimer);
+  if (ms) toastTimer = setTimeout(() => { toastEl.hidden = true; }, ms);
+}
+
+const BACKUP_KEYS = /^tr\.(log|start)\./;
+
+async function exportLog() {
+  const data = {};
+  for (let i = 0; i < localStorage.length; i++) {
+    const k = localStorage.key(i);
+    if (BACKUP_KEYS.test(k)) data[k.slice(3)] = JSON.parse(localStorage.getItem(k));
+  }
+  const name = `trenirovki-${new Date().toISOString().slice(0, 10)}.json`;
+  const file = new File([JSON.stringify({ app: 'training', v: 1, data }, null, 1)], name, { type: 'application/json' });
+  if (matchMedia('(hover: none)').matches && navigator.canShare?.({ files: [file] })) {
+    try { await navigator.share({ files: [file] }); return; } catch (err) { if (err.name === 'AbortError') return; }
+  }
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(file);
+  a.download = name;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+}
+
+// Импорт сливается с тем, что уже есть: по каждому пункту остаётся более свежая запись.
+async function importLog(input) {
+  const f = input.files[0];
+  input.value = '';
+  if (!f) return;
+  try {
+    const json = JSON.parse(await f.text());
+    if (json?.app !== 'training' || typeof json.data !== 'object') throw new Error('не тот файл');
+    let n = 0;
+    for (const [k, v] of Object.entries(json.data)) {
+      if (!BACKUP_KEYS.test('tr.' + k)) continue;
+      if (k.startsWith('start.')) { if (typeof v === 'string') store.set(k, v); continue; }
+      const cur = store.get(k, {});
+      for (const [ik, e] of Object.entries(v ?? {})) {
+        if (e && typeof e === 'object' && !(cur[ik]?.at > e.at)) { cur[ik] = e; n++; }
+      }
+      store.set(k, cur);
+    }
+    log.mc = null;
+    await renderPlan();
+    toast(`Загружено записей: ${n}`);
+  } catch (err) {
+    toast(`Не удалось загрузить: ${esc(err.message)}`);
+  }
 }
 
 /* ---------- Командная палитра: ⌘K или / — переход к чему угодно с клавиатуры ---------- */
@@ -579,6 +637,7 @@ document.addEventListener('click', (e) => {
   if (chk) { toggleDone(chk.closest('.it')); return; }
   const res = e.target.closest('.res');
   if (res) { editResult(res); return; }
+  if (e.target.closest('[data-act="export"]')) { exportLog(); return; }
   const w = e.target.closest('[data-week]');
   if (w && plan.el?.contains(w)) {
     const n = Number(w.dataset.week);
@@ -593,6 +652,8 @@ document.addEventListener('change', (e) => {
     store.set('start.' + plan.mc.id, parseDate(e.target.value) ? e.target.value : '');
     weekPick.delete(plan.mc.id);
     renderPlan().catch(fail);
+  } else if (e.target.dataset.act === 'import') {
+    importLog(e.target);
   } else if (e.target.id === 'macro') {
     store.set('macro', e.target.value);
     renderPlan().catch(fail);

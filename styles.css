@@ -263,3 +263,12 @@ dialog::backdrop { background: rgb(20 18 16 / .38); animation: fade .14s linear;
 .hist li { display: flex; justify-content: space-between; gap: 12px; padding: 8px 14px; font-variant-numeric: tabular-nums; }
 .hist li + li { border-top: 1px solid var(--line); }
 .hist span { color: var(--mut); }
+
+.data-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 24px; font-size: 14px; color: var(--mut); }
+.data-row span { flex: 1 1 200px; }
+.data-row .btn { font-size: 14px; }
+
+.toast { position: fixed; z-index: 50; left: 50%; bottom: calc(env(safe-area-inset-bottom) + 20px); transform: translateX(-50%); display: flex; align-items: center; gap: 12px; max-width: calc(100vw - 24px); padding: 10px 12px 10px 16px; border-radius: 12px; background: var(--side); color: var(--side-ink); font-size: 14px; box-shadow: 0 0 0 1px #000, inset 0 1px 0 rgb(255 255 255 / .1), 0 12px 32px -8px rgb(0 0 0 / .45); animation: toast .2s var(--ease); }
+.toast .btn { min-height: 30px; font-size: 13px; }
+@keyframes toast { from { opacity: 0; transform: translate(-50%, 8px); } }
+@media (max-width: 899.98px) { .toast { bottom: calc(env(safe-area-inset-bottom) + 76px); } }
