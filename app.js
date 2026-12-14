@@ -74,7 +74,7 @@ sheetBack.addEventListener('click', () => history.back());
 function complexSheet(id) {
   const c = CX.get(id);
   if (!c) return;
-  openSheet(`<h2>${esc(c.name)}</h2>
+  openSheet(`<div class="sheet-title"><h2>${esc(c.name)}</h2><button class="icon-btn star${favs.has(id) ? ' on' : ''}" data-fav="${esc(id)}" aria-pressed="${favs.has(id)}" aria-label="В избранное">${icon('star')}</button></div>
     <p class="muted">${esc(cxSummary(c))}${c.aliases?.length ? ' · ' + esc(c.aliases.join(', ')) : ''}</p>
     <ol class="steps">${c.movements.map((m) => `<li>${movementLine(m)}</li>`).join('')}</ol>
     ${c.notes ? `<p class="lead">${esc(c.notes)}</p>` : ''}
@@ -358,38 +358,55 @@ async function renderPlan() {
 
 /* ---------- Списки: строки строятся один раз, фильтр только прячет лишние ---------- */
 
-function makeList({ key, items, placeholder, chips, chipOf, extra, row, hay }) {
-  const st = store.get(key, { q: '', chip: '', extra: false });
+function makeList({ key, items, placeholder, chips, chipOf, toggles = [], row, hay }) {
+  const st = { q: '', chip: '', on: {}, ...store.get(key, {}) };
   const el = document.createElement('section');
   el.innerHTML = `<div class="filters"><label class="field">${icon('search')}<input type="search" placeholder="${placeholder}" value="${esc(st.q)}" autocomplete="off" aria-label="Поиск"></label>
-    <div class="scroller"><button class="chip" data-chip="">Все</button>${chips.map(([v, label]) => `<button class="chip" data-chip="${esc(v)}">${esc(label)}</button>`).join('')}${extra ? `<button class="chip" data-extra>${extra.label}</button>` : ''}</div></div>
+    <div class="scroller"><button class="chip" data-chip="">Все</button>${chips.map(([v, label]) => `<button class="chip" data-chip="${esc(v)}">${esc(label)}</button>`).join('')}${toggles.map((t) => `<button class="chip" data-toggle="${t.id}">${t.label}</button>`).join('')}</div></div>
     <div class="list">${items.map(row).join('')}</div><p class="empty" hidden>Ничего не найдено</p>`;
   const rows = [...el.querySelector('.list').children];
   const hays = items.map((it) => hay(it).toLowerCase());
   const chipEls = [...el.querySelectorAll('[data-chip]')];
-  const extraEl = el.querySelector('[data-extra]');
+  const toggleEls = [...el.querySelectorAll('[data-toggle]')];
   const empty = el.querySelector('.empty');
   const draw = () => {
     const q = st.q.trim().toLowerCase();
+    const active = toggles.filter((t) => st.on[t.id]);
     let shown = 0;
     items.forEach((it, i) => {
-      const ok = (!st.chip || chipOf(it) === st.chip) && (!st.extra || extra.test(it)) && (!q || hays[i].includes(q));
+      const ok = (!st.chip || chipOf(it) === st.chip) && active.every((t) => t.test(it)) && (!q || hays[i].includes(q));
       if (rows[i].hidden === ok) rows[i].hidden = !ok;
       shown += ok;
     });
     empty.hidden = shown > 0;
     for (const b of chipEls) { const on = b.dataset.chip === st.chip; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); }
-    if (extraEl) { extraEl.classList.toggle('on', st.extra); extraEl.setAttribute('aria-pressed', st.extra); }
+    for (const b of toggleEls) { const on = !!st.on[b.dataset.toggle]; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); }
     store.set(key, st);
   };
   el.querySelector('input').addEventListener('input', (e) => { st.q = e.target.value; draw(); });
   el.addEventListener('click', (e) => {
     const c = e.target.closest('[data-chip]');
     if (c) { st.chip = c.dataset.chip; draw(); return; }
-    if (e.target.closest('[data-extra]')) { st.extra = !st.extra; draw(); }
+    const t = e.target.closest('[data-toggle]');
+    if (t) { st.on[t.dataset.toggle] = !st.on[t.dataset.toggle]; draw(); }
   });
   draw();
+  el.refresh = draw;
+  el.rowAt = (i) => rows[i];
   return el;
+}
+
+// Избранные комплексы: звезда в карточке, фильтр в списке, отдельная группа в поиске.
+const favs = new Set(store.get('fav', []));
+function toggleFav(id) {
+  if (favs.has(id)) favs.delete(id); else favs.add(id);
+  store.set('fav', [...favs]);
+  const on = favs.has(id);
+  for (const b of document.querySelectorAll(`[data-fav="${CSS.escape(id)}"]`)) { b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); }
+  const row = panes.complexes?.querySelector(`.row[data-cx="${CSS.escape(id)}"]`);
+  row?.classList.toggle('fav', on);
+  panes.complexes?.refresh();
+  palIndex = null;
 }
 
 const unique = (arr) => [...new Set(arr)];
@@ -400,9 +417,9 @@ function buildComplexes() {
     key: 'cx.list', items, placeholder: 'Название или упражнение',
     chips: unique(items.map((c) => c.format)).map((f) => [f, FORMAT[f] ?? f]),
     chipOf: (c) => c.format,
-    extra: { label: 'Только базовые движения', test: cxSimple },
+    toggles: [{ id: 'fav', label: `${icon('star')} Избранные`, test: (c) => favs.has(c.id) }, { id: 'simple', label: 'Только базовые движения', test: cxSimple }],
     hay: (c) => [c.name, ...(c.aliases ?? []), ...c.movements.map((m) => exName(m.exercise))].join(' '),
-    row: (c) => `<button class="row" data-cx="${esc(c.id)}"><b>${esc(c.name)}</b>
+    row: (c) => `<button class="row${favs.has(c.id) ? ' fav' : ''}" data-cx="${esc(c.id)}"><b>${esc(c.name)}${icon('star')}</b>
       <span class="sub">${esc(cxSummary(c))}</span><span>${c.movements.map((m) => esc(exName(m.exercise))).join(', ')}</span>
       ${cxSimple(c) ? '' : '<span class="tags"><span class="tag warn">сложная техника</span></span>'}</button>`,
   });
@@ -685,13 +702,15 @@ const palQ = $('#pal-q');
 const palList = $('#pal-list');
 const norm = (s) => s.toLowerCase().replaceAll('ё', 'е');
 let palIndex = null;
+let palMc = null; // макроцикл для недель в поиске, даже если план ещё не открывали
 let palHits = [];
 let palSel = 0;
 
 function buildPalIndex() {
   const out = [
     ...[['plan', 'План', 'plan'], ['complexes', 'Комплексы', 'cx'], ['exercises', 'Упражнения', 'ex']].map(([tab, name, ic]) => ({ group: 'Разделы', name, sub: '', icon: ic, go: () => { location.hash = tab; } })),
-    ...(plan.mc?.weeks ?? []).map((w) => ({ group: 'Недели', name: `W${w.n} · ${w.label}`, sub: w.focus, icon: 'plan', go: () => goWeek(w.n) })),
+    ...[...favs].filter((id) => CX.has(id)).map((id) => { const c = CX.get(id); return { group: 'Избранные', name: c.name, sub: cxSummary(c), icon: 'star', fav: true, go: () => openItem('cx', id) }; }),
+    ...((plan.mc ?? palMc)?.weeks ?? []).map((w) => ({ group: 'Недели', name: `W${w.n} · ${w.label}`, sub: w.focus, icon: 'plan', go: () => goWeek(w.n) })),
     ...[...CX.values()].map((c) => ({ group: 'Комплексы', name: c.name, sub: cxSummary(c), extra: (c.aliases ?? []).join(' '), icon: 'cx', go: () => openItem('cx', c.id) })),
     ...[...EX.values()].map((e) => ({ group: 'Упражнения', name: e.name, sub: e.name_en, icon: 'ex', go: () => openItem('ex', e.id) })),
   ];
@@ -701,9 +720,10 @@ function buildPalIndex() {
 
 // Ранжирование: начало названия, затем начало слова, затем любое вхождение.
 function palSearch(q) {
-  if (!q) return palIndex.filter((it) => it.group === 'Разделы' || it.group === 'Недели');
+  if (!q) return palIndex.filter((it) => it.group === 'Избранные' || it.group === 'Разделы' || it.group === 'Недели');
   const scored = [];
   for (const it of palIndex) {
+    if (it.fav) continue; // при поиске избранные и так найдутся среди комплексов
     const i = it.n.indexOf(q);
     const score = i === 0 ? 0 : i > 0 && /[\s(«-]/.test(it.n[i - 1]) ? 1 : i > 0 ? 2 : it.h.includes(q) ? 3 : -1;
     if (score >= 0) scored.push([score, it]);
@@ -727,7 +747,7 @@ function palRender() {
   palHits = palSearch(q);
   palSel = 0;
   let group = '';
-  palList.innerHTML = palHits.length ? palHits.map((it, i) => `${it.group !== group ? `<div class="pal-group">${(group = it.group)}</div>` : ''}<button class="pal-item" role="option" id="pal-${i}" data-i="${i}" aria-selected="${i === 0}" tabindex="-1">${icon(it.icon)}<b>${hl(it.name, q)}</b><span>${esc(it.sub)}</span></button>`).join('') : '<p class="empty">Ничего не найдено</p>';
+  palList.innerHTML = palHits.length ? palHits.map((it, i) => `${it.group !== group ? `<div class="pal-group">${(group = it.group)}</div>` : ''}<button class="pal-item${it.fav ? ' fav' : ''}" role="option" id="pal-${i}" data-i="${i}" aria-selected="${i === 0}" tabindex="-1">${icon(it.icon)}<b>${hl(it.name, q)}</b><span>${esc(it.sub)}</span></button>`).join('') : '<p class="empty">Ничего не найдено</p>';
   palQ.setAttribute('aria-activedescendant', palHits.length ? 'pal-0' : '');
 }
 
@@ -758,11 +778,12 @@ function openPalette() {
 }
 
 function goWeek(n) {
+  const mc = plan.mc ?? palMc;
+  if (!mc) return;
+  weekPick.set(mc.id, n);
+  store.set('week.' + mc.id, n);
   if (location.hash.slice(1).split('/')[0] !== 'plan') location.hash = 'plan';
-  if (!plan.mc) return;
-  weekPick.set(plan.mc.id, n);
-  store.set('week.' + plan.mc.id, n);
-  showWeek(n);
+  if (plan.mc) showWeek(n);
 }
 
 palQ.addEventListener('input', palRender);
@@ -875,6 +896,8 @@ document.addEventListener('click', (e) => {
   const res = e.target.closest('.res');
   if (res) { editResult(res); return; }
   if (e.target.closest('[data-act="export"]')) { exportLog(); return; }
+  const fv = e.target.closest('[data-fav]');
+  if (fv) { toggleFav(fv.dataset.fav); return; }
   const tm = e.target.closest('[data-timer]');
   if (tm) { const c = CX.get(tm.dataset.timer); sheet.close(); openTimer(complexTimer(c), `${c.name} · ${cfgLabel({ ...T.cfg, ...complexTimer(c) })}`); return; }
   const w = e.target.closest('[data-week]');
@@ -916,7 +939,7 @@ window.addEventListener('hashchange', route);
       USED_IN.get(id).push(c);
     }
     const meta = MACROS.find((m) => m.id === store.get('macro')) ?? MACROS[0];
-    if (meta) loadMacro(meta).catch(() => {}); // план начинает грузиться сразу, не дожидаясь отрисовки
+    if (meta) loadMacro(meta).then((mc) => { palMc = mc; palIndex = null; }, () => {}); // план начинает грузиться сразу, не дожидаясь отрисовки
     view.textContent = '';
     route();
   } catch (err) {
