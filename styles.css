@@ -140,7 +140,8 @@ select, input[type="date"] { min-height: 36px; padding: 0 10px; border: 0; borde
 .blk h4 { margin: 0 0 6px; font-size: 12px; font-weight: 700; color: var(--mut); }
 .blk.opt { background: var(--sunken); }
 .blk.opt h4::after { content: " · опционально"; font-weight: 500; }
-.it { display: grid; gap: 1px; padding: 7px 0; }
+.it { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: start; gap: 10px; padding: 7px 0; }
+.it-body { display: grid; gap: 1px; }
 .it + .it { border-top: 1px solid var(--line); }
 .it b { font-weight: 600; }
 .it .dose { font-size: inherit; font-weight: 600; color: var(--ink-2); font-variant-numeric: tabular-nums; }
@@ -235,3 +236,30 @@ dialog::backdrop { background: rgb(20 18 16 / .38); animation: fade .14s linear;
 .keys div + div { border-top: 1px solid var(--line); }
 .keys dd { display: flex; gap: 4px; margin: 0; }
 .keys .kbd { min-width: 22px; text-align: center; font-size: 12px; padding: 4px 6px; }
+
+/* Журнал. */
+.chk { display: grid; place-items: center; width: 22px; height: 22px; margin-top: 1px; padding: 0; border: 0; border-radius: 7px; background: var(--raised); box-shadow: var(--sh-1); color: transparent; transition: background-color .12s, color .12s, box-shadow .12s; position: relative; }
+.chk::before { content: ""; position: absolute; inset: -11px; }
+.chk svg { width: 15px; height: 15px; stroke-width: 2.4; }
+.chk:hover { color: var(--line-2); }
+.it.done .chk { background: var(--ok); color: #fff; box-shadow: 0 0 0 1px light-dark(#276a43, #5cc98a), inset 0 1px 0 rgb(255 255 255 / .25); }
+.it.done .it-body b { color: var(--mut); }
+.it.done .link { text-decoration-color: transparent; }
+.it .prev { color: var(--ink-2); font-variant-numeric: tabular-nums; }
+.it .prev::before { content: "прошлый раз "; color: var(--mut); }
+.res { justify-self: start; margin: 4px 0 0 -6px; border: 0; background: none; padding: 2px 6px; border-radius: 6px; font-size: 13px; font-weight: 600; color: var(--mut); font-variant-numeric: tabular-nums; }
+.res:hover { background: var(--sunken); color: var(--ink); }
+.res.has { margin-left: 0; color: var(--ok); background: var(--ok-soft); }
+.res.has::before { content: "результат "; font-weight: 500; color: var(--mut); }
+.it:not(.done) .res:not(.has) { display: none; }
+.res-input { justify-self: start; width: min(220px, 100%); min-height: 32px; margin-top: 4px; padding: 0 10px; border: 0; border-radius: 6px; background: var(--panel); box-shadow: var(--inset), 0 0 0 3px var(--brick-soft); font-size: 16px; outline: 0; }
+@media (min-width: 600px) { .res-input { font-size: 14px; } }
+
+.prog { display: inline-flex; align-items: center; gap: 4px; align-self: center; padding: 3px 8px; border-radius: 999px; font-size: 12px; font-weight: 700; font-variant-numeric: tabular-nums; color: var(--mut); background: linear-gradient(90deg, var(--ok-soft) calc(var(--p) * 100%), var(--sunken) 0); box-shadow: 0 0 0 1px var(--line); }
+.prog.full { color: var(--ok); }
+.prog svg { width: 13px; height: 13px; stroke-width: 2.4; }
+.wk.done::before { content: ""; position: absolute; top: 5px; right: 5px; width: 5px; height: 5px; border-radius: 50%; background: var(--ok); }
+.hist { list-style: none; margin: 0; padding: 0; border-radius: var(--r); background: var(--sunken); box-shadow: var(--inset); }
+.hist li { display: flex; justify-content: space-between; gap: 12px; padding: 8px 14px; font-variant-numeric: tabular-nums; }
+.hist li + li { border-top: 1px solid var(--line); }
+.hist span { color: var(--mut); }

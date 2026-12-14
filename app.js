@@ -77,7 +77,18 @@ function complexSheet(id) {
     <p class="muted">${esc(cxSummary(c))}${c.aliases?.length ? ' · ' + esc(c.aliases.join(', ')) : ''}</p>
     <ol class="steps">${c.movements.map((m) => `<li>${movementLine(m)}</li>`).join('')}</ol>
     ${c.notes ? `<p class="lead">${esc(c.notes)}</p>` : ''}
+    ${historyHtml('cx:' + id)}
     ${c.source ? `<div class="cta"><a class="btn" href="${esc(c.source.url)}" target="_blank" rel="noopener">${esc(c.source.title)} ${icon('ext')}</a></div>` : ''}`, 'Комплекс');
+}
+
+// Записанные результаты движения в текущем макроцикле, от новых к старым.
+function historyHtml(k) {
+  if (!plan.mc) return '';
+  log.use(plan.mc.id);
+  const rows = Object.entries(log.data).filter(([, e]) => e.k === k && e.r)
+    .map(([key, e]) => { const [n, day] = key.split('/'); return { n: +n, day, r: e.r, pos: +n * 7 + DAY_ORDER.indexOf(day) }; })
+    .sort((a, b) => b.pos - a.pos);
+  return rows.length ? `<h3>Мои результаты</h3><ul class="hist">${rows.map((x) => `<li><span>W${x.n} · ${esc(DAY[x.day].toLowerCase())}</span><b>${esc(x.r)}</b></li>`).join('')}</ul>` : '';
 }
 
 function exerciseSheet(id) {
@@ -90,6 +101,7 @@ function exerciseSheet(id) {
     <p class="lead">${esc(e.cue)}</p>
     ${e.equipment.length ? `<div class="tags">${e.equipment.map((q) => `<span class="tag">${esc(q)}</span>`).join('')}</div>` : ''}
     <div class="cta"><a class="btn" href="https://www.youtube.com/results?search_query=${q}" target="_blank" rel="noopener">${icon('play')} Видео техники</a></div>
+    ${historyHtml('ex:' + id)}
     ${used.length ? `<h3>В комплексах</h3><ul class="links">${used.map((c) => `<li><button class="row" data-cx="${esc(c.id)}"><b>${esc(c.name)}</b><span>${esc(cxSummary(c))}</span></button></li>`).join('')}</ul>` : ''}`, 'Упражнение');
 }
 
@@ -123,27 +135,127 @@ function targetDay(wk, day) {
   return next ? { day: next.day, label: 'Следующая' } : null;
 }
 
-function itemHtml(i) {
-  if (i.complex) {
-    const c = CX.get(i.complex);
-    return `<div class="it"><b><button class="link" data-cx="${esc(i.complex)}">${esc(c?.name ?? i.complex)}</button> <span class="dose">· ${esc(i.dose)}</span></b>
-      <span>${[i.load, i.note].filter(Boolean).map(esc).join(' · ')}</span>
-      ${c ? `<span>${c.movements.map((m) => esc(exName(m.exercise))).join(', ')}</span>` : ''}</div>`;
+/* Журнал: отметка о выполнении и результат по каждому пункту плана, хранится на устройстве.
+   Ключ пункта — неделя/день/блок/пункт; k — что это за движение, чтобы найти прошлый результат. */
+const log = {
+  mc: null, data: {},
+  use(mcId) { if (this.mc !== mcId) { this.mc = mcId; this.data = store.get('log.' + mcId, {}); } },
+  get(key) { return this.data[key]; },
+  put(key, patch) {
+    const e = { ...this.data[key], ...patch, at: Date.now() };
+    if (!e.d && !e.r) delete this.data[key]; else this.data[key] = e;
+    store.set('log.' + this.mc, this.data);
+  },
+};
+const plan = { el: null, mc: null, t: null, n: 0 };
+const DAY_ORDER = ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'];
+const itemKind = (i) => (i.exercise ? 'ex:' + i.exercise : i.complex ? 'cx:' + i.complex : null);
+
+// Последний записанный результат того же движения до этой тренировки.
+function prevResult(k, n, day) {
+  let best = null;
+  const di = DAY_ORDER.indexOf(day);
+  for (const [key, e] of Object.entries(log.data)) {
+    if (e.k !== k || !e.r) continue;
+    const [en, ed] = key.split('/');
+    const pos = +en * 7 + DAY_ORDER.indexOf(ed);
+    if (pos < n * 7 + di && (!best || pos > best.pos)) best = { pos, n: +en, r: e.r };
   }
-  const name = i.exercise ? `<button class="link" data-ex="${esc(i.exercise)}">${esc(exName(i.exercise))}</button>` : esc(i.name);
-  return `<div class="it"><b>${name} <span class="dose">· ${esc(i.dose)}</span></b><span>${[i.load, i.note].filter(Boolean).map(esc).join(' · ')}</span></div>`;
+  return best;
 }
 
-const plan = { el: null, mc: null, t: null, n: 0 };
+function itemHtml(i, key, n, day) {
+  const k = itemKind(i);
+  const e = log.get(key);
+  const prev = k && prevResult(k, n, day);
+  let head;
+  let extra = '';
+  if (i.complex) {
+    const c = CX.get(i.complex);
+    head = `<button class="link" data-cx="${esc(i.complex)}">${esc(c?.name ?? i.complex)}</button>`;
+    if (c) extra = `<span>${c.movements.map((m) => esc(exName(m.exercise))).join(', ')}</span>`;
+  } else {
+    head = i.exercise ? `<button class="link" data-ex="${esc(i.exercise)}">${esc(exName(i.exercise))}</button>` : esc(i.name);
+  }
+  const meta = [i.load, i.note].filter(Boolean).map(esc).join(' · ');
+  return `<div class="it${e?.d ? ' done' : ''}" data-k="${key}"${k ? ` data-kind="${esc(k)}"` : ''}>
+    <button class="chk" aria-pressed="${!!e?.d}" aria-label="Выполнено">${icon('check')}</button>
+    <div class="it-body"><b>${head} <span class="dose">· ${esc(i.dose)}</span></b>${meta ? `<span>${meta}</span>` : ''}${extra}${prev ? `<span class="prev">W${prev.n}: ${esc(prev.r)}</span>` : ''}${k ? `<button class="res${e?.r ? ' has' : ''}" aria-label="Результат">${e?.r ? esc(e.r) : '+ результат'}</button>` : ''}</div>
+  </div>`;
+}
+
+function dayProgress(n, d) {
+  let total = 0; let done = 0;
+  d.blocks.forEach((b, bi) => { if (b.optional) return; b.items.forEach((_, ii) => { total++; done += !!log.get(`${n}/${d.day}/${bi}/${ii}`)?.d; }); });
+  return { total, done };
+}
+const progHtml = ({ total, done }) => `<span class="prog${done === total ? ' full' : ''}" style="--p:${total ? done / total : 0}" title="Выполнено без опциональных блоков">${done === total ? icon('check') : ''}${done}/${total}</span>`;
 
 function weekHtml() {
   const { mc, t, n } = plan;
+  log.use(mc.id);
   const wk = mc.weeks.find((w) => w.n === n);
   const cur = t?.state === 'on' ? targetDay(mc.weeks.find((w) => w.n === t.n), t.day) : null;
   const hl = t?.state === 'on' && t.n === n ? cur : null;
   return `<div class="focus"><h2>${esc(wk.label)}</h2><p>${esc(wk.focus)}</p></div>
-    <div class="days">${wk.days.map((d) => `<article class="card${hl?.day === d.day ? ' today' : ''}"${hl?.day === d.day ? ' id="today"' : ''}><header><div><span class="day">${esc(DAY[d.day] ?? d.day)}${hl?.day === d.day ? `<span class="badge">${hl.label}</span>` : ''}</span><h3>${esc(d.title)}</h3></div></header>
-      ${d.blocks.map((b) => `<div class="blk${b.optional ? ' opt' : ''}"><h4>${esc(b.title)}</h4>${b.items.map(itemHtml).join('')}</div>`).join('')}</article>`).join('')}</div>`;
+    <div class="days">${wk.days.map((d) => `<article class="card${hl?.day === d.day ? ' today' : ''}" data-day="${d.day}"${hl?.day === d.day ? ' id="today"' : ''}><header><div><span class="day">${esc(DAY[d.day] ?? d.day)}${hl?.day === d.day ? `<span class="badge">${hl.label}</span>` : ''}</span><h3>${esc(d.title)}</h3></div>${progHtml(dayProgress(n, d))}</header>
+      ${d.blocks.map((b, bi) => `<div class="blk${b.optional ? ' opt' : ''}"><h4>${esc(b.title)}</h4>${b.items.map((i, ii) => itemHtml(i, `${n}/${d.day}/${bi}/${ii}`, n, d.day)).join('')}</div>`).join('')}</article>`).join('')}</div>`;
+}
+
+function refreshProgress(card) {
+  const d = plan.mc.weeks.find((w) => w.n === plan.n).days.find((x) => x.day === card.dataset.day);
+  card.querySelector('.prog').outerHTML = progHtml(dayProgress(plan.n, d));
+  syncWeekMarks();
+}
+
+// Неделя с выполненными обязательными пунктами всех дней помечается в переключателе.
+function syncWeekMarks() {
+  for (const b of plan.el.querySelectorAll('[data-week]')) {
+    const w = plan.mc.weeks.find((x) => x.n === Number(b.dataset.week));
+    b.classList.toggle('done', w.days.every((d) => { const p = dayProgress(w.n, d); return p.done === p.total; }));
+  }
+}
+
+function toggleDone(it) {
+  const on = !it.classList.contains('done');
+  it.classList.toggle('done', on);
+  it.querySelector('.chk').setAttribute('aria-pressed', on);
+  log.put(it.dataset.k, { d: on, k: it.dataset.kind });
+  refreshProgress(it.closest('.card'));
+}
+
+function editResult(btn) {
+  const it = btn.closest('.it');
+  const input = document.createElement('input');
+  input.className = 'res-input';
+  input.value = log.get(it.dataset.k)?.r ?? '';
+  input.placeholder = 'вес × повторы, время';
+  input.setAttribute('aria-label', 'Результат');
+  input.enterKeyHint = 'done';
+  btn.replaceWith(input);
+  input.focus();
+  let finished = false;
+  const finish = (save) => {
+    if (finished) return;
+    finished = true;
+    const r = input.value.trim();
+    if (save) {
+      log.put(it.dataset.k, { r, k: it.dataset.kind, d: r ? true : log.get(it.dataset.k)?.d });
+      if (r && !it.classList.contains('done')) { it.classList.add('done'); it.querySelector('.chk').setAttribute('aria-pressed', 'true'); }
+    }
+    const cur = log.get(it.dataset.k)?.r;
+    const b = document.createElement('button');
+    b.className = 'res' + (cur ? ' has' : '');
+    b.setAttribute('aria-label', 'Результат');
+    b.textContent = cur || '+ результат';
+    input.replaceWith(b);
+    if (save) refreshProgress(it.closest('.card'));
+  };
+  input.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') { e.preventDefault(); finish(true); }
+    else if (e.key === 'Escape') { e.preventDefault(); finish(false); }
+  });
+  input.addEventListener('blur', () => finish(true));
 }
 
 // Неделю перерисовываем отдельно от шапки: переключение — один innerHTML без пересборки всего экрана.
@@ -155,6 +267,7 @@ function showWeek(n) {
     b.setAttribute('aria-pressed', on);
   }
   $('#week', plan.el).innerHTML = weekHtml();
+  syncWeekMarks();
   syncToday();
 }
 
@@ -462,6 +575,10 @@ document.addEventListener('click', (e) => {
   const t = e.target.closest('[data-ex],[data-cx]');
   if (t) { if (t !== pressed) activate(t); pressed = null; return; }
   pressed = null;
+  const chk = e.target.closest('.chk');
+  if (chk) { toggleDone(chk.closest('.it')); return; }
+  const res = e.target.closest('.res');
+  if (res) { editResult(res); return; }
   const w = e.target.closest('[data-week]');
   if (w && plan.el?.contains(w)) {
     const n = Number(w.dataset.week);
