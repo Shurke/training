@@ -356,8 +356,38 @@ palette.addEventListener('click', (e) => { if (e.target === palette) palette.clo
 $('#open-palette').addEventListener('click', openPalette);
 if (!/Mac|iPhone|iPad/.test(navigator.platform)) $('#kbd-k').textContent = 'Ctrl K';
 
+
 document.addEventListener('keydown', (e) => {
   if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); openPalette(); }
+});
+
+/* ---------- Горячие клавиши ---------- */
+
+const isMac = /Mac|iPhone|iPad/.test(navigator.platform);
+const KEYS = [
+  [[isMac ? '⌘' : 'Ctrl', 'K'], 'Поиск'], [['/'], 'Поиск'],
+  [['1'], 'План'], [['2'], 'Комплексы'], [['3'], 'Упражнения'],
+  [['←'], 'Предыдущая неделя'], [['→'], 'Следующая неделя'],
+  [['Esc'], 'Закрыть карточку'], [['?'], 'Эта подсказка'],
+];
+
+function showKeys() {
+  openSheet(`<h2>Горячие клавиши</h2><dl class="keys">${KEYS.map(([k, label]) => `<div><dt>${label}</dt><dd>${k.map((x) => `<kbd class="kbd">${x}</kbd>`).join('')}</dd></div>`).join('')}</dl>`, 'Справка');
+}
+
+function stepWeek(d) {
+  if (!plan.mc || currentTab !== 'plan') return;
+  const i = plan.mc.weeks.findIndex((w) => w.n === plan.n) + d;
+  if (i >= 0 && i < plan.mc.weeks.length) goWeek(plan.mc.weeks[i].n);
+}
+
+$('#show-keys').addEventListener('click', showKeys);
+
+document.addEventListener('keydown', (e) => {
+  if (e.metaKey || e.ctrlKey || e.altKey || e.defaultPrevented) return;
+  if (e.target.closest('input, select, textarea, [contenteditable]') || document.querySelector('dialog[open]')) return;
+  const act = { '/': openPalette, '?': showKeys, 1: () => { location.hash = 'plan'; }, 2: () => { location.hash = 'complexes'; }, 3: () => { location.hash = 'exercises'; }, ArrowLeft: () => stepWeek(-1), ArrowRight: () => stepWeek(1) }[e.key];
+  if (act) { e.preventDefault(); act(); }
 });
 
 /* ---------- Маршрутизация: экраны живут в DOM, переключение — смена hidden ---------- */

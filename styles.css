@@ -49,7 +49,7 @@ svg { width: 18px; height: 18px; flex: none; fill: none; stroke: currentColor; s
 /* Оболочка: боковая панель на широком экране, нижние вкладки на телефоне. */
 .app { min-height: 100dvh; }
 .side { position: fixed; z-index: 20; background: var(--side); color: var(--side-ink); }
-.brand { display: none; }
+.brand, .side-foot { display: none; }
 .nav { display: flex; }
 .nav a { display: flex; align-items: center; gap: 10px; text-decoration: none; color: var(--side-mut); font-weight: 600; border-radius: var(--r-s); transition: color .12s, background-color .12s; }
 .nav a:hover { color: var(--side-ink); }
@@ -65,6 +65,9 @@ svg { width: 18px; height: 18px; flex: none; fill: none; stroke: currentColor; s
   .nav a:hover { background: rgb(255 255 255 / .04); }
   .nav a.on { background: rgb(255 255 255 / .08); box-shadow: inset 0 1px 0 rgb(255 255 255 / .06), 0 1px 2px rgb(0 0 0 / .4); }
   .main { margin-left: var(--side-w); }
+  .side-foot { display: flex; align-items: center; gap: 8px; margin-top: auto; padding: 8px 10px; border: 0; border-radius: var(--r-s); background: none; color: var(--side-mut); font-size: 13px; text-align: left; }
+  .side-foot:hover { color: var(--side-ink); background: rgb(255 255 255 / .04); }
+  .side-foot .kbd { background: rgb(255 255 255 / .06); color: var(--side-mut); box-shadow: 0 0 0 1px rgb(255 255 255 / .08); }
 }
 @media (max-width: 899.98px) {
   .side { inset: auto 0 0 0; padding: 6px 8px calc(env(safe-area-inset-bottom) + 6px); border-top: 1px solid #000; box-shadow: inset 0 1px 0 rgb(255 255 255 / .06), 0 -8px 24px rgb(0 0 0 / .12); }
@@ -226,3 +229,9 @@ dialog::backdrop { background: rgb(20 18 16 / .38); animation: fade .14s linear;
 .pal-item[aria-selected="true"] svg { color: var(--brick); }
 .pal-foot { display: flex; gap: 16px; padding: 8px 14px; border-top: 1px solid var(--line); font-size: 12px; color: var(--mut); background: var(--sunken); }
 .pal-foot span { display: inline-flex; align-items: center; gap: 4px; }
+
+.keys { display: grid; margin: 12px 0 0; }
+.keys div { display: flex; align-items: center; justify-content: space-between; padding: 9px 0; }
+.keys div + div { border-top: 1px solid var(--line); }
+.keys dd { display: flex; gap: 4px; margin: 0; }
+.keys .kbd { min-width: 22px; text-align: center; font-size: 12px; padding: 4px 6px; }
