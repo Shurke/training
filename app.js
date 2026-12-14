@@ -155,7 +155,20 @@ function showWeek(n) {
     b.setAttribute('aria-pressed', on);
   }
   $('#week', plan.el).innerHTML = weekHtml();
+  syncToday();
 }
+
+// «Сегодня» в панели инструментов — когда открыта не текущая неделя или карточка дня не видна.
+const todayBtn = $('#go-today');
+function syncToday() { todayBtn.hidden = currentTab !== 'plan' || plan.t?.state !== 'on'; }
+function goToday() {
+  if (plan.t?.state !== 'on') return;
+  weekPick.delete(plan.mc.id);
+  if (currentTab !== 'plan') location.hash = 'plan';
+  if (plan.n !== plan.t.n) showWeek(plan.t.n);
+  $('#today', plan.el)?.scrollIntoView({ block: 'start', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+}
+todayBtn.addEventListener('click', goToday);
 
 async function renderPlan() {
   const macroId = store.get('macro', MACROS[0]?.id);
@@ -368,7 +381,7 @@ const KEYS = [
   [[isMac ? '⌘' : 'Ctrl', 'K'], 'Поиск'], [['/'], 'Поиск'],
   [['1'], 'План'], [['2'], 'Комплексы'], [['3'], 'Упражнения'],
   [['←'], 'Предыдущая неделя'], [['→'], 'Следующая неделя'],
-  [['Esc'], 'Закрыть карточку'], [['?'], 'Эта подсказка'],
+  [['T'], 'Сегодняшняя тренировка'], [['Esc'], 'Закрыть карточку'], [['?'], 'Эта подсказка'],
 ];
 
 function showKeys() {
@@ -386,7 +399,7 @@ $('#show-keys').addEventListener('click', showKeys);
 document.addEventListener('keydown', (e) => {
   if (e.metaKey || e.ctrlKey || e.altKey || e.defaultPrevented) return;
   if (e.target.closest('input, select, textarea, [contenteditable]') || document.querySelector('dialog[open]')) return;
-  const act = { '/': openPalette, '?': showKeys, 1: () => { location.hash = 'plan'; }, 2: () => { location.hash = 'complexes'; }, 3: () => { location.hash = 'exercises'; }, ArrowLeft: () => stepWeek(-1), ArrowRight: () => stepWeek(1) }[e.key];
+  const act = { '/': openPalette, '?': showKeys, 1: () => { location.hash = 'plan'; }, 2: () => { location.hash = 'complexes'; }, 3: () => { location.hash = 'exercises'; }, t: goToday, 'е': goToday, ArrowLeft: () => stepWeek(-1), ArrowRight: () => stepWeek(1) }[e.key];
   if (act) { e.preventDefault(); act(); }
 });
 
@@ -422,6 +435,7 @@ function showTab(tab) {
     if (on) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
   }
   title.textContent = TITLES[tab] ?? 'Тренировки';
+  syncToday();
   scrollTo(0, 0);
 }
 
