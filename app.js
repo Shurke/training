@@ -291,7 +291,7 @@ function setsHtml(i, sp, e, n, day) {
     pills.push(`<button class="set" data-set="new" data-r="${r}" aria-label="Записать подход ${j + 1}: ${esc(wLabel(w, sp.added))} × ${r}">${pill({ w, r })}</button>`);
   }
   if (done.length >= sp.sets) pills.push(`<button class="set add" data-set="new" data-r="${done.at(-1)?.r ?? sp.hi}" aria-label="Ещё подход">+</button>`);
-  return `<div class="sets" data-w="${w ?? ''}">${pills.join('')}</div>${t.hint ? `<span class="tgt">${esc(t.hint)}</span>` : ''}`;
+  return `<div class="sets" data-w="${w ?? ''}">${pills.join('')}</div>${t.hint && !done.length ? `<span class="tgt">${esc(t.hint)}</span>` : ''}`;
 }
 
 function itemPlan(it) {
@@ -334,7 +334,22 @@ function tapSet(btn) {
   editSet(it, btn.dataset.set === 'new' ? sets.length : +btn.dataset.set, btn.dataset.r);
 }
 
-function afterSet() {}
+// После записанного подхода сам запускается отдых: свёрнутый таймер не закрывает план.
+// Идущий таймер комплекса не трогаем, идущий отдых начинается заново.
+function afterSet(it, count) {
+  const { i, sp } = itemPlan(it);
+  if (T.running && T.cfg.mode !== 'rest') return;
+  clearInterval(T.ticker);
+  T.running = false;
+  T.cfg = { ...T.cfg, mode: 'rest', rest: sp.rest };
+  T.title = `${exName(i.exercise)} · ${Math.min(count, sp.sets)}/${sp.sets}`;
+  T.el.hidden = false;
+  T.el.classList.add('min');
+  $('#t-toggle').setAttribute('aria-expanded', 'false');
+  beeped.clear();
+  timerReset();
+  timerToggle();
+}
 
 function editSet(it, j, r0) {
   it.querySelector('.set-ed')?.remove();
