@@ -124,6 +124,12 @@ select, input[type="date"] { min-height: 36px; padding: 0 10px; border: 0; borde
 .wk.on { background: var(--raised); color: var(--ink); box-shadow: var(--sh-1); }
 .wk.now::after { content: ""; position: absolute; left: 50%; bottom: 3px; width: 4px; height: 4px; margin-left: -2px; border-radius: 50%; background: var(--brick); }
 .wk small { font-weight: 500; color: var(--mut); margin-left: 4px; }
+/* На телефоне недели — один ряд равных сегментов во всю ширину; что неделя разгрузочная, видно в блоке недели ниже. */
+@media (max-width: 600px) {
+  .plan-weeks { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); width: 100%; }
+  .plan-weeks .wk { padding: 0; }
+  .plan-weeks small { display: none; }
+}
 
 .focus { display: grid; gap: 12px; padding: 14px 18px; margin-bottom: 16px; border-radius: var(--r); background: var(--side); color: var(--side-ink); box-shadow: 0 0 0 1px #000, inset 0 1px 0 rgb(255 255 255 / .08), 0 8px 20px -10px rgb(0 0 0 / .5); }
 .focus-text { display: flex; gap: 6px 14px; align-items: baseline; flex-wrap: wrap; }

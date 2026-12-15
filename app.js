@@ -565,7 +565,7 @@ async function renderPlan() {
         <span class="status">${status}</span>
       </div>
     </section>
-    <div class="scroller"><div class="bar weeks" role="group" aria-label="Недели">${mc.weeks.map((w) => `<button class="wk${t?.state === 'on' && w.n === t.n ? ' now' : ''}" data-week="${w.n}"${t?.state === 'on' && w.n === t.n ? ' aria-description="текущая неделя"' : ''}>W${w.n}${w.deload ? '<small>разгрузка</small>' : ''}</button>`).join('')}</div></div>
+    <div class="scroller"><div class="bar weeks plan-weeks" role="group" aria-label="Недели">${mc.weeks.map((w) => `<button class="wk${t?.state === 'on' && w.n === t.n ? ' now' : ''}" data-week="${w.n}"${t?.state === 'on' && w.n === t.n ? ' aria-description="текущая неделя"' : ''}${w.deload ? ` aria-label="W${w.n} разгрузка"` : ''}>W${w.n}${w.deload ? '<small>разгрузка</small>' : ''}</button>`).join('')}</div></div>
     <div id="week"></div>
     <div class="data-row"><span>Журнал хранится на этом устройстве.</span><button class="btn" data-act="export">${icon('download')} Сохранить файл</button><label class="btn">${icon('upload')} Загрузить файл<input type="file" accept="application/json,.json" data-act="import" hidden></label></div>
     <details class="principles"><summary>Принципы макроцикла ${icon('down')}</summary><dl>${(mc.principles ?? []).map((p) => `<div><dt>${esc(p.title)}</dt><dd>${esc(p.text)}</dd></div>`).join('')}</dl></details>`;
