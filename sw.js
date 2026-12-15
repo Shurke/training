@@ -1,5 +1,5 @@
 // Меняй VERSION при изменении состава PRECACHE — старые кэши удалятся при активации.
-const VERSION = 3;
+const VERSION = 4;
 const CACHE = 'training-v' + VERSION;
 const PRECACHE = [
   './',

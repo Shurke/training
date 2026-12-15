@@ -142,17 +142,36 @@ function today(mc, startStr, now = new Date()) {
   return { state: 'on', n, day: DAY_KEYS[now.getDay()] };
 }
 
-// Карточка, которую подсвечиваем: ближайшая невыполненная тренировка недели, начиная с сегодняшней.
-// Пропущенные дни раньше сегодняшнего не возвращаются — план смотрит вперёд.
-function targetDay(wk, day) {
-  const i = DAY_ORDER.indexOf(day);
-  const next = wk.days.find((d) => {
-    if (DAY_ORDER.indexOf(d.day) < i) return false;
-    const p = dayProgress(wk.n, d);
-    return p.done < p.total;
-  });
-  return next ? { day: next.day, label: next.day === day ? 'Сегодня' : 'Следующая' } : null;
+/* Расписание: i-я тренировка недели по программе идёт в i-й выбранный день недели.
+   Ключи журнала остаются программными (3/wed/…), поэтому другие дни не сдвигают отметки. */
+const slots = (mc) => Math.max(...mc.weeks.map((w) => w.days.length));
+const byWeekday = (a, b) => DAY_ORDER.indexOf(a) - DAY_ORDER.indexOf(b);
+function trainDays(mc) {
+  const saved = store.get('days.' + mc.id, null);
+  if (Array.isArray(saved) && saved.length === slots(mc) && new Set(saved).size === saved.length && saved.every((d) => DAY_ORDER.includes(d))) return [...saved].sort(byWeekday);
+  return mc.weeks.find((w) => w.days.length === slots(mc)).days.map((d) => d.day);
 }
+
+// Все тренировки макроцикла по порядку: неделя, день программы, день недели и дата (если известен старт).
+function sessions(mc, startStr, days) {
+  const date = parseDate(startStr);
+  const mon = date && new Date(date.getFullYear(), date.getMonth(), date.getDate() - (date.getDay() + 6) % 7);
+  return mc.weeks.flatMap((wk) => wk.days.map((d, i) => {
+    const wd = days[i] ?? d.day;
+    return { wk, d, wd, date: mon && new Date(mon.getFullYear(), mon.getMonth(), mon.getDate() + (wk.n - mc.weeks[0].n) * 7 + DAY_ORDER.indexOf(wd)) };
+  }));
+}
+
+// Тренировка в фокусе: сегодняшняя, если сегодня день тренировки, иначе ближайшая следующая.
+// Без даты старта — первая тренировка программы, после конца макроцикла — ничего.
+function focusSession(list, now = new Date()) {
+  if (!list[0].date) return { ...list[0], tag: '' };
+  const t = midnight(now).getTime();
+  const s = list.find((x) => x.date.getTime() >= t);
+  return s ? { ...s, tag: s.date.getTime() === t ? 'сегодня' : 'следующая' } : null;
+}
+
+const dateLabel = (s) => `${DAY[s.wd]}${s.date ? ', ' + s.date.toLocaleDateString('ru', { day: 'numeric', month: 'long' }) : ''}`;
 
 // Просим браузер не вычищать данные сайта при нехватке места на устройстве. Спрашиваем один раз,
 // на первой отметке: это жест пользователя, и запрос разрешения в Firefox появится к месту.
@@ -228,7 +247,7 @@ const log = {
     return this.idx.get(k) ?? [];
   },
 };
-const plan = { el: null, mc: null, t: null, n: 0 };
+const plan = { el: null, mc: null, t: null, n: 0, view: 'day', pick: null, list: [], focus: null };
 const migrated = new Set();
 const DAY_ORDER = ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'];
 const itemKind = (i) => (i.exercise ? 'ex:' + i.exercise : i.complex ? 'cx:' + i.complex : null);
@@ -239,7 +258,7 @@ function prevResult(k, n, day) {
   return log.results(k).findLast((x) => x.pos < pos) ?? null;
 }
 
-function itemHtml(i, key, n, day, b) {
+function itemHtml(i, key, n, day, b, one = plan.view === 'day') {
   const k = itemKind(i);
   const e = log.get(key);
   const sp = setPlan(i, b);
@@ -256,11 +275,12 @@ function itemHtml(i, key, n, day, b) {
   const meta = [i.load, i.note].filter(Boolean).map(esc).join(' · ');
   return `<div class="it${e?.d ? ' done' : ''}" data-k="${key}"${k ? ` data-kind="${esc(k)}"` : ''}${sp ? ' data-sets=""' : ''}>
     <button class="chk" aria-pressed="${!!e?.d}" aria-label="Выполнено: ${esc(i.exercise ? exName(i.exercise) : i.complex ? CX.get(i.complex)?.name ?? i.complex : i.name)}"></button>
-    <div class="it-body"><b>${head} <span class="dose">· ${esc(i.dose)}</span></b>${meta ? `<span>${meta}</span>` : ''}${extra}${prev ? `<span class="prev">W${prev.n}: ${esc(prev.r)}</span>` : ''}${sp ? setsHtml(i, sp, e, n, day) : k && (e?.d || e?.r) ? resHtml(e?.r) : ''}</div>
+    <div class="it-body"><b>${head} <span class="dose">· ${esc(i.dose)}</span></b>${meta ? `<span>${meta}</span>` : ''}${extra}${prev ? `<span class="prev">W${prev.n}: ${esc(prev.r)}</span>` : ''}${sp ? setsHtml(i, sp, e, n, day) : k && (e?.r || (e?.d && one)) ? resHtml(e?.r) : ''}</div>
   </div>`;
 }
 
-// Кнопка результата появляется только у выполненного пункта — меньше узлов в плане.
+// Пустая кнопка результата — только у выполненного пункта и только в одной тренировке:
+// в неделе она повторялась под каждым пунктом. Записанный результат виден везде.
 const resHtml = (r) => `<button class="res${r ? ' has' : ''}" aria-label="Результат">${r ? esc(r) : '+ результат'}</button>`;
 
 /* ---------- Подходы: вес и повторы каждого подхода, одно касание на подход ---------- */
@@ -500,21 +520,40 @@ function volumeHtml(wk, prevWk) {
   }).join('')}</dl>`;
 }
 
+// В неделе выполненная тренировка свёрнута до заголовка: подробности — по нажатию на название.
+function cardHtml(s, { one, tag }) {
+  const { wk, d } = s;
+  const n = wk.n;
+  const p = dayProgress(n, d);
+  const folded = !one && p.total && p.done === p.total;
+  const line = [dateLabel(s), one && `W${n}${wk.deload ? ', разгрузка' : ''}`, tag].filter(Boolean).join(' · ');
+  const title = one ? esc(d.title) : `<button class="open" data-open="${n}/${d.day}">${esc(d.title)}</button>`;
+  return `<article class="card${tag ? ' today' : ''}${folded ? ' folded' : ''}" data-n="${n}" data-day="${d.day}" aria-label="${esc(dateLabel(s))}: ${esc(d.title)}"><header><div><h3>${title}</h3><span class="day">${esc(line)}</span></div>${progHtml(p)}</header>
+      ${folded ? '' : d.blocks.map((b, bi) => `<div class="blk${b.optional ? ' opt' : ''}"><h4>${esc(b.title)}</h4>${b.items.map((i, ii) => itemHtml(i, `${n}/${d.day}/${bi}/${ii}`, n, d.day, b, one)).join('')}</div>`).join('')}</article>`;
+}
+
 function weekHtml() {
-  const { mc, t, n } = plan;
-  log.use(mc.id);
+  const { mc, n, list, focus } = plan;
   const wk = mc.weeks.find((w) => w.n === n);
-  const cur = t?.state === 'on' ? targetDay(mc.weeks.find((w) => w.n === t.n), t.day) : null;
-  const hl = t?.state === 'on' && t.n === n ? cur : null;
   const prevWk = mc.weeks[mc.weeks.indexOf(wk) - 1];
+  const isFocus = (s) => focus && s.wk === focus.wk && s.d === focus.d;
   return `<div class="focus"><div class="focus-text"><h2>${esc(wk.label)}</h2><p>${esc(wk.focus)}</p></div>${volumeHtml(wk, prevWk)}</div>
-    <div class="days">${wk.days.map((d) => `<article class="card${hl?.day === d.day ? ' today' : ''}" data-day="${d.day}" aria-label="${esc(DAY[d.day] ?? d.day)}: ${esc(d.title)}"${hl?.day === d.day ? ' id="today"' : ''}><header><div><h3>${esc(d.title)}</h3><span class="day">${esc(DAY[d.day] ?? d.day)}${hl?.day === d.day ? ` · ${hl.label.toLowerCase()}` : ''}</span></div>${progHtml(dayProgress(n, d))}</header>
-      ${d.blocks.map((b, bi) => `<div class="blk${b.optional ? ' opt' : ''}"><h4>${esc(b.title)}</h4>${b.items.map((i, ii) => itemHtml(i, `${n}/${d.day}/${bi}/${ii}`, n, d.day, b)).join('')}</div>`).join('')}</article>`).join('')}</div>`;
+    <div class="days">${list.filter((s) => s.wk === wk).map((s) => cardHtml(s, { tag: isFocus(s) && focus.tag })).join('')}</div>`;
+}
+
+// Одна тренировка: выбранная в неделе или та, что в фокусе.
+function dayHtml() {
+  const { list, focus, pick } = plan;
+  const s = pick ? list.find((x) => x.wk.n === pick.n && x.d.day === pick.day) : focus;
+  if (!s) return `<p class="empty">Макроцикл завершён. Все тренировки — во вкладке «Неделя».</p>`;
+  const tag = !pick || (focus && s.wk === focus.wk && s.d === focus.d) ? focus?.tag : '';
+  return cardHtml(s, { one: true, tag }) + `<p class="wk-focus"><b>${esc(s.wk.label)}.</b> ${esc(s.wk.focus)}</p>`;
 }
 
 function refreshProgress(card) {
-  const d = plan.mc.weeks.find((w) => w.n === plan.n).days.find((x) => x.day === card.dataset.day);
-  card.querySelector('.prog').outerHTML = progHtml(dayProgress(plan.n, d));
+  const n = Number(card.dataset.n);
+  const d = plan.mc.weeks.find((w) => w.n === n).days.find((x) => x.day === card.dataset.day);
+  card.querySelector('.prog').outerHTML = progHtml(dayProgress(n, d));
   syncWeekMarks();
 }
 
@@ -532,7 +571,7 @@ function toggleDone(it) {
   it.querySelector('.chk').setAttribute('aria-pressed', on);
   log.put(it.dataset.k, { d: on, k: it.dataset.kind });
   const res = it.querySelector('.res');
-  if (on && !res && it.dataset.kind && !('sets' in it.dataset)) it.querySelector('.it-body').insertAdjacentHTML('beforeend', resHtml(''));
+  if (on && !res && plan.view === 'day' && it.dataset.kind && !('sets' in it.dataset)) it.querySelector('.it-body').insertAdjacentHTML('beforeend', resHtml(''));
   else if (!on && res && !res.classList.contains('has')) res.remove();
   refreshProgress(it.closest('.card'));
 }
@@ -571,78 +610,119 @@ function editResult(btn) {
   input.addEventListener('blur', () => finish(true));
 }
 
-// Неделю перерисовываем отдельно от шапки: переключение — один innerHTML без пересборки всего экрана.
-function showWeek(n) {
-  plan.n = n;
+// Тело плана перерисовываем отдельно от шапки: переключение — один innerHTML без пересборки всего экрана.
+function renderBody() {
+  log.use(plan.mc.id);
+  const week = plan.view === 'week';
+  for (const b of plan.el.querySelectorAll('[data-view]')) { const on = b.dataset.view === plan.view; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); }
+  $('.plan-weeks', plan.el).parentElement.hidden = !week;
   for (const b of plan.el.querySelectorAll('[data-week]')) {
-    const on = Number(b.dataset.week) === n;
+    const on = Number(b.dataset.week) === plan.n;
     b.classList.toggle('on', on);
     b.setAttribute('aria-pressed', on);
   }
-  $('#week', plan.el).innerHTML = weekHtml();
+  const body = $('#plan-body', plan.el);
+  body.className = week ? '' : 'one';
+  body.innerHTML = week ? weekHtml() : dayHtml();
   syncWeekMarks();
   syncToday();
 }
 
-// «Сегодня» в панели инструментов плана, пока макроцикл идёт.
+function showWeek(n) {
+  plan.n = n;
+  plan.view = 'week';
+  renderBody();
+}
+
+function showDay(pick) {
+  plan.view = 'day';
+  plan.pick = pick;
+  renderBody();
+  scrollTo(0, 0);
+}
+
+// «Сегодня» в панели инструментов: возвращает к тренировке в фокусе, когда смотришь неделю или другой день.
 const todayBtn = $('#go-today');
-function syncToday() { todayBtn.hidden = currentTab !== 'plan' || plan.t?.state !== 'on'; }
+function syncToday() { todayBtn.hidden = currentTab !== 'plan' || !plan.focus || (plan.view === 'day' && !plan.pick); }
 function goToday() {
-  if (plan.t?.state !== 'on') return;
+  if (!plan.mc) return;
   weekPick.delete(plan.mc.id);
   if (currentTab !== 'plan') location.hash = 'plan';
-  if (plan.n !== plan.t.n) showWeek(plan.t.n);
-  scrollToTarget(matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth');
-}
-// Карточки выше цели ещё не отрисованы (content-visibility) и стоят с оценочной высотой — без этого
-// прокрутка промахивается на сотни пикселей. Отрисовываем их до прокрутки.
-function scrollToTarget(behavior = 'auto') {
-  const el = $('#today', plan.el);
-  if (!el) return;
-  for (const c of plan.el.querySelectorAll('.card')) { if (c === el) break; c.style.contentVisibility = 'visible'; }
-  el.scrollIntoView({ block: 'start', behavior });
-}
-// На телефоне дни идут столбцом: при открытии плана сразу показываем ближайшую невыполненную тренировку.
-function jumpToTarget() {
-  if (plan.t?.state === 'on' && plan.t.n === plan.n && !weekPick.has(plan.mc.id) && matchMedia('(max-width: 900px)').matches) scrollToTarget();
+  plan.n = plan.focus?.wk.n ?? plan.n;
+  showDay(null);
 }
 todayBtn.addEventListener('click', goToday);
+
+// Пересчёт расписания: дата старта, дни недели и сегодняшний день.
+function schedule() {
+  const { mc } = plan;
+  const start = store.get('start.' + mc.id, '');
+  const t = today(mc, start);
+  const list = sessions(mc, start, trainDays(mc));
+  const focus = focusSession(list);
+  let n = weekPick.get(mc.id) ?? focus?.wk.n ?? store.get('week.' + mc.id, mc.weeks[0].n);
+  if (!mc.weeks.some((w) => w.n === n)) n = mc.weeks[0].n;
+  Object.assign(plan, { t, list, focus, n });
+  const status = $('.status', plan.el);
+  if (status) status.innerHTML = !t ? 'Укажи дату старта, и тренировки встанут на даты сами.'
+    : t.state === 'before' ? `До старта <b>${t.days} дн.</b>`
+    : t.state === 'after' ? 'Макроцикл завершён.'
+    : `Сейчас <b>W${t.n}</b>, ${DAY[t.day].toLowerCase()}.`;
+  for (const b of plan.el.querySelectorAll('[data-week]')) b.classList.toggle('now', t?.state === 'on' && Number(b.dataset.week) === t.n);
+}
+
+const DAY_SHORT = { mon: 'Пн', tue: 'Вт', wed: 'Ср', thu: 'Чт', fri: 'Пт', sat: 'Сб', sun: 'Вс' };
+function daysHint(k, need) { return k === need ? '' : `Выбрано ${k} из ${need}`; }
+
+// Выбор дней: сохраняем, только когда выбрано ровно столько дней, сколько тренировок в неделе.
+function toggleTrainDay(btn) {
+  const on = btn.getAttribute('aria-pressed') !== 'true';
+  btn.setAttribute('aria-pressed', on);
+  btn.classList.toggle('on', on);
+  const picked = [...plan.el.querySelectorAll('[data-wd][aria-pressed="true"]')].map((b) => b.dataset.wd);
+  const need = slots(plan.mc);
+  $('.days-hint', plan.el).textContent = daysHint(picked.length, need);
+  if (picked.length !== need) return;
+  store.set('days.' + plan.mc.id, picked);
+  schedule();
+  renderBody();
+}
 
 async function renderPlan() {
   const macroId = store.get('macro', MACROS[0]?.id);
   const meta = MACROS.find((m) => m.id === macroId) ?? MACROS[0];
   if (!meta) { plan.el.innerHTML = '<p class="empty">Макроциклов пока нет</p>'; return; }
   const mc = await loadMacro(meta);
-  const start = store.get('start.' + mc.id, '');
-  const t = today(mc, start);
-  let n = weekPick.get(mc.id) ?? (t?.state === 'on' ? t.n : store.get('week.' + mc.id, 1));
-  if (!mc.weeks.some((w) => w.n === n)) n = mc.weeks[0].n;
-  Object.assign(plan, { mc, t, n });
+  plan.mc = mc;
   log.use(mc.id);
   if (!migrated.has(mc.id)) { migrated.add(mc.id); log.migrate(mc); }
   palIndex = null;
-  const cur = t?.state === 'on' ? targetDay(mc.weeks.find((w) => w.n === t.n), t.day) : null;
+  const start = store.get('start.' + mc.id, '');
+  const days = trainDays(mc);
 
-  const status = !t ? 'Укажи дату старта, и неделя с днём будут выбираться сами.'
-    : t.state === 'before' ? `До старта <b>${t.days} дн.</b>`
-    : t.state === 'after' ? 'Макроцикл завершён.'
-    : `Сейчас <b>W${t.n}</b>, ${DAY[t.day].toLowerCase()}${cur ? '' : '. На этой неделе тренировок больше нет'}.`;
-
-  plan.el.innerHTML = `
-    <section class="plan-head">
+  // Пока нет даты старта, настройка стоит первой: без неё план не знает, какой сегодня день.
+  const setup = `<section class="plan-head">
       <div class="plan-intro"><h2>${esc(mc.title)}</h2><p class="goal">${esc(mc.goal)}</p></div>
       <div class="meta">
         ${MACROS.length > 1 ? `<select id="macro" aria-label="Макроцикл">${MACROS.map((m) => `<option value="${esc(m.id)}"${m.id === mc.id ? ' selected' : ''}>${esc(m.title)}</option>`).join('')}</select>` : ''}
         <label>Старт <input type="date" id="start" value="${esc(start)}"></label>
-        <span class="status">${status}</span>
+        <span class="days-lbl" id="days-lbl">Дни тренировок</span>
+        <div class="days-pick" role="group" aria-labelledby="days-lbl">${DAY_ORDER.map((d) => `<button class="chip${days.includes(d) ? ' on' : ''}" data-wd="${d}" aria-pressed="${days.includes(d)}" aria-label="${DAY[d]}">${DAY_SHORT[d]}</button>`).join('')}</div>
+        <span class="days-hint" aria-live="polite"></span>
       </div>
-    </section>
-    <div class="scroller"><div class="bar weeks plan-weeks" role="group" aria-label="Недели">${mc.weeks.map((w) => `<button class="wk${t?.state === 'on' && w.n === t.n ? ' now' : ''}" data-week="${w.n}"${t?.state === 'on' && w.n === t.n ? ' aria-description="текущая неделя"' : ''}${w.deload ? ` aria-label="W${w.n} разгрузка"` : ''}>W${w.n}${w.deload ? '<small>разгрузка</small>' : ''}</button>`).join('')}</div></div>
-    <div id="week"></div>
+      <span class="status"></span>
+    </section>`;
+
+  plan.el.innerHTML = `
+    ${start ? '' : setup}
+    <div class="plan-view weeks" role="group" aria-label="Вид плана"><button class="wk" data-view="day">Тренировка</button><button class="wk" data-view="week">Неделя</button></div>
+    <div class="scroller"><div class="bar weeks plan-weeks" role="group" aria-label="Недели">${mc.weeks.map((w) => `<button class="wk" data-week="${w.n}"${w.deload ? ` aria-label="W${w.n} разгрузка"` : ''}>W${w.n}${w.deload ? '<small>разгрузка</small>' : ''}</button>`).join('')}</div></div>
+    <div id="plan-body"></div>
+    ${start ? setup : ''}
     <div class="data-row"><span>Журнал хранится на этом устройстве.</span><button class="btn" data-act="export">${icon('download')} Сохранить файл</button><label class="btn">${icon('upload')} Загрузить файл<input type="file" accept="application/json,.json" data-act="import" hidden></label></div>
     <details class="principles"><summary>Принципы макроцикла ${icon('down')}</summary><dl>${(mc.principles ?? []).map((p) => `<div><dt>${esc(p.title)}</dt><dd>${esc(p.text)}</dd></div>`).join('')}</dl></details>`;
-  showWeek(n);
-  if (currentTab === 'plan') jumpToTarget();
+  schedule();
+  renderBody();
 }
 
 /* ---------- Списки: строки строятся один раз, фильтр только прячет лишние ---------- */
@@ -940,7 +1020,7 @@ function toast(html, ms = 3200) {
   if (ms) toastTimer = setTimeout(() => { toastEl.hidden = true; }, ms);
 }
 
-const BACKUP_KEYS = /^tr\.(log|start|orphan)\./;
+const BACKUP_KEYS = /^tr\.(log|start|days|orphan)\./;
 
 async function exportLog() {
   const data = {};
@@ -987,6 +1067,7 @@ async function importLog(input) {
     for (const [k, v] of Object.entries(json.data)) {
       if (!BACKUP_KEYS.test('tr.' + k)) continue;
       if (k.startsWith('start.')) { if (typeof v === 'string' && (!v || parseDate(v))) store.set(k, v); continue; }
+      if (k.startsWith('days.')) { if (Array.isArray(v) && v.length <= 7 && v.every((d) => DAY_ORDER.includes(d))) store.set(k, v); continue; }
       const cur = store.get(k, {});
       for (const [ik, raw] of Object.entries(v && typeof v === 'object' ? v : {})) {
         const e = cleanEntry(ik, raw);
@@ -1091,7 +1172,7 @@ function goWeek(n) {
   weekPick.set(mc.id, n);
   store.set('week.' + mc.id, n);
   if (location.hash.slice(1).split('/')[0] !== 'plan') location.hash = 'plan';
-  if (plan.mc) showWeek(n);
+  if (plan.mc) { showWeek(n); scrollTo(0, 0); }
 }
 
 palQ.addEventListener('input', palRender);
@@ -1187,21 +1268,20 @@ function showTab(tab) {
   title.textContent = TITLES[tab] ?? 'Тренировки';
   syncToday();
   scrollTo(0, 0);
-  if (tab === 'plan' && plan.mc) jumpToTarget();
 }
 
 // Приложение вернули из фона спустя время: день мог смениться — пересобираем план и снова встаём на ближайшую тренировку.
 let hiddenAt = 0;
 document.addEventListener('visibilitychange', () => {
   if (document.visibilityState === 'hidden') { hiddenAt = Date.now(); return; }
-  if (hiddenAt && Date.now() - hiddenAt > 30 * 60e3 && currentTab === 'plan' && plan.mc && !sheet.open) renderPlan().catch(fail);
+  if (hiddenAt && Date.now() - hiddenAt > 30 * 60e3 && currentTab === 'plan' && plan.mc && !sheet.open) { plan.view = 'day'; plan.pick = null; weekPick.delete(plan.mc.id); renderPlan().catch(fail); }
 });
 
 // Журнал изменили в другой вкладке: перечитываем и перерисовываем неделю, если сейчас ничего не вводят.
 window.addEventListener('storage', (e) => {
   if (!plan.mc || e.key !== 'tr.log.' + plan.mc.id) return;
   log.mc = null;
-  if (!plan.el.querySelector('.res-input')) showWeek(plan.n);
+  if (!plan.el.querySelector('.res-input')) renderBody();
 });
 
 function fail(err) { (plan.el ?? view).innerHTML = `<p class="empty">Ошибка: ${esc(err.message)}</p>`; }
@@ -1245,7 +1325,14 @@ document.addEventListener('click', (e) => {
     weekPick.set(plan.mc.id, n);
     store.set('week.' + plan.mc.id, n);
     showWeek(n);
+    return;
   }
+  const v = e.target.closest('[data-view]');
+  if (v) { if (v.dataset.view === 'week') showWeek(plan.n); else { weekPick.delete(plan.mc.id); plan.n = plan.focus?.wk.n ?? plan.n; showDay(null); } return; }
+  const o = e.target.closest('[data-open]');
+  if (o) { const [n, day] = o.dataset.open.split('/'); showDay({ n: +n, day }); return; }
+  const wd = e.target.closest('[data-wd]');
+  if (wd) toggleTrainDay(wd);
 });
 
 document.addEventListener('change', (e) => {

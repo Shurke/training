@@ -99,6 +99,7 @@ main { max-width: 1180px; margin: 0 auto; padding: 20px 20px 48px; }
 
 .chip { min-height: 34px; padding: 0 12px; border-radius: 999px; font-size: 14px; white-space: nowrap; }
 .chip.on { background: var(--ink); color: var(--panel); box-shadow: 0 0 0 1px var(--ink), inset 0 1px 0 rgb(255 255 255 / .12), 0 1px 2px rgb(0 0 0 / .2); }
+.chip.on:hover { background: var(--ink); }
 .bar { display: flex; gap: 6px; flex-wrap: wrap; margin: 0 0 14px; }
 .scroller { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; margin: 0 -20px 14px; padding: 2px 20px 4px; scroll-padding: 0 20px; }
 .scroller::-webkit-scrollbar { display: none; }
@@ -117,6 +118,7 @@ select, input[type="date"] { min-height: 36px; padding: 0 10px; border: 0; borde
 
 /* План. */
 .plan-head { display: grid; gap: 14px; margin-bottom: 18px; }
+#plan-body + .plan-head { margin: 28px 0 0; padding-top: 20px; border-top: 1px solid var(--line); }
 .plan-intro { display: grid; gap: 4px; }
 .plan-intro h2 { font-size: 22px; letter-spacing: -.015em; }
 .goal { margin: 0; font-size: 15px; color: var(--ink-2); max-width: 70ch; }
@@ -149,7 +151,26 @@ select, input[type="date"] { min-height: 36px; padding: 0 10px; border: 0; borde
 .card > header .day { display: block; margin-top: 2px; font-size: 13.5px; color: var(--mut); }
 .card > header h3 { font-size: 17px; }
 .card > header > div { flex: 1; }
-.card.today { box-shadow: 0 0 0 1.5px var(--brick), inset 0 1px 0 var(--hi), 0 10px 28px -10px light-dark(rgb(196 54 29 / .35), rgb(0 0 0 / .6)); scroll-margin-top: 80px; }
+.card.today { box-shadow: 0 0 0 1.5px var(--brick), inset 0 1px 0 var(--hi), 0 10px 28px -10px light-dark(rgb(196 54 29 / .35), rgb(0 0 0 / .6)); }
+/* Одна тренировка: карточка без обводки, фокус и так на ней; ширина — как у удобной колонки текста. */
+#plan-body.one { max-width: 720px; }
+.one .card { content-visibility: visible; }
+.one .card.today { box-shadow: var(--sh-2); }
+.wk-focus { margin: 12px 4px 0; font-size: 14px; color: var(--mut); max-width: 70ch; }
+.wk-focus b { color: var(--ink-2); font-weight: 600; }
+.card .open { padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: left; }
+.card .open:hover { color: var(--brick); }
+.card.folded > header { border-bottom: 0; }
+.card.folded { contain-intrinsic-size: auto 70px; }
+.plan-view { display: grid; grid-template-columns: 1fr 1fr; width: min(100%, 320px); margin-bottom: 14px; }
+.plan-view .wk { padding: 0 8px; }
+.days-pick { display: flex; flex-wrap: wrap; gap: 4px; }
+.days-pick .chip { min-width: 40px; padding: 0 8px; }
+/* Подпись дней — как у «Старт»; на телефоне дни идут отдельным рядом во всю ширину. */
+.days-lbl { font-weight: 600; font-size: 14px; color: var(--mut); }
+.days-hint { font-size: 14px; color: var(--brick); }
+.days-hint:empty { display: none; }
+@media (max-width: 600px) { .plan-view { width: 100%; } .days-pick { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); width: 100%; } .days-pick .chip { min-width: 0; padding: 0; } }
 .card.today > header .day { color: var(--brick); font-weight: 600; }
 
 .blk { padding: 12px 18px 10px; }
