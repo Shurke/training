@@ -240,18 +240,44 @@ function fmtSets(sets, added) {
   return out.map((g) => [wLabel(g.w, added), g.reps.join(', ')].filter(Boolean).join(' × ')).join(' · ');
 }
 
-// Что предлагаем на каждый неотмеченный подход.
+// Двойная прогрессия. Первый раз — вес из плана, подбирается на RPE 7. Дальше от прошлой тренировки:
+// все подходы по верхней границе повторов — вес на шаг вверх и повторы с нижней границы;
+// иначе вес тот же, цель — на повтор больше в каждом подходе. В разгрузку — вес плана, прогрессия не считается.
+const isDeload = (n) => !!plan.mc?.weeks.find((w) => w.n === n)?.deload;
 function setTarget(i, sp, n, day) {
-  const k = itemKind(i);
-  const prev = prevSets(k, n, day);
-  const w = prev ? prev.at(-1).w : planWeight(i.load) ?? (sp.added ? 0 : null);
-  return { w, reps: Array.from({ length: sp.sets }, () => (sp.lo === sp.hi ? sp.hi : sp.lo)), hint: '' };
+  const first = sp.lo === sp.hi ? sp.hi : sp.lo;
+  const fromPlan = planWeight(i.load) ?? (sp.added ? 0 : null);
+  const flat = (w, r, hint = '') => ({ w, reps: Array(sp.sets).fill(r), hint });
+  if (isDeload(n)) return flat(fromPlan, sp.hi, 'Разгрузка: вес по плану, далеко от отказа');
+  const prev = prevSets(itemKind(i), n, day);
+  if (!prev) return flat(fromPlan, first, fromPlan == null ? 'Первый раз: подбери рабочий вес' : '');
+  const work = prev.s.slice(0, sp.sets);
+  const w = work.at(-1).w;
+  const top = work.length >= sp.sets && work.every((x) => x.w === w && x.r >= sp.hi);
+  if (top && w != null) return flat(w + sp.inc, first, `Все подходы по ${sp.hi} — вес +${num(sp.inc)} кг`);
+  const reps = Array.from({ length: sp.sets }, (_, j) => Math.max(sp.lo, Math.min(sp.hi, (work[j]?.w === w ? work[j].r : sp.lo - 1) + 1)));
+  return { w, reps, hint: sp.lo === sp.hi ? `Не все подходы по ${sp.hi} — вес тот же` : `Вес тот же, цель — на повтор больше, до ${sp.hi}` };
 }
 
-// Подходы прошлой тренировки с этим движением.
+// Подходы последней неразгрузочной тренировки с этим движением; старые текстовые записи «120×5,5,5» тоже читаются.
 function prevSets(k, n, day) {
   const pos = n * 7 + DAY_ORDER.indexOf(day);
-  return log.results(k).findLast((x) => x.pos < pos && x.s?.length)?.s ?? null;
+  const list = log.results(k);
+  for (let j = list.length - 1; j >= 0; j--) {
+    const x = list[j];
+    if (x.pos >= pos || isDeload(x.n)) continue;
+    const s = x.s?.length ? x.s : parseSets(x.r);
+    if (s.length) return { n: x.n, s };
+  }
+  return null;
+}
+function parseSets(r) {
+  const out = [];
+  for (const m of String(r ?? '').matchAll(/(\d+(?:[.,]\d+)?)\s*(?:кг)?\s*[×xх*]\s*(\d+(?:\s*[,/]\s*\d+)*)/gi)) {
+    const w = parseFloat(m[1].replace(',', '.'));
+    for (const rep of m[2].split(/[,/]/)) out.push({ w, r: +rep });
+  }
+  return out;
 }
 
 function setsHtml(i, sp, e, n, day) {
