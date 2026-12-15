@@ -178,6 +178,41 @@ const log = {
     store.set('log.' + this.mc, this.data);
     persist();
   },
+  // Ключ пункта позиционный, поэтому правка плана (вставили блок, переставили пункты) сдвинула бы отметки
+  // на чужие упражнения. Сверяем, что под ключом то же движение; если нет — ищем его в том же дне.
+  // Не нашли — запись уходит в tr.orphan.<макроцикл>: в плане её не видно, но она попадает в файл копии.
+  migrate(mc) {
+    const days = new Map(mc.weeks.flatMap((w) => w.days.map((d) => [`${w.n}/${d.day}`, d])));
+    const at = (key) => { const [n, day, bi, ii] = key.split('/'); return days.get(`${n}/${day}`)?.blocks[bi]?.items[ii]; };
+    const kindAt = (key) => { const i = at(key); return i ? itemKind(i) ?? undefined : null; };
+    const fits = (key, e) => kindAt(key) === e.k;
+    const data = this.data;
+    const out = {};
+    const lost = [];
+    let moved = 0;
+    for (const [key, e] of Object.entries(data)) if (fits(key, e)) out[key] = e;
+    const pos = (key) => key.split('/').slice(2).map(Number);
+    const rest = Object.entries(data).filter(([key, e]) => !fits(key, e));
+    rest.sort(([a], [b]) => { const [x, y] = [pos(a), pos(b)]; return x[0] - y[0] || x[1] - y[1]; });
+    for (const [key, e] of rest) {
+      const [n, day] = key.split('/');
+      const d = days.get(`${n}/${day}`);
+      let to = null;
+      if (d && e.k) d.blocks.some((b, bi) => b.items.some((_, ii) => { const k2 = `${n}/${day}/${bi}/${ii}`; if (!out[k2] && kindAt(k2) === e.k) to = k2; return to; }));
+      if (to) { out[to] = e; moved++; } else lost.push([key, e]);
+    }
+    if (!moved && !lost.length) return;
+    if (lost.length) {
+      const orphans = store.get('orphan.' + this.mc, {});
+      for (const [key, e] of lost) orphans[key] = e;
+      if (!store.set('orphan.' + this.mc, orphans)) return;
+    }
+    this.data = out;
+    this.idx = null;
+    store.set('log.' + this.mc, out);
+    const parts = [moved && `Перенесено отметок: ${moved}.`, lost.length && `Нет в новом плане: ${lost.length}, они останутся в файле журнала.`];
+    toast(`План изменился. ${parts.filter(Boolean).join(' ')}`, 8000);
+  },
   // Результаты по движению в порядке тренировок; строится один раз до следующего изменения.
   results(k) {
     if (!this.idx) {
@@ -194,6 +229,7 @@ const log = {
   },
 };
 const plan = { el: null, mc: null, t: null, n: 0 };
+const migrated = new Set();
 const DAY_ORDER = ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'];
 const itemKind = (i) => (i.exercise ? 'ex:' + i.exercise : i.complex ? 'cx:' + i.complex : null);
 
@@ -583,6 +619,7 @@ async function renderPlan() {
   if (!mc.weeks.some((w) => w.n === n)) n = mc.weeks[0].n;
   Object.assign(plan, { mc, t, n });
   log.use(mc.id);
+  if (!migrated.has(mc.id)) { migrated.add(mc.id); log.migrate(mc); }
   palIndex = null;
   const cur = t?.state === 'on' ? targetDay(mc.weeks.find((w) => w.n === t.n), t.day) : null;
 
@@ -903,7 +940,7 @@ function toast(html, ms = 3200) {
   if (ms) toastTimer = setTimeout(() => { toastEl.hidden = true; }, ms);
 }
 
-const BACKUP_KEYS = /^tr\.(log|start)\./;
+const BACKUP_KEYS = /^tr\.(log|start|orphan)\./;
 
 async function exportLog() {
   const data = {};
@@ -942,6 +979,7 @@ async function importLog(input) {
       store.set(k, cur);
     }
     log.mc = null;
+    migrated.clear(); // в файле могут быть отметки по прежней версии плана
     await renderPlan();
     toast(`Загружено записей: ${n}`);
   } catch (err) {
