@@ -324,7 +324,7 @@
   },
   {
     "id": "face-pull",
-    "name": "Face Pull",
+    "name": "Тяга каната к лицу",
     "name_en": "Face Pull",
     "category": "accessory",
     "equipment": [
@@ -848,7 +848,7 @@
   },
   {
     "id": "dead-bug",
-    "name": "Dead Bug",
+    "name": "Мёртвый жук",
     "name_en": "Dead Bug",
     "category": "core",
     "equipment": [],
@@ -858,7 +858,7 @@
   },
   {
     "id": "bird-dog",
-    "name": "Bird Dog",
+    "name": "Птица-собака",
     "name_en": "Bird Dog",
     "category": "core",
     "equipment": [],
@@ -868,7 +868,7 @@
   },
   {
     "id": "pallof-press",
-    "name": "Pallof Press",
+    "name": "Жим Паллофа",
     "name_en": "Pallof Press",
     "category": "core",
     "equipment": [
@@ -936,7 +936,7 @@
   },
   {
     "id": "airbike",
-    "name": "AirBike",
+    "name": "Аэробайк",
     "name_en": "Air Bike",
     "category": "cardio",
     "equipment": [
@@ -960,7 +960,7 @@
   },
   {
     "id": "sled-push",
-    "name": "Санки",
+    "name": "Толкание саней",
     "name_en": "Sled Push",
     "category": "cardio",
     "equipment": [

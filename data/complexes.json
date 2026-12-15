@@ -712,7 +712,8 @@
       },
       {
         "exercise": "pistol",
-        "reps": 10
+        "reps": 10,
+        "note": "меняя ноги"
       },
       {
         "exercise": "pull-up",
