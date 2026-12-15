@@ -254,6 +254,22 @@ dialog::backdrop { background: rgb(20 18 16 / .38); animation: fade .12s linear;
 .res:hover { background: var(--sunken); color: var(--ink); }
 .res.has { margin-left: 0; color: var(--ok); background: var(--ok-soft); }
 .res.has::before { content: "результат "; font-weight: 500; color: var(--mut); }
+.sets { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0 2px; }
+.set { min-width: 44px; min-height: 32px; padding: 0 9px; border: 1px dashed var(--line-2); border-radius: 8px; background: none; color: var(--mut); font-size: 13.5px; font-weight: 600; font-variant-numeric: tabular-nums; transition: background-color .12s, color .12s, border-color .12s; }
+.set i { font-style: normal; margin: 0 1px; opacity: .6; }
+.set:hover { border-color: var(--mut); color: var(--ink); }
+.set.on { border: 1px solid transparent; background: var(--ok-soft); color: var(--ok); }
+.set.on:hover { border-color: var(--ok); }
+.set.add { min-width: 32px; padding: 0; }
+.it .tgt { color: var(--ink-2); }
+.set-ed { display: grid; gap: 8px; margin: 8px 0 4px; padding: 10px 12px; border-radius: 10px; background: var(--sunken); box-shadow: var(--inset); }
+.set-ed b { font-size: 13px; }
+.step { display: grid; grid-template-columns: 1fr auto 72px auto; align-items: center; gap: 6px; }
+.it .step span { font-size: 13px; }
+.step input { width: 100%; min-height: 36px; padding: 0 6px; border: 0; border-radius: 8px; background: var(--panel); box-shadow: var(--inset); text-align: center; font-size: 16px; font-weight: 600; font-variant-numeric: tabular-nums; outline: 0; }
+.step input:focus { box-shadow: var(--inset), 0 0 0 3px var(--brick-soft); }
+.step .icon-btn { width: 36px; height: 36px; }
+.set-ed-act { display: flex; justify-content: flex-end; gap: 8px; }
 .res-input { justify-self: start; width: min(220px, 100%); min-height: 32px; margin-top: 4px; padding: 0 10px; border: 0; border-radius: 6px; background: var(--panel); box-shadow: var(--inset), 0 0 0 3px var(--brick-soft); font-size: 16px; outline: 0; }
 @media (min-width: 600px) { .res-input { font-size: 14px; } }
 
@@ -325,6 +341,10 @@ main:focus { outline: 0; }
   .chip, .wk, .btn { min-height: 42px; }
   .icon-btn { width: 42px; height: 42px; }
   .res { padding: 6px 8px; }
+  .set { min-height: 40px; min-width: 52px; }
+  .step .icon-btn, .step input { height: 42px; width: 42px; }
+  .step { grid-template-columns: 1fr auto 72px auto; }
+  .step input { width: 100%; }
 }
 @media (forced-colors: active) { .chk, .chip, .wk, .btn, .row, .card { border: 1px solid CanvasText; } .it.done .chk { background: Highlight; } }
 

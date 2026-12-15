@@ -157,7 +157,7 @@ const log = {
         if (!e.k || !e.r) continue;
         const [n, day] = key.split('/');
         if (!this.idx.has(e.k)) this.idx.set(e.k, []);
-        this.idx.get(e.k).push({ n: +n, day, r: e.r, pos: +n * 7 + DAY_ORDER.indexOf(day) });
+        this.idx.get(e.k).push({ n: +n, day, r: e.r, s: e.s, pos: +n * 7 + DAY_ORDER.indexOf(day) });
       }
       for (const list of this.idx.values()) list.sort((a, b) => a.pos - b.pos);
     }
@@ -174,9 +174,10 @@ function prevResult(k, n, day) {
   return log.results(k).findLast((x) => x.pos < pos) ?? null;
 }
 
-function itemHtml(i, key, n, day) {
+function itemHtml(i, key, n, day, b) {
   const k = itemKind(i);
   const e = log.get(key);
+  const sp = setPlan(i, b);
   const prev = k && prevResult(k, n, day);
   let head;
   let extra = '';
@@ -188,14 +189,169 @@ function itemHtml(i, key, n, day) {
     head = i.exercise ? `<button class="link" data-ex="${esc(i.exercise)}">${esc(exName(i.exercise))}</button>` : esc(i.name);
   }
   const meta = [i.load, i.note].filter(Boolean).map(esc).join(' · ');
-  return `<div class="it${e?.d ? ' done' : ''}" data-k="${key}"${k ? ` data-kind="${esc(k)}"` : ''}>
+  return `<div class="it${e?.d ? ' done' : ''}" data-k="${key}"${k ? ` data-kind="${esc(k)}"` : ''}${sp ? ' data-sets=""' : ''}>
     <button class="chk" aria-pressed="${!!e?.d}" aria-label="Выполнено: ${esc(i.exercise ? exName(i.exercise) : i.complex ? CX.get(i.complex)?.name ?? i.complex : i.name)}"></button>
-    <div class="it-body"><b>${head} <span class="dose">· ${esc(i.dose)}</span></b>${meta ? `<span>${meta}</span>` : ''}${extra}${prev ? `<span class="prev">W${prev.n}: ${esc(prev.r)}</span>` : ''}${k && (e?.d || e?.r) ? resHtml(e?.r) : ''}</div>
+    <div class="it-body"><b>${head} <span class="dose">· ${esc(i.dose)}</span></b>${meta ? `<span>${meta}</span>` : ''}${extra}${prev ? `<span class="prev">W${prev.n}: ${esc(prev.r)}</span>` : ''}${sp ? setsHtml(i, sp, e, n, day) : k && (e?.d || e?.r) ? resHtml(e?.r) : ''}</div>
   </div>`;
 }
 
 // Кнопка результата появляется только у выполненного пункта — меньше узлов в плане.
 const resHtml = (r) => `<button class="res${r ? ' has' : ''}" aria-label="Результат">${r ? esc(r) : '+ результат'}</button>`;
+
+/* ---------- Подходы: вес и повторы каждого подхода, одно касание на подход ---------- */
+
+// «4×5», «3×10–12», «2×6–8 / сторона» — подходы × повторы. Время, метры и разминка пишутся текстом.
+const DOSE_RE = /^(\d+)(?:–(\d+))?\s*×\s*(\d+)(?:–(\d+))?(?:\s*\/\s*сторона)?$/;
+function setPlan(i, b) {
+  if (!i.exercise || /разминк/i.test(b.title)) return null;
+  const e = EX.get(i.exercise);
+  const m = DOSE_RE.exec(i.dose ?? '');
+  if (!e || !m || (e.category === 'core' && !e.equipment.length)) return null;
+  return { sets: +m[1], lo: +m[3], hi: +(m[4] ?? m[3]), added: e.category === 'gymnastics' || e.category === 'bodyweight', inc: weightStep(e), rest: /сила/i.test(b.title) ? (/лёгк/i.test(b.title) ? 120 : 180) : 90 };
+}
+
+// Шаг веса: штанга в приседе и тяге — 5 кг, в жимах — 2,5; гантели — 2 кг; гири — следующая гиря.
+function weightStep(e) {
+  const q = e.equipment;
+  if (q.includes('kettlebell') || q.includes('kettlebell-pair')) return 4;
+  if (q.includes('dumbbell')) return 2;
+  if (q.includes('machine') || q.includes('cable')) return 5;
+  if (q.includes('barbell') && /^(squat|hinge|lunge)/.test(e.pattern)) return 5;
+  return 2.5;
+}
+
+// Вес из плана: «~120–125 кг» → 120, «+15–20 кг» → 15, «собственный вес» → 0.
+function planWeight(load) {
+  if (!load) return null;
+  if (/собствен/i.test(load)) return 0;
+  const m = /(\d+(?:[.,]\d+)?)\s*(?:–\s*\d+(?:[.,]\d+)?\s*)?кг/.exec(load);
+  return m ? parseFloat(m[1].replace(',', '.')) : null;
+}
+
+const num = (x) => String(x).replace('.', ',');
+const wLabel = (w, added) => (w == null ? '' : added ? (w ? `+${num(w)} кг` : 'свой вес') : `${num(w)} кг`);
+// «120 кг × 5, 5, 5, 4 · 115 кг × 6» — подряд идущие подходы с одним весом сливаются.
+function fmtSets(sets, added) {
+  const out = [];
+  for (const x of sets) {
+    const last = out.at(-1);
+    if (last && last.w === x.w) last.reps.push(x.r); else out.push({ w: x.w, reps: [x.r] });
+  }
+  return out.map((g) => [wLabel(g.w, added), g.reps.join(', ')].filter(Boolean).join(' × ')).join(' · ');
+}
+
+// Что предлагаем на каждый неотмеченный подход.
+function setTarget(i, sp, n, day) {
+  const k = itemKind(i);
+  const prev = prevSets(k, n, day);
+  const w = prev ? prev.at(-1).w : planWeight(i.load) ?? (sp.added ? 0 : null);
+  return { w, reps: Array.from({ length: sp.sets }, () => (sp.lo === sp.hi ? sp.hi : sp.lo)), hint: '' };
+}
+
+// Подходы прошлой тренировки с этим движением.
+function prevSets(k, n, day) {
+  const pos = n * 7 + DAY_ORDER.indexOf(day);
+  return log.results(k).findLast((x) => x.pos < pos && x.s?.length)?.s ?? null;
+}
+
+function setsHtml(i, sp, e, n, day) {
+  const done = e?.s ?? [];
+  const t = setTarget(i, sp, n, day);
+  const w = done.at(-1)?.w ?? t.w;
+  const pill = (x) => `${x.w == null || (sp.added && !x.w) ? '' : `${num(x.w)}<i>×</i>`}${x.r}`;
+  const pills = done.map((x, j) => `<button class="set on" data-set="${j}" aria-label="Подход ${j + 1}: ${esc(wLabel(x.w, sp.added))} × ${x.r}. Изменить">${pill(x)}</button>`);
+  for (let j = done.length; j < sp.sets; j++) {
+    const r = t.reps[j] ?? t.reps.at(-1);
+    pills.push(`<button class="set" data-set="new" data-r="${r}" aria-label="Записать подход ${j + 1}: ${esc(wLabel(w, sp.added))} × ${r}">${pill({ w, r })}</button>`);
+  }
+  if (done.length >= sp.sets) pills.push(`<button class="set add" data-set="new" data-r="${done.at(-1)?.r ?? sp.hi}" aria-label="Ещё подход">+</button>`);
+  return `<div class="sets" data-w="${w ?? ''}">${pills.join('')}</div>${t.hint ? `<span class="tgt">${esc(t.hint)}</span>` : ''}`;
+}
+
+function itemPlan(it) {
+  const [n, day, bi, ii] = it.dataset.k.split('/');
+  const b = plan.mc.weeks.find((w) => w.n === +n).days.find((d) => d.day === day).blocks[bi];
+  const i = b.items[ii];
+  return { i, b, n: +n, day, sp: setPlan(i, b) };
+}
+
+function saveSets(it, sets) {
+  const { sp } = itemPlan(it);
+  const cur = log.get(it.dataset.k);
+  const d = sets.length >= sp.sets ? true : cur?.d && sets.length ? cur.d : false;
+  log.put(it.dataset.k, { s: sets.length ? sets : undefined, r: sets.length ? fmtSets(sets, sp.added) : '', d, k: it.dataset.kind });
+  redrawItem(it);
+}
+
+function redrawItem(it) {
+  const { i, b, n, day } = itemPlan(it);
+  const fresh = document.createElement('div');
+  fresh.innerHTML = itemHtml(i, it.dataset.k, n, day, b);
+  const el = fresh.firstElementChild;
+  it.replaceWith(el);
+  refreshProgress(el.closest('.card'));
+  return el;
+}
+
+// Касание пустого подхода записывает его с предложенными весом и повторами; касание записанного — правка.
+function tapSet(btn) {
+  const it = btn.closest('.it');
+  const sets = (log.get(it.dataset.k)?.s ?? []).slice();
+  const w = btn.parentElement.dataset.w;
+  if (btn.dataset.set === 'new' && w !== '') {
+    sets.push({ w: +w, r: +btn.dataset.r });
+    saveSets(it, sets);
+    navigator.vibrate?.(15);
+    afterSet(it, sets.length);
+    return;
+  }
+  editSet(it, btn.dataset.set === 'new' ? sets.length : +btn.dataset.set, btn.dataset.r);
+}
+
+function afterSet() {}
+
+function editSet(it, j, r0) {
+  it.querySelector('.set-ed')?.remove();
+  const { sp } = itemPlan(it);
+  const sets = log.get(it.dataset.k)?.s ?? [];
+  const x = sets[j] ?? { w: it.querySelector('.sets').dataset.w === '' ? null : +it.querySelector('.sets').dataset.w, r: +r0 || sp.hi };
+  const ed = document.createElement('div');
+  ed.className = 'set-ed';
+  ed.innerHTML = `<b>Подход ${j + 1}</b>
+    <label class="step"><span>${sp.added ? 'доп. вес, кг' : 'вес, кг'}</span><button class="icon-btn" data-d="-${sp.inc}" aria-label="Меньше веса">${icon('minus')}</button><input name="w" inputmode="decimal" value="${x.w == null ? '' : num(x.w)}" aria-label="Вес, кг" enterkeyhint="done"><button class="icon-btn" data-d="${sp.inc}" aria-label="Больше веса">${icon('plus')}</button></label>
+    <label class="step"><span>повторы</span><button class="icon-btn" data-d="-1" aria-label="Меньше повторов">${icon('minus')}</button><input name="r" inputmode="numeric" value="${x.r}" aria-label="Повторы" enterkeyhint="done"><button class="icon-btn" data-d="1" aria-label="Больше повторов">${icon('plus')}</button></label>
+    <div class="set-ed-act">${j < sets.length ? '<button class="btn" data-ed="del">Удалить</button>' : ''}<button class="btn" data-ed="cancel">Отмена</button><button class="btn primary" data-ed="ok">Готово</button></div>`;
+  it.querySelector('.it-body').append(ed);
+  const [wi, ri] = ed.querySelectorAll('input');
+  const val = (inp) => { const v = parseFloat(inp.value.replace(',', '.')); return Number.isFinite(v) ? v : null; };
+  ed.addEventListener('click', (e) => {
+    const st = e.target.closest('[data-d]');
+    if (st) {
+      e.preventDefault();
+      const inp = st.closest('.step').querySelector('input');
+      inp.value = num(Math.max(0, Math.round(((val(inp) ?? 0) + Number(st.dataset.d)) * 100) / 100));
+      return;
+    }
+    const a = e.target.closest('[data-ed]')?.dataset.ed;
+    if (!a) return;
+    const next = sets.slice();
+    if (a === 'cancel') { ed.remove(); return; }
+    if (a === 'del') next.splice(j, 1);
+    else {
+      const r = Math.round(val(ri) ?? 0);
+      if (r <= 0) { ri.focus(); return; }
+      next[j] = { w: val(wi), r };
+    }
+    saveSets(it, next);
+    if (a === 'ok' && j >= sets.length) afterSet(it, next.length);
+  });
+  ed.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') { e.preventDefault(); ed.querySelector('[data-ed="ok"]').click(); }
+    else if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); ed.remove(); }
+  });
+  (x.w == null ? wi : ri).focus();
+  (x.w == null ? wi : ri).select();
+}
 
 function dayProgress(n, d) {
   let total = 0; let done = 0;
@@ -247,7 +403,7 @@ function weekHtml() {
   const prevWk = mc.weeks[mc.weeks.indexOf(wk) - 1];
   return `<div class="focus"><div class="focus-text"><h2>${esc(wk.label)}</h2><p>${esc(wk.focus)}</p></div>${volumeHtml(wk, prevWk)}</div>
     <div class="days">${wk.days.map((d) => `<article class="card${hl?.day === d.day ? ' today' : ''}" data-day="${d.day}" aria-label="${esc(DAY[d.day] ?? d.day)}: ${esc(d.title)}"${hl?.day === d.day ? ' id="today"' : ''}><header><div><span class="day">${esc(DAY[d.day] ?? d.day)}${hl?.day === d.day ? `<span class="badge">${hl.label}</span>` : ''}</span><h3>${esc(d.title)}</h3></div>${progHtml(dayProgress(n, d))}</header>
-      ${d.blocks.map((b, bi) => `<div class="blk${b.optional ? ' opt' : ''}"><h4>${esc(b.title)}</h4>${b.items.map((i, ii) => itemHtml(i, `${n}/${d.day}/${bi}/${ii}`, n, d.day)).join('')}</div>`).join('')}</article>`).join('')}</div>`;
+      ${d.blocks.map((b, bi) => `<div class="blk${b.optional ? ' opt' : ''}"><h4>${esc(b.title)}</h4>${b.items.map((i, ii) => itemHtml(i, `${n}/${d.day}/${bi}/${ii}`, n, d.day, b)).join('')}</div>`).join('')}</article>`).join('')}</div>`;
 }
 
 function refreshProgress(card) {
@@ -270,7 +426,7 @@ function toggleDone(it) {
   it.querySelector('.chk').setAttribute('aria-pressed', on);
   log.put(it.dataset.k, { d: on, k: it.dataset.kind });
   const res = it.querySelector('.res');
-  if (on && !res && it.dataset.kind) it.querySelector('.it-body').insertAdjacentHTML('beforeend', resHtml(''));
+  if (on && !res && it.dataset.kind && !('sets' in it.dataset)) it.querySelector('.it-body').insertAdjacentHTML('beforeend', resHtml(''));
   else if (!on && res && !res.classList.contains('has')) res.remove();
   refreshProgress(it.closest('.card'));
 }
@@ -935,6 +1091,8 @@ document.addEventListener('click', (e) => {
   if (chk) { toggleDone(chk.closest('.it')); return; }
   const res = e.target.closest('.res');
   if (res) { editResult(res); return; }
+  const set = e.target.closest('.set');
+  if (set) { tapSet(set); return; }
   if (e.target.closest('[data-act="export"]')) { exportLog(); return; }
   if (e.target.closest('[data-act="reload"]')) { location.reload(); return; }
   const fv = e.target.closest('[data-fav]');
