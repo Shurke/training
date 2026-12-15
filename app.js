@@ -728,7 +728,8 @@ function where(t) {
 let lastPaint = '';
 function paint() {
   const t = elapsed();
-  const w = where(t);
+  // До старта показываем первый рабочий отрезок, а не обратный отсчёт «приготовиться».
+  const w = T.start ? where(t) : (() => { const s = T.segs.find((x) => x.kind !== 'lead'); return { s, into: 0, left: s.dur }; })();
   if (!w) return finish();
   const { s, into, left } = w;
   const big = s.kind === 'lead' ? fmt(left) : s.up ? fmtUp(into) : fmt(left);

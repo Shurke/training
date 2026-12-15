@@ -301,7 +301,7 @@ dialog::backdrop { background: rgb(20 18 16 / .38); animation: fade .12s linear;
 @media (max-width: 899.98px) { .toast { bottom: calc(env(safe-area-inset-bottom) + 76px); } }
 
 /* Таймер: плавающая панель поверх приложения, сворачивается в строку. */
-.timer { position: fixed; z-index: 30; right: 20px; bottom: 20px; width: 340px; display: grid; gap: 12px; padding: 10px 14px 14px; border-radius: 16px; background: var(--panel); box-shadow: var(--sh-3); animation: pop .16s var(--ease); }
+.timer { position: fixed; z-index: 30; right: 20px; bottom: 20px; width: 360px; display: grid; gap: 12px; padding: 10px 14px 14px; border-radius: 16px; background: var(--panel); box-shadow: var(--sh-3); animation: pop .16s var(--ease); }
 @media (max-width: 899.98px) { .timer { left: 8px; right: 8px; width: auto; bottom: calc(env(safe-area-inset-bottom) + 70px); } }
 .t-head { display: flex; align-items: center; gap: 6px; margin-right: -6px; }
 .t-title { flex: 1; display: flex; align-items: center; gap: 6px; min-height: 32px; padding: 0; border: 0; background: none; font-weight: 600; font-size: 14px; text-align: left; }
@@ -310,8 +310,9 @@ dialog::backdrop { background: rgb(20 18 16 / .38); animation: fade .12s linear;
 .t-head .icon-btn { width: 30px; height: 30px; background: none; box-shadow: none; color: var(--mut); }
 .t-head .icon-btn:hover { background: var(--sunken); color: var(--ink); }
 .t-setup { display: grid; gap: 10px; }
-.t-modes { width: 100%; display: grid; grid-template-columns: repeat(5, auto); margin: 0; }
-.t-modes .wk { padding: 0 6px; font-size: 13px; }
+.t-modes { width: 100%; display: flex; margin: 0; }
+.t-modes .wk { flex: 1 1 auto; padding: 0 8px; font-size: 13px; }
+@media (max-width: 359.98px) { .t-modes { gap: 2px; padding: 3px; } .t-modes .wk { padding: 0 4px; font-size: 12.5px; } }
 .t-param { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 36px; flex-wrap: wrap; font-size: 14px; }
 .t-min { min-width: 120px; text-align: center; color: var(--mut); }
 .t-min b { font-size: 18px; color: var(--ink); font-variant-numeric: tabular-nums; }
