@@ -588,7 +588,7 @@ function makeList({ key, items, placeholder, chips, chipOf, toggles = [], row, h
   const el = document.createElement('section');
   el.innerHTML = `<div class="filters"><label class="field">${icon('search')}<input type="search" placeholder="${placeholder}" value="${esc(st.q)}" autocomplete="off" aria-label="Поиск"></label>
     <div class="scroller"><button class="chip" data-chip="">Все</button>${chips.map(([v, label]) => `<button class="chip" data-chip="${esc(v)}">${esc(label)}</button>`).join('')}${toggles.map((t) => `<button class="chip" data-toggle="${t.id}">${t.label}</button>`).join('')}</div></div>
-    <div class="list">${items.map(row).join('')}</div><p class="empty" hidden>Ничего не найдено</p>`;
+    <div class="list">${items.map(row).join('')}</div><div class="empty" hidden><p>Ничего не найдено</p><button class="btn" data-reset>Сбросить поиск и фильтры</button></div>`;
   const rows = [...el.querySelector('.list').children];
   const hays = items.map((it) => hay(it).toLowerCase());
   const chipEls = [...el.querySelectorAll('[data-chip]')];
@@ -613,7 +613,8 @@ function makeList({ key, items, placeholder, chips, chipOf, toggles = [], row, h
     const c = e.target.closest('[data-chip]');
     if (c) { st.chip = c.dataset.chip; draw(); return; }
     const t = e.target.closest('[data-toggle]');
-    if (t) { st.on[t.dataset.toggle] = !st.on[t.dataset.toggle]; draw(); }
+    if (t) { st.on[t.dataset.toggle] = !st.on[t.dataset.toggle]; draw(); return; }
+    if (e.target.closest('[data-reset]')) { Object.assign(st, { q: '', chip: '', on: {} }); el.querySelector('input').value = ''; draw(); }
   });
   draw();
   el.refresh = draw;

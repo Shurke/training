@@ -107,6 +107,9 @@ main { max-width: 1180px; margin: 0 auto; padding: 20px 20px 48px; }
 
 .field { display: flex; align-items: center; gap: 8px; min-height: 40px; padding: 0 12px; border-radius: 10px; background: var(--panel); box-shadow: var(--inset); color: var(--mut); }
 .field input { flex: 1; border: 0; background: none; outline: 0; color: var(--ink); font-size: 16px; min-height: 38px; }
+/* Своя кнопка очистки вместо синего крестика браузера. */
+.field input::-webkit-search-cancel-button { -webkit-appearance: none; width: 16px; height: 16px; background: var(--mut); cursor: pointer; -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.4' stroke-linecap='round'%3E%3Cpath d='M6 6l12 12M18 6 6 18'/%3E%3C/svg%3E") center / contain no-repeat; }
+.field input::-webkit-search-cancel-button:hover { background: var(--ink); }
 .field:focus-within { box-shadow: var(--inset), 0 0 0 3px var(--brick-soft), 0 0 0 1px var(--brick); }
 select, input[type="date"] { min-height: 36px; padding: 0 10px; border: 0; border-radius: var(--r-s); background: var(--raised); box-shadow: var(--sh-1); font-weight: 600; }
 
@@ -184,6 +187,8 @@ select, input[type="date"] { min-height: 36px; padding: 0 10px; border: 0; borde
 .tag.warn { color: var(--brick); background: var(--brick-soft); box-shadow: none; }
 .count { font-size: 13px; color: var(--mut); margin: -4px 0 10px; }
 .empty { padding: 40px 0; text-align: center; color: var(--mut); }
+div.empty { display: grid; justify-items: center; gap: 12px; }
+div.empty p { margin: 0; }
 
 /* Карточка-диалог: по центру на компьютере, снизу на телефоне. */
 dialog { border: 0; padding: 0; width: min(600px, calc(100vw - 32px)); max-height: min(86vh, 820px); background: var(--panel); color: var(--ink); border-radius: 16px; box-shadow: var(--sh-3); overflow: hidden; display: none; flex-direction: column; }
