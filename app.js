@@ -154,6 +154,15 @@ function targetDay(wk, day) {
   return next ? { day: next.day, label: next.day === day ? 'Сегодня' : 'Следующая' } : null;
 }
 
+// Просим браузер не вычищать данные сайта при нехватке места на устройстве. Спрашиваем один раз,
+// на первой отметке: это жест пользователя, и запрос разрешения в Firefox появится к месту.
+let persistAsked = false;
+function persist() {
+  if (persistAsked || !navigator.storage?.persist) return;
+  persistAsked = true;
+  navigator.storage.persisted().then((on) => on || navigator.storage.persist()).catch(() => {});
+}
+
 /* Журнал: отметка о выполнении и результат по каждому пункту плана, хранится на устройстве.
    Ключ пункта — неделя/день/блок/пункт; k — что это за движение, чтобы найти прошлый результат. */
 const log = {
@@ -167,6 +176,7 @@ const log = {
     if (!e.d && !e.r) delete this.data[key]; else this.data[key] = e;
     this.idx = null;
     store.set('log.' + this.mc, this.data);
+    persist();
   },
   // Результаты по движению в порядке тренировок; строится один раз до следующего изменения.
   results(k) {
