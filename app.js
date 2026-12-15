@@ -3,7 +3,7 @@ const FORMAT = { for_time: 'на время', amrap: 'AMRAP', emom: 'EMOM', ladd
 const CATEGORY = { barbell: 'Штанга', weightlifting: 'Тяжёлая атлетика', kettlebell: 'Гиря', bodyweight: 'Собственный вес', gymnastics: 'Гимнастика', core: 'Кор', accessory: 'Аксессуары', cardio: 'Кардио', carry: 'Переноски' };
 const EQUIP = { 'ab-wheel': 'ролик для пресса', airbike: 'аэробайк', barbell: 'штанга', bench: 'скамья', box: 'тумба', cable: 'блочный тренажёр', 'dip-bars': 'брусья', dumbbell: 'гантели', 'jump-rope': 'скакалка', kettlebell: 'гиря', 'kettlebell-pair': 'две гири', machine: 'тренажёр', 'pull-up-bar': 'турник', rack: 'стойки', rings: 'кольца', rower: 'гребной тренажёр', sled: 'сани', treadmill: 'беговая дорожка', wall: 'стена' };
 const SKILL = { basic: 'базовое', technical: 'техничное', advanced: 'сложное' };
-const TITLES = { complexes: 'Комплексы', exercises: 'Упражнения' };
+const TITLES = { plan: 'План', complexes: 'Комплексы', exercises: 'Упражнения' };
 
 const $ = (s, root = document) => root.querySelector(s);
 const view = $('#view');
@@ -558,8 +558,6 @@ async function renderPlan() {
   log.use(mc.id);
   palIndex = null;
   const cur = t?.state === 'on' ? targetDay(mc.weeks.find((w) => w.n === t.n), t.day) : null;
-  TITLES.plan = mc.title;
-  if (currentTab === 'plan') title.textContent = mc.title;
 
   const status = !t ? 'Укажи дату старта, и неделя с днём будут выбираться сами.'
     : t.state === 'before' ? `До старта <b>${t.days} дн.</b>`
@@ -568,7 +566,7 @@ async function renderPlan() {
 
   plan.el.innerHTML = `
     <section class="plan-head">
-      <p class="goal">${esc(mc.goal)}</p>
+      <div class="plan-intro"><h2>${esc(mc.title)}</h2><p class="goal">${esc(mc.goal)}</p></div>
       <div class="meta">
         ${MACROS.length > 1 ? `<select id="macro" aria-label="Макроцикл">${MACROS.map((m) => `<option value="${esc(m.id)}"${m.id === mc.id ? ' selected' : ''}>${esc(m.title)}</option>`).join('')}</select>` : ''}
         <label>Старт <input type="date" id="start" value="${esc(start)}"></label>

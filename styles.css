@@ -112,7 +112,9 @@ select, input[type="date"] { min-height: 36px; padding: 0 10px; border: 0; borde
 
 /* План. */
 .plan-head { display: grid; gap: 14px; margin-bottom: 18px; }
-.goal { font-size: 15px; color: var(--ink-2); max-width: 70ch; }
+.plan-intro { display: grid; gap: 4px; }
+.plan-intro h2 { font-size: 22px; letter-spacing: -.015em; }
+.goal { margin: 0; font-size: 15px; color: var(--ink-2); max-width: 70ch; }
 .meta { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; }
 .meta label { display: inline-flex; align-items: center; gap: 8px; font-weight: 600; font-size: 14px; color: var(--mut); }
 .status { font-size: 14px; color: var(--ink-2); }
