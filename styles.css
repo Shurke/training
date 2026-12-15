@@ -261,8 +261,8 @@ dialog::backdrop { background: rgb(20 18 16 / .38); animation: fade .12s linear;
 .res:hover { background: var(--sunken); color: var(--ink); }
 .res.has { margin-left: 0; color: var(--ok); background: var(--ok-soft); }
 .res.has::before { content: "результат "; font-weight: 500; color: var(--mut); }
-.sets { display: grid; grid-template-columns: repeat(auto-fill, minmax(64px, 1fr)); gap: 6px; max-width: 380px; margin: 6px 0 2px; }
-.set { min-height: 32px; padding: 0 4px; border: 1px dashed var(--line-2); border-radius: 8px; background: none; color: var(--mut); font-size: 13.5px; font-weight: 600; font-variant-numeric: tabular-nums; transition: background-color .12s, color .12s, border-color .12s; }
+.sets { display: flex; flex-wrap: wrap; gap: 6px; max-width: 380px; margin: 6px 0 2px; }
+.set { flex: 1 1 0; min-width: 52px; max-width: 92px; min-height: 32px; padding: 0 2px; white-space: nowrap; border: 1px dashed var(--line-2); border-radius: 8px; background: none; color: var(--mut); font-size: 13.5px; font-weight: 600; font-variant-numeric: tabular-nums; transition: background-color .12s, color .12s, border-color .12s; }
 .set i { font-style: normal; margin: 0 1px; opacity: .6; }
 .set:hover { border-color: var(--mut); color: var(--ink); }
 .set.on { border: 1px solid transparent; background: var(--ok-soft); color: var(--ok); }
