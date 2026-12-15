@@ -125,14 +125,16 @@ function today(mc, startStr, now = new Date()) {
   return { state: 'on', n, day: DAY_KEYS[now.getDay()] };
 }
 
-// Карточка, которую подсвечиваем: тренировка сегодня, иначе ближайшая следующая на этой неделе.
+// Карточка, которую подсвечиваем: ближайшая невыполненная тренировка недели, начиная с сегодняшней.
+// Пропущенные дни раньше сегодняшнего не возвращаются — план смотрит вперёд.
 function targetDay(wk, day) {
-  const order = ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'];
-  const i = order.indexOf(day);
-  const exact = wk.days.find((d) => d.day === day);
-  if (exact) return { day: exact.day, label: 'Сегодня' };
-  const next = wk.days.find((d) => order.indexOf(d.day) > i);
-  return next ? { day: next.day, label: 'Следующая' } : null;
+  const i = DAY_ORDER.indexOf(day);
+  const next = wk.days.find((d) => {
+    if (DAY_ORDER.indexOf(d.day) < i) return false;
+    const p = dayProgress(wk.n, d);
+    return p.done < p.total;
+  });
+  return next ? { day: next.day, label: next.day === day ? 'Сегодня' : 'Следующая' } : null;
 }
 
 /* Журнал: отметка о выполнении и результат по каждому пункту плана, хранится на устройстве.
@@ -330,6 +332,10 @@ function goToday() {
   if (plan.n !== plan.t.n) showWeek(plan.t.n);
   $('#today', plan.el)?.scrollIntoView({ block: 'start', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
 }
+// На телефоне дни идут столбцом: при открытии плана сразу показываем ближайшую невыполненную тренировку.
+function jumpToTarget() {
+  if (plan.t?.state === 'on' && plan.t.n === plan.n && !weekPick.has(plan.mc.id) && matchMedia('(max-width: 900px)').matches) $('#today', plan.el)?.scrollIntoView({ block: 'start' });
+}
 todayBtn.addEventListener('click', goToday);
 
 async function renderPlan() {
@@ -342,6 +348,7 @@ async function renderPlan() {
   let n = weekPick.get(mc.id) ?? (t?.state === 'on' ? t.n : store.get('week.' + mc.id, 1));
   if (!mc.weeks.some((w) => w.n === n)) n = mc.weeks[0].n;
   Object.assign(plan, { mc, t, n });
+  log.use(mc.id);
   palIndex = null;
   const cur = t?.state === 'on' ? targetDay(mc.weeks.find((w) => w.n === t.n), t.day) : null;
   TITLES.plan = mc.title;
@@ -366,7 +373,7 @@ async function renderPlan() {
     <div class="data-row"><span>Журнал хранится на этом устройстве.</span><button class="btn" data-act="export">${icon('download')} Сохранить файл</button><label class="btn">${icon('upload')} Загрузить файл<input type="file" accept="application/json,.json" data-act="import" hidden></label></div>
     <details class="principles"><summary>Принципы макроцикла ${icon('down')}</summary><dl>${(mc.principles ?? []).map((p) => `<div><dt>${esc(p.title)}</dt><dd>${esc(p.text)}</dd></div>`).join('')}</dl></details>`;
   showWeek(n);
-  if (t?.state === 'on' && t.n === n && !weekPick.has(mc.id) && matchMedia('(max-width: 900px)').matches) $('#today', plan.el)?.scrollIntoView({ block: 'start' });
+  if (currentTab === 'plan') jumpToTarget();
 }
 
 /* ---------- Списки: строки строятся один раз, фильтр только прячет лишние ---------- */
@@ -891,7 +898,15 @@ function showTab(tab) {
   title.textContent = TITLES[tab] ?? 'Тренировки';
   syncToday();
   scrollTo(0, 0);
+  if (tab === 'plan' && plan.mc) jumpToTarget();
 }
+
+// Приложение вернули из фона спустя время: день мог смениться — пересобираем план и снова встаём на ближайшую тренировку.
+let hiddenAt = 0;
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'hidden') { hiddenAt = Date.now(); return; }
+  if (hiddenAt && Date.now() - hiddenAt > 30 * 60e3 && currentTab === 'plan' && plan.mc && !sheet.open) renderPlan().catch(fail);
+});
 
 function fail(err) { (plan.el ?? view).innerHTML = `<p class="empty">Ошибка: ${esc(err.message)}</p>`; }
 
