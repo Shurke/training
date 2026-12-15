@@ -95,6 +95,7 @@ function exerciseSheet(id) {
   const e = EX.get(id);
   if (!e) return;
   const used = USED_IN.get(id) ?? [];
+  const alts = (e.alt ?? []).map((a) => EX.get(a)).filter(Boolean);
   const q = encodeURIComponent(`${e.name_en} ${e.name} техника`);
   openSheet(`<h2>${esc(e.name)}</h2>
     <p class="muted">${esc(e.name_en)} · ${esc(CATEGORY[e.category] ?? e.category)} · ${esc(SKILL[e.skill] ?? e.skill)}</p>
@@ -102,6 +103,7 @@ function exerciseSheet(id) {
     ${e.equipment.length ? `<div class="tags">${e.equipment.map((q) => `<span class="tag">${esc(EQUIP[q] ?? q)}</span>`).join('')}</div>` : ''}
     <div class="cta"><a class="btn" href="https://www.youtube.com/results?search_query=${q}" target="_blank" rel="noopener">${icon('play')} Видео техники</a></div>
     ${historyHtml('ex:' + id)}
+    ${alts.length ? `<h3>Замены</h3><ul class="links">${alts.map((a) => `<li><button class="row" data-ex="${esc(a.id)}"><b>${esc(a.name)}</b><span>${esc(cap(a.equipment.map((q) => EQUIP[q] ?? q).join(', ') || 'без оборудования'))}</span></button></li>`).join('')}</ul>` : ''}
     ${used.length ? `<h3>В комплексах</h3><ul class="links">${used.map((c) => `<li><button class="row" data-cx="${esc(c.id)}"><b>${esc(c.name)}</b><span>${esc(cxSummary(c))}</span></button></li>`).join('')}</ul>` : ''}`, 'Упражнение');
 }
 
@@ -634,12 +636,13 @@ function toggleFav(id) {
 }
 
 const unique = (arr) => [...new Set(arr)];
+const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1);
 
 function buildComplexes() {
   const items = [...CX.values()];
   return makeList({
     key: 'cx.list', items, placeholder: 'Название или упражнение',
-    chips: unique(items.map((c) => c.format)).map((f) => [f, FORMAT[f] ?? f]),
+    chips: unique(items.map((c) => c.format)).map((f) => [f, cap(FORMAT[f] ?? f)]),
     chipOf: (c) => c.format,
     toggles: [{ id: 'fav', label: `${icon('star')} Избранные`, test: (c) => favs.has(c.id) }, { id: 'simple', label: 'Только базовые движения', test: cxSimple }],
     hay: (c) => [c.name, ...(c.aliases ?? []), ...c.movements.map((m) => exName(m.exercise))].join(' '),
