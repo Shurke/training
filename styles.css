@@ -142,7 +142,7 @@ select, input[type="date"] { min-height: 36px; padding: 0 10px; border: 0; borde
 .focus h2 { font-size: 16px; }
 .focus p { margin: 0; color: #c4bcb2; flex: 1 1 320px; }
 
-.days { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; align-items: start; }
+.days { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr)); gap: 16px; align-items: start; }
 .card { background: var(--panel); border-radius: var(--r); box-shadow: var(--sh-2); overflow: clip; content-visibility: auto; contain-intrinsic-size: auto 900px; }
 .card > header { display: flex; align-items: center; gap: 10px; padding: 14px 18px 12px; border-bottom: 1px solid var(--line); }
 .card > header .day { display: block; margin-top: 2px; font-size: 13.5px; color: var(--mut); }
@@ -176,7 +176,7 @@ select, input[type="date"] { min-height: 36px; padding: 0 10px; border: 0; borde
 
 /* Списки. */
 .filters { display: grid; gap: 10px; margin-bottom: 16px; }
-.list { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 10px; }
+.list { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(320px, 100%), 1fr)); gap: 10px; }
 .row { display: grid; align-content: start; gap: 2px; width: 100%; text-align: left; border: 0; background: var(--panel); border-radius: var(--r); padding: 13px 16px; box-shadow: var(--sh-1); transition: box-shadow .12s, transform .12s; }
 .row:hover { box-shadow: var(--sh-2); }
 .list .row { content-visibility: auto; contain-intrinsic-size: auto 96px; }
@@ -224,7 +224,7 @@ dialog::backdrop { background: rgb(20 18 16 / .38); animation: fade .12s linear;
 .cta { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
 .cta a { text-decoration: none; }
 
-.skeleton { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); }
+.skeleton { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr)); }
 .skeleton i { height: 320px; border-radius: var(--r); background: var(--panel); box-shadow: var(--sh-1); opacity: .6; }
 
 /* Командная палитра. */
