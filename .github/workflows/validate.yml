@@ -13,3 +13,18 @@ jobs:
         with:
           python-version: "3.12"
       - run: python scripts/validate.py
+
+  app:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - run: node --check app.js && node --check sw.js
+      - run: npm install --no-save playwright@1.66.0 axe-core@4.14.1
+      - run: npx playwright install --with-deps chromium
+      - run: |
+          python3 -m http.server 8123 &
+          sleep 1
+          node scripts/smoke.mjs
