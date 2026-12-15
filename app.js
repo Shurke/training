@@ -12,9 +12,24 @@ const sheet = $('#sheet');
 const sheetBody = $('#sheet-body');
 
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+// Повреждённое значение не затираем: копия уходит в tr.broken.<ключ>, чтобы её можно было достать вручную.
 const store = {
-  get(k, d) { try { const v = localStorage.getItem('tr.' + k); return v === null ? d : JSON.parse(v); } catch { return d; } },
-  set(k, v) { try { localStorage.setItem('tr.' + k, JSON.stringify(v)); } catch { /* ignore */ } },
+  get(k, d) {
+    let v = null;
+    try { v = localStorage.getItem('tr.' + k); } catch { return d; }
+    if (v === null) return d;
+    try { return JSON.parse(v); } catch {
+      try { localStorage.setItem('tr.broken.' + k, v); localStorage.removeItem('tr.' + k); } catch { /* ignore */ }
+      return d;
+    }
+  },
+  // false — запись не удалась (память браузера заполнена или недоступна); молча терять отметки нельзя.
+  set(k, v) {
+    try { localStorage.setItem('tr.' + k, JSON.stringify(v)); return true; } catch {
+      toast('Не удалось сохранить: память браузера недоступна или заполнена. Сохраните журнал в файл.', 8000);
+      return false;
+    }
+  },
 };
 const load = (p) => fetch(p).then((r) => { if (!r.ok) throw new Error(p + ': ' + r.status); return r.json(); });
 
@@ -146,6 +161,8 @@ const log = {
   use(mcId) { if (this.mc !== mcId) { this.mc = mcId; this.data = store.get('log.' + mcId, {}); this.idx = null; } },
   get(key) { return this.data[key]; },
   put(key, patch) {
+    // Перечитываем перед записью: журнал могли изменить в другой вкладке, и её отметки не должны пропасть.
+    this.data = store.get('log.' + this.mc, {});
     const e = { ...this.data[key], ...patch, at: Date.now() };
     if (!e.d && !e.r) delete this.data[key]; else this.data[key] = e;
     this.idx = null;
@@ -1114,6 +1131,13 @@ let hiddenAt = 0;
 document.addEventListener('visibilitychange', () => {
   if (document.visibilityState === 'hidden') { hiddenAt = Date.now(); return; }
   if (hiddenAt && Date.now() - hiddenAt > 30 * 60e3 && currentTab === 'plan' && plan.mc && !sheet.open) renderPlan().catch(fail);
+});
+
+// Журнал изменили в другой вкладке: перечитываем и перерисовываем неделю, если сейчас ничего не вводят.
+window.addEventListener('storage', (e) => {
+  if (!plan.mc || e.key !== 'tr.log.' + plan.mc.id) return;
+  log.mc = null;
+  if (!plan.el.querySelector('.res-input')) showWeek(plan.n);
 });
 
 function fail(err) { (plan.el ?? view).innerHTML = `<p class="empty">Ошибка: ${esc(err.message)}</p>`; }
