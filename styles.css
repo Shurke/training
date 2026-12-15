@@ -101,6 +101,8 @@ main { max-width: 1180px; margin: 0 auto; padding: 20px 20px 48px; }
 .bar { display: flex; gap: 6px; flex-wrap: wrap; margin: 0 0 14px; }
 .scroller { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; margin: 0 -20px 14px; padding: 2px 20px 4px; scroll-padding: 0 20px; }
 .scroller::-webkit-scrollbar { display: none; }
+/* Глобальный min-width: 0 позволяет флекс-элементам сжиматься — в ленте фильтров они должны сохранять ширину и прокручиваться. */
+.scroller > *, .scroller .chip { flex: none; }
 @media (max-width: 600px) { .scroller { margin-inline: -12px; padding-inline: 12px; } }
 
 .field { display: flex; align-items: center; gap: 8px; min-height: 40px; padding: 0 12px; border-radius: 10px; background: var(--panel); box-shadow: var(--inset); color: var(--mut); }
