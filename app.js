@@ -443,7 +443,7 @@ function weekHtml() {
   const hl = t?.state === 'on' && t.n === n ? cur : null;
   const prevWk = mc.weeks[mc.weeks.indexOf(wk) - 1];
   return `<div class="focus"><div class="focus-text"><h2>${esc(wk.label)}</h2><p>${esc(wk.focus)}</p></div>${volumeHtml(wk, prevWk)}</div>
-    <div class="days">${wk.days.map((d) => `<article class="card${hl?.day === d.day ? ' today' : ''}" data-day="${d.day}" aria-label="${esc(DAY[d.day] ?? d.day)}: ${esc(d.title)}"${hl?.day === d.day ? ' id="today"' : ''}><header><div><span class="day">${esc(DAY[d.day] ?? d.day)}${hl?.day === d.day ? `<span class="badge">${hl.label}</span>` : ''}</span><h3>${esc(d.title)}</h3></div>${progHtml(dayProgress(n, d))}</header>
+    <div class="days">${wk.days.map((d) => `<article class="card${hl?.day === d.day ? ' today' : ''}" data-day="${d.day}" aria-label="${esc(DAY[d.day] ?? d.day)}: ${esc(d.title)}"${hl?.day === d.day ? ' id="today"' : ''}><header><div><h3>${esc(d.title)}</h3><span class="day">${esc(DAY[d.day] ?? d.day)}${hl?.day === d.day ? ` · ${hl.label.toLowerCase()}` : ''}</span></div>${progHtml(dayProgress(n, d))}</header>
       ${d.blocks.map((b, bi) => `<div class="blk${b.optional ? ' opt' : ''}"><h4>${esc(b.title)}</h4>${b.items.map((i, ii) => itemHtml(i, `${n}/${d.day}/${bi}/${ii}`, n, d.day, b)).join('')}</div>`).join('')}</article>`).join('')}</div>`;
 }
 
