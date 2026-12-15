@@ -51,6 +51,21 @@ for (const [name, opts] of [
   await page.waitForSelector('.card');
   check(await page.locator('.it .chk').first().getAttribute('aria-pressed') === 'true', `${name}: отметка пережила перезагрузку`);
 
+  // Резервная копия: сохранённый файл после очистки журнала возвращает всё как было.
+  if (!opts.isMobile) {
+    // Сравниваем содержимое, а не текст: порядок полей в записи может отличаться.
+    const read = () => page.evaluate(() => JSON.stringify(JSON.parse(localStorage.getItem('tr.log.02')), (k, v) => (v && typeof v === 'object' && !Array.isArray(v) ? Object.fromEntries(Object.entries(v).sort()) : v)));
+    await page.evaluate(() => { const l = JSON.parse(localStorage.getItem('tr.log.02')); l['1/mon/1/0'] = { d: true, r: '60 кг × 5, 5', k: 'ex:back-squat', s: [{ w: 60, r: 5 }, { w: 60, r: 5 }], at: 1 }; localStorage.setItem('tr.log.02', JSON.stringify(l)); });
+    const before = await read();
+    const [download] = await Promise.all([page.waitForEvent('download'), page.click('[data-act="export"]')]);
+    const file = await download.path();
+    await page.evaluate(() => localStorage.removeItem('tr.log.02'));
+    await page.setInputFiles('input[data-act="import"]', file);
+    await page.locator('#toast:not([hidden])').waitFor();
+    const after = await read();
+    check(after === before, `${name}: журнал из файла копии совпадает с исходным`);
+  }
+
   for (const tab of ['complexes', 'exercises']) {
     await page.goto(BASE + '#' + tab);
     await page.locator(`a[data-tab="${tab}"][aria-current="page"]`).waitFor();

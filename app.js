@@ -968,6 +968,10 @@ function cleanEntry(key, e) {
   if (e.d === true) out.d = true;
   if (typeof e.r === 'string' && e.r.trim()) out.r = e.r.trim().slice(0, 200);
   if (typeof e.k === 'string' && /^(ex|cx):/.test(e.k)) out.k = e.k;
+  if (Array.isArray(e.s)) {
+    const sets = e.s.slice(0, 50).filter((x) => x && Number.isFinite(x.r) && (x.w == null || Number.isFinite(x.w))).map((x) => (x.w == null ? { r: x.r } : { w: x.w, r: x.r }));
+    if (sets.length) out.s = sets;
+  }
   return out.d || out.r ? out : null;
 }
 
