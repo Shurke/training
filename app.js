@@ -527,11 +527,19 @@ function goToday() {
   weekPick.delete(plan.mc.id);
   if (currentTab !== 'plan') location.hash = 'plan';
   if (plan.n !== plan.t.n) showWeek(plan.t.n);
-  $('#today', plan.el)?.scrollIntoView({ block: 'start', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+  scrollToTarget(matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth');
+}
+// Карточки выше цели ещё не отрисованы (content-visibility) и стоят с оценочной высотой — без этого
+// прокрутка промахивается на сотни пикселей. Отрисовываем их до прокрутки.
+function scrollToTarget(behavior = 'auto') {
+  const el = $('#today', plan.el);
+  if (!el) return;
+  for (const c of plan.el.querySelectorAll('.card')) { if (c === el) break; c.style.contentVisibility = 'visible'; }
+  el.scrollIntoView({ block: 'start', behavior });
 }
 // На телефоне дни идут столбцом: при открытии плана сразу показываем ближайшую невыполненную тренировку.
 function jumpToTarget() {
-  if (plan.t?.state === 'on' && plan.t.n === plan.n && !weekPick.has(plan.mc.id) && matchMedia('(max-width: 900px)').matches) $('#today', plan.el)?.scrollIntoView({ block: 'start' });
+  if (plan.t?.state === 'on' && plan.t.n === plan.n && !weekPick.has(plan.mc.id) && matchMedia('(max-width: 900px)').matches) scrollToTarget();
 }
 todayBtn.addEventListener('click', goToday);
 
