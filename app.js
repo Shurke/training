@@ -946,7 +946,7 @@ async function exportLog() {
   const data = {};
   for (let i = 0; i < localStorage.length; i++) {
     const k = localStorage.key(i);
-    if (BACKUP_KEYS.test(k)) data[k.slice(3)] = JSON.parse(localStorage.getItem(k));
+    if (BACKUP_KEYS.test(k)) try { data[k.slice(3)] = JSON.parse(localStorage.getItem(k)); } catch { /* битое значение не должно ломать всю копию */ }
   }
   const name = `trenirovki-${new Date().toISOString().slice(0, 10)}.json`;
   const file = new File([JSON.stringify({ app: 'training', v: 1, data }, null, 1)], name, { type: 'application/json' });
@@ -960,6 +960,17 @@ async function exportLog() {
   setTimeout(() => URL.revokeObjectURL(a.href), 1000);
 }
 
+// Из файла берём только известные поля нужных типов: чужой или испорченный файл не сломает план.
+const ENTRY_KEY = /^\d+\/(mon|tue|wed|thu|fri|sat|sun)\/\d+\/\d+$/;
+function cleanEntry(key, e) {
+  if (!ENTRY_KEY.test(key) || !e || typeof e !== 'object') return null;
+  const out = { at: Number.isFinite(e.at) ? e.at : 0 };
+  if (e.d === true) out.d = true;
+  if (typeof e.r === 'string' && e.r.trim()) out.r = e.r.trim().slice(0, 200);
+  if (typeof e.k === 'string' && /^(ex|cx):/.test(e.k)) out.k = e.k;
+  return out.d || out.r ? out : null;
+}
+
 // Импорт сливается с тем, что уже есть: по каждому пункту остаётся более свежая запись.
 async function importLog(input) {
   const f = input.files[0];
@@ -967,16 +978,17 @@ async function importLog(input) {
   if (!f) return;
   try {
     const json = JSON.parse(await f.text());
-    if (json?.app !== 'training' || typeof json.data !== 'object') throw new Error('не тот файл');
+    if (json?.app !== 'training' || !json.data || typeof json.data !== 'object') throw new Error('не тот файл');
     let n = 0;
     for (const [k, v] of Object.entries(json.data)) {
       if (!BACKUP_KEYS.test('tr.' + k)) continue;
-      if (k.startsWith('start.')) { if (typeof v === 'string') store.set(k, v); continue; }
+      if (k.startsWith('start.')) { if (typeof v === 'string' && (!v || parseDate(v))) store.set(k, v); continue; }
       const cur = store.get(k, {});
-      for (const [ik, e] of Object.entries(v ?? {})) {
-        if (e && typeof e === 'object' && !(cur[ik]?.at > e.at)) { cur[ik] = e; n++; }
+      for (const [ik, raw] of Object.entries(v && typeof v === 'object' ? v : {})) {
+        const e = cleanEntry(ik, raw);
+        if (e && !(cur[ik]?.at > e.at)) { cur[ik] = e; n++; }
       }
-      store.set(k, cur);
+      if (!store.set(k, cur)) throw new Error('память браузера заполнена');
     }
     log.mc = null;
     migrated.clear(); // в файле могут быть отметки по прежней версии плана
