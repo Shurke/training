@@ -1,3 +1,5 @@
+import { nextLoad, roundTo, warmup, plates } from './strength.js';
+
 const DAY = { mon: 'Понедельник', tue: 'Вторник', wed: 'Среда', thu: 'Четверг', fri: 'Пятница', sat: 'Суббота', sun: 'Воскресенье' };
 const FORMAT = { for_time: 'на время', amrap: 'AMRAP', emom: 'EMOM', ladder: 'лесенка', chipper: 'чиппер', max_set: 'один подход', tabata: 'табата', rounds: 'раунды на время' };
 const CATEGORY = { barbell: 'Штанга', weightlifting: 'Тяжёлая атлетика', kettlebell: 'Гиря', bodyweight: 'Собственный вес', gymnastics: 'Гимнастика', core: 'Кор', accessory: 'Аксессуары', cardio: 'Кардио', carry: 'Переноски' };
@@ -116,7 +118,7 @@ function exerciseSheet(id) {
     <p class="muted">${esc(e.name_en)} · ${esc(CATEGORY[e.category] ?? e.category)} · ${esc(SKILL[e.skill] ?? e.skill)}</p>
     <p class="lead">${esc(e.cue)}</p>
     ${e.equipment.length ? `<div class="tags">${e.equipment.map((q) => `<span class="tag">${esc(EQUIP[q] ?? q)}</span>`).join('')}</div>` : ''}
-    <div class="cta"><a class="btn" href="https://www.youtube.com/results?search_query=${q}" target="_blank" rel="noopener">${icon('play')} Видео техники</a></div>
+    <div class="cta">${e.video ? `<a class="btn primary" href="${esc(e.video.url)}" target="_blank" rel="noopener">${icon('play')} Разбор техники · ${esc(e.video.by)}</a>` : ''}<a class="btn" href="https://www.youtube.com/results?search_query=${q}" target="_blank" rel="noopener">${e.video ? icon('search') : icon('play')} ${e.video ? 'Ещё на YouTube' : 'Видео техники'}</a></div>
     ${historyHtml('ex:' + id)}
     ${alts.length ? `<h3>Замены</h3><ul class="links">${alts.map((a) => `<li><button class="row" data-ex="${esc(a.id)}"><b>${esc(a.name)}</b><span>${esc(cap(a.equipment.map((q) => EQUIP[q] ?? q).join(', ') || 'без оборудования'))}</span></button></li>`).join('')}</ul>` : ''}
     ${used.length ? `<h3>В комплексах</h3><ul class="links">${used.map((c) => `<li><button class="row" data-cx="${esc(c.id)}"><b>${esc(c.name)}</b><span>${esc(cxSummary(c))}</span></button></li>`).join('')}</ul>` : ''}`, 'Упражнение');
@@ -156,10 +158,15 @@ function trainDays(mc) {
 function sessions(mc, startStr, days) {
   const date = parseDate(startStr);
   const mon = date && new Date(date.getFullYear(), date.getMonth(), date.getDate() - (date.getDay() + 6) % 7);
-  return mc.weeks.flatMap((wk) => wk.days.map((d, i) => {
+  const moves = store.get('move.' + mc.id, {});
+  const list = mc.weeks.flatMap((wk) => wk.days.map((d, i) => {
     const wd = days[i] ?? d.day;
-    return { wk, d, wd, date: mon && new Date(mon.getFullYear(), mon.getMonth(), mon.getDate() + (wk.n - mc.weeks[0].n) * 7 + DAY_ORDER.indexOf(wd)) };
+    const base = mon && new Date(mon.getFullYear(), mon.getMonth(), mon.getDate() + (wk.n - mc.weeks[0].n) * 7 + DAY_ORDER.indexOf(wd));
+    const moved = base && parseDate(moves[`${wk.n}/${d.day}`]);
+    return moved && +moved !== +base ? { wk, d, wd: DAY_KEYS[moved.getDay()], date: moved, base } : { wk, d, wd, date: base };
   }));
+  if (mon) list.sort((a, b) => a.date - b.date);
+  return list;
 }
 
 // Тренировка в фокусе: сегодняшняя, если сегодня день тренировки, иначе ближайшая следующая.
@@ -171,6 +178,8 @@ function focusSession(list, now = new Date()) {
   return s ? { ...s, tag: s.date.getTime() === t ? 'сегодня' : 'следующая' } : null;
 }
 
+const iso = (d) => d.toLocaleDateString('sv');
+const shortDate = (d) => d.toLocaleDateString('ru', { weekday: 'short', day: 'numeric', month: 'short' });
 const dateLabel = (s) => `${DAY[s.wd]}${s.date ? ', ' + s.date.toLocaleDateString('ru', { day: 'numeric', month: 'long' }) : ''}`;
 
 // Просим браузер не вычищать данные сайта при нехватке места на устройстве. Спрашиваем один раз,
@@ -240,7 +249,7 @@ const log = {
         if (!e.k || !e.r) continue;
         const [n, day] = key.split('/');
         if (!this.idx.has(e.k)) this.idx.set(e.k, []);
-        this.idx.get(e.k).push({ n: +n, day, r: e.r, s: e.s, pos: +n * 7 + DAY_ORDER.indexOf(day) });
+        this.idx.get(e.k).push({ n: +n, day, r: e.r, s: e.s, d: e.d, q: e.q, pos: +n * 7 + DAY_ORDER.indexOf(day) });
       }
       for (const list of this.idx.values()) list.sort((a, b) => a.pos - b.pos);
     }
@@ -272,10 +281,14 @@ function itemHtml(i, key, n, day, b, one = plan.view === 'day') {
   } else {
     head = i.exercise ? `<button class="link" data-ex="${esc(i.exercise)}">${esc(exName(i.exercise))}</button>` : esc(i.name);
   }
-  const meta = [i.load, i.note].filter(Boolean).map(esc).join(' · ');
+  // Когда есть прошлый результат, вес считается от него, и прогноз из плана только сбивал бы с толку.
+  const known = sp && i.load && !isDeload(n) && prevSets(k, n, day)?.n === n - 1;
+  const meta = [sp?.rpe && `RPE ${num(sp.rpe)}`, !known && i.load, i.note].filter(Boolean).map(esc).join(' · ');
+  if (i.pace) extra = `<span>${esc(i.pace)}</span>`;
+  if (i.steps && one) extra += `<button class="btn go" data-timer="${esc(i.complex)}" data-item="${key}">${icon('play')} ${e?.r ? 'Ещё раз' : 'Старт'}</button>`;
   return `<div class="it${e?.d ? ' done' : ''}" data-k="${key}"${k ? ` data-kind="${esc(k)}"` : ''}${sp ? ' data-sets=""' : ''}>
     <button class="chk" aria-pressed="${!!e?.d}" aria-label="Выполнено: ${esc(i.exercise ? exName(i.exercise) : i.complex ? CX.get(i.complex)?.name ?? i.complex : i.name)}"></button>
-    <div class="it-body"><b>${head} <span class="dose">· ${esc(i.dose)}</span></b>${meta ? `<span>${meta}</span>` : ''}${extra}${prev ? `<span class="prev">W${prev.n}: ${esc(prev.r)}</span>` : ''}${sp ? setsHtml(i, sp, e, n, day) : k && (e?.r || (e?.d && one)) ? resHtml(e?.r) : ''}</div>
+    <div class="it-body"><b>${head} <span class="dose">· ${esc(i.dose)}</span></b>${meta ? `<span>${meta}</span>` : ''}${extra}${prev && !(sp?.main && sp.rpe && one) ? `<span class="prev">W${prev.n}: ${esc(prev.r)}</span>` : ''}${sp ? setsHtml(i, sp, e, n, day, one) : k && (e?.r || (e?.d && one)) ? resHtml(e?.r) : ''}</div>
   </div>`;
 }
 
@@ -292,7 +305,7 @@ function setPlan(i, b) {
   const e = EX.get(i.exercise);
   const m = DOSE_RE.exec(i.dose ?? '');
   if (!e || !m || (e.category === 'core' && !e.equipment.length)) return null;
-  return { sets: +m[1], lo: +m[3], hi: +(m[4] ?? m[3]), added: e.category === 'gymnastics' || e.category === 'bodyweight', inc: weightStep(e), rest: /сила/i.test(b.title) ? (/лёгк/i.test(b.title) ? 120 : 180) : 90 };
+  return { ex: i.exercise, core: e.category === 'core' && m[3] === (m[4] ?? m[3]), sets: +m[1], lo: +m[3], hi: +(m[4] ?? m[3]), added: e.category === 'gymnastics' || e.category === 'bodyweight', inc: weightStep(e), main: e.category === 'barbell' && /сила/i.test(b.title), rpe: i.rpe ?? null, rest: e.category === 'barbell' && /сила/i.test(b.title) ? (/лёгк/i.test(b.title) ? 120 : 180) : 90 };
 }
 
 // Шаг веса: штанга в приседе и тяге — 5 кг, в жимах — 2,5; гантели — 2 кг; гири — следующая гиря.
@@ -333,15 +346,56 @@ function setTarget(i, sp, n, day) {
   const first = sp.lo === sp.hi ? sp.hi : sp.lo;
   const fromPlan = planWeight(i.load) ?? (sp.added ? 0 : null);
   const flat = (w, r, hint = '') => ({ w, reps: Array(sp.sets).fill(r), hint });
-  if (isDeload(n)) return flat(fromPlan, sp.hi, 'Разгрузка: вес по плану, далеко от отказа');
   const prev = prevSets(itemKind(i), n, day);
+  if (isDeload(n)) {
+    const top = sp.main && prev ? Math.max(...prev.s.map((x) => x.w ?? 0)) : 0;
+    return flat(top ? Math.min(fromPlan ?? Infinity, roundTo(top * 0.82, 2.5)) : fromPlan, sp.hi, 'Разгрузка: далеко от отказа');
+  }
   if (!prev) return flat(fromPlan, first, fromPlan == null ? 'Первый раз: подбери рабочий вес' : '');
+  if (sp.main && sp.rpe) return mainTarget(sp, prev, n, day, flat, fromPlan);
   const work = prev.s.slice(0, sp.sets);
-  const w = work.at(-1).w;
-  const top = work.length >= sp.sets && work.every((x) => x.w === w && x.r >= sp.hi);
+  const w = work.every((x) => x.w == null) ? null : Math.max(...work.map((x) => x.w ?? 0));
+  // Число подходов сверяем с планом той недели: план мог измениться, и это не повод считать тренировку неполной.
+  const full = prev.d || prev.s.length >= (planOf(itemKind(i), prev.n, prev.day)?.sets ?? sp.sets);
+  const top = full && work.every((x) => x.w === w && x.r >= sp.hi);
+  if (top && sp.added && !w && !/\+\s*\d|отягощ/.test(`${i.load ?? ''} ${i.note ?? ''}`)) return flat(w, sp.hi, `Все по ${sp.hi} — усложни: корпус ниже или пауза вверху`);
+  if (top && sp.core) return flat(w, sp.hi, 'Вес тот же: добавляй, только когда корпус совсем не ведёт');
   if (top && w != null) return flat(w + sp.inc, first, `Все подходы по ${sp.hi} — вес +${num(sp.inc)} кг`);
   const reps = Array.from({ length: sp.sets }, (_, j) => Math.max(sp.lo, Math.min(sp.hi, (work[j]?.w === w ? work[j].r : sp.lo - 1) + 1)));
   return { w, reps, hint: sp.lo === sp.hi ? `Не все подходы по ${sp.hi} — вес тот же` : `Вес тот же, цель — на повтор больше, до ${sp.hi}` };
+}
+
+// План подходов того же движения в указанной тренировке.
+function planOf(k, n, day) {
+  for (const b of plan.mc.weeks.find((w) => w.n === n)?.days.find((d) => d.day === day)?.blocks ?? []) {
+    for (const i of b.items) if (itemKind(i) === k) { const sp = setPlan(i, b); if (sp) return sp; }
+  }
+  return null;
+}
+
+// Присед, жим, становая, швунг: вес от RPE последнего подхода прошлого раза, одной строкой — почему он такой.
+function mainTarget(sp, prev, n, day, flat, fromPlan) {
+  const was = planOf(`ex:${sp.ex}`, prev.n, prev.day);
+  const prevGoal = { reps: was?.hi ?? sp.hi, rpe: was?.rpe ?? 7 };
+  const top = Math.max(...prev.s.map((x) => x.w ?? 0));
+  const last = prev.q != null ? prev.s.at(-1) : prev.s.findLast((x) => x.w === top);
+  if (!last.w) return flat(null, sp.hi, 'Прошлый вес не записан: подбери рабочий');
+  const reps = Math.min(last.r, ...prev.s.filter((x) => x.w === last.w).map((x) => x.r));
+  const t = nextLoad({ prev: { w: last.w, reps: reps < prevGoal.reps ? reps : last.r, rpe: prev.q ?? null }, prevGoal, goal: { reps: sp.hi, rpe: sp.rpe }, cap: sp.inc });
+  // Последний подход легче основных (сбросил вес): он не должен тянуть вниз рабочий вес следующей недели.
+  if (last.w < top) t.w = Math.min(top, Math.max(roundTo(top * 0.95, 2.5), t.w));
+  if (n - prev.n >= 2) {
+    // Неделя ещё впереди — это не перерыв, а прогноз плана.
+    const date = plan.list.find((x) => x.wk.n === n && x.d.day === day)?.date;
+    if (!date || date > midnight(new Date())) return flat(fromPlan, sp.hi, 'Прогноз: точный вес посчитается после прошлой недели');
+    return flat(Math.min(t.w, roundTo(top * 0.9, 2.5)), sp.hi, `После W${prev.n} записей нет. Если был перерыв, начни на 10 % легче; если тренировался — поставь свой вес`);
+  }
+  const from = `W${prev.n}: ${num(last.w)} × ${last.r}${prev.q != null ? `, RPE ${num(prev.q)}` : ''}`;
+  const why = {
+    norpe: 'RPE не отмечен, вес тот же', miss: t.w < top ? `не добрал повторы, сегодня ${num(t.w)} кг` : 'не добрал повторы, вес тот же', hard: t.w < top ? `было тяжело, сегодня ${num(t.w)} кг` : 'было тяжело, вес тот же',
+    up: `сегодня ${num(t.w)} кг`, down: `сегодня легче, ${num(t.w)} кг`, same: 'вес тот же',
+  }[last.w < top && t.why !== 'miss' && t.why !== 'hard' ? (t.w < top ? 'down' : 'same') : t.why];
+  return flat(t.w, sp.hi, `${from} → ${why}`);
 }
 
 // Подходы последней неразгрузочной тренировки с этим движением; старые текстовые записи «120×5,5,5» тоже читаются.
@@ -352,20 +406,34 @@ function prevSets(k, n, day) {
     const x = list[j];
     if (x.pos >= pos || isDeload(x.n)) continue;
     const s = x.s?.length ? x.s : parseSets(x.r);
-    if (s.length) return { n: x.n, s };
+    if (s.length) return { n: x.n, day: x.day, s, d: x.d, q: x.q };
   }
   return null;
 }
 function parseSets(r) {
   const out = [];
-  for (const m of String(r ?? '').matchAll(/(\d+(?:[.,]\d+)?)\s*(?:кг)?\s*[×xх*]\s*(\d+(?:\s*[,/]\s*\d+)*)/gi)) {
+  // «120×5,5,5», «120×5, 125×5×3» (вес × повторы × подходы). Число перед новым «×» — уже следующий вес, а не повторы.
+  for (const m of String(r ?? '').matchAll(/(\d+(?:[.,]\d+)?)\s*(?:кг)?\s*[×xх*]\s*(\d+(?:\s*[,/]\s*\d+(?![\d.,]*\s*(?:кг)?\s*[×xх*]))*)(?:\s*[×xх*]\s*(\d+))?/gi)) {
     const w = parseFloat(m[1].replace(',', '.'));
-    for (const rep of m[2].split(/[,/]/)) out.push({ w, r: +rep });
+    const reps = m[2].split(/[,/]/).map(Number);
+    for (let k = 0; k < Math.min(+(m[3] ?? 1), 10); k++) for (const rep of reps) if (rep > 0 && rep <= 50) out.push({ w, r: rep });
   }
   return out;
 }
 
-function setsHtml(i, sp, e, n, day) {
+const RPES = [6, 6.5, 7, 7.5, 8, 9, 10];
+// RPE последнего подхода — одно касание; выбранное значение свёрнуто, касание по нему открывает выбор снова.
+const rpeHtml = (q) => (q != null ? `<button class="rpe-v" data-rpe="">RPE ${num(q)}${q >= 10 ? '' : ` · запас ${num(10 - q)}`}</button>`
+  : `<div class="rpe" role="group" aria-label="RPE последнего подхода"><span>RPE последнего подхода</span>${RPES.map((v) => `<button data-rpe="${v}" aria-label="RPE ${num(v)}">${num(v)}</button>`).join('')}</div>`);
+
+// Разминка и блины на сторону. Гриф 20 кг; становая начинается с 60 кг, чтобы гриф лежал на высоте больших дисков.
+function rampHtml(sp, w) {
+  const side = plates(w);
+  const steps = warmup(w, { first: sp.ex === 'deadlift' ? 60 : 20 });
+  return `<div class="ramp">${steps.length ? `<span><b>Разминка</b> ${steps.map((x) => `${num(x.w)}×${x.r}`).join(' · ')}</span>` : ''}${side?.length ? `<span><b>На сторону</b> ${side.map(num).join(' + ')}</span>` : ''}</div>`;
+}
+
+function setsHtml(i, sp, e, n, day, one) {
   const done = e?.s ?? [];
   const t = setTarget(i, sp, n, day);
   const w = done.at(-1)?.w ?? t.w;
@@ -376,7 +444,7 @@ function setsHtml(i, sp, e, n, day) {
     pills.push(`<button class="set" data-set="new" data-r="${r}" aria-label="Записать подход ${j + 1}: ${esc(wLabel(w, sp.added))} × ${r}">${pill({ w, r })}</button>`);
   }
   if (done.length >= sp.sets) pills.push(`<button class="set add" data-set="new" data-r="${done.at(-1)?.r ?? sp.hi}" aria-label="Ещё подход">+</button>`);
-  return `<div class="sets" data-w="${w ?? ''}">${pills.join('')}</div>${t.hint && !done.length ? `<span class="tgt">${esc(t.hint)}</span>` : ''}`;
+  return `<div class="sets" data-w="${w ?? ''}">${pills.join('')}</div>${t.hint && (!done.length || (sp.main && one)) ? `<span class="tgt">${esc(t.hint)}</span>` : ''}${sp.main && one && !done.length && w ? rampHtml(sp, w) : ''}${sp.main && sp.rpe && done.length && (done.length >= sp.sets || e?.d) && (one || e.q != null) ? rpeHtml(e.q) : ''}`;
 }
 
 function itemPlan(it) {
@@ -407,6 +475,16 @@ function redrawItem(it) {
 // Касание пустого подхода записывает его с предложенными весом и повторами; касание записанного — правка.
 function tapSet(btn) {
   const it = btn.closest('.it');
+  // Открытая правка другого подхода: сначала сохраняем её, потом выполняем касание.
+  const ed = it.querySelector('.set-ed');
+  if (ed) {
+    const j = [...btn.parentElement.children].indexOf(btn);
+    ed.querySelector('[data-ed="ok"]').click();
+    if (ed.isConnected) return;
+    const again = plan.el.querySelector(`.it[data-k="${it.dataset.k}"]`)?.querySelectorAll('.set')[j];
+    if (again) tapSet(again);
+    return;
+  }
   const sets = (log.get(it.dataset.k)?.s ?? []).slice();
   const w = btn.parentElement.dataset.w;
   if (btn.dataset.set === 'new' && w !== '') {
@@ -423,10 +501,11 @@ function tapSet(btn) {
 // Идущий таймер комплекса не трогаем, идущий отдых начинается заново.
 function afterSet(it, count) {
   const { i, sp } = itemPlan(it);
-  if (T.running && T.cfg.mode !== 'rest') return;
+  if ((T.start || !T.save.hidden) && T.cfg.mode !== 'rest') return;
   clearInterval(T.ticker);
   T.running = false;
   T.cfg = { ...T.cfg, mode: 'rest', rest: sp.rest };
+  T.item = null;
   T.title = `${exName(i.exercise)} · ${Math.min(count, sp.sets)}/${sp.sets}`;
   T.el.hidden = false;
   T.el.classList.add('min');
@@ -475,7 +554,8 @@ function editSet(it, j, r0) {
     if (e.key === 'Enter') { e.preventDefault(); ed.querySelector('[data-ed="ok"]').click(); }
     else if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); ed.remove(); }
   });
-  (x.w == null ? wi : ri).focus();
+  ed.scrollIntoView({ block: 'center' });
+  (x.w == null ? wi : ri).focus({ preventScroll: true });
   (x.w == null ? wi : ri).select();
 }
 
@@ -526,7 +606,9 @@ function cardHtml(s, { one, tag }) {
   const n = wk.n;
   const p = dayProgress(n, d);
   const folded = !one && p.total && p.done === p.total;
-  const line = [dateLabel(s), one && `W${n}${wk.deload ? ', разгрузка' : ''}`, tag].filter(Boolean).join(' · ');
+  const i0 = plan.list.findIndex((x) => x.wk === wk && x.d === d);
+  const near = s.date && i0 > 0 && Math.round((s.date - plan.list[i0 - 1].date) / DAY_MS) <= 1;
+  const line = [dateLabel(s), s.base && `перенесена с ${shortDate(s.base)}`, near && 'меньше двух дней отдыха: только ядро', one && `W${n}${wk.deload ? ', разгрузка' : ''}`, tag].filter(Boolean).join(' · ');
   const title = one ? esc(d.title) : `<button class="open" data-open="${n}/${d.day}">${esc(d.title)}</button>`;
   return `<article class="card${tag ? ' today' : ''}${folded ? ' folded' : ''}" data-n="${n}" data-day="${d.day}" aria-label="${esc(dateLabel(s))}: ${esc(d.title)}"><header><div><h3>${title}</h3><span class="day">${esc(line)}</span></div>${progHtml(p)}</header>
       ${folded ? '' : d.blocks.map((b, bi) => `<div class="blk${b.optional ? ' opt' : ''}"><h4>${esc(b.title)}</h4>${b.items.map((i, ii) => itemHtml(i, `${n}/${d.day}/${bi}/${ii}`, n, d.day, b, one)).join('')}</div>`).join('')}</article>`;
@@ -541,19 +623,96 @@ function weekHtml() {
     <div class="days">${list.filter((s) => s.wk === wk).map((s) => cardHtml(s, { tag: isFocus(s) && focus.tag })).join('')}</div>`;
 }
 
+// Перенос одной тренировки: отметки привязаны к программе, а не к дате, поэтому ничего не сдвигается.
+const moveHtml = (s) => (s.date ? `<div class="shift"><label>Перенести только эту тренировку <input type="date" data-move="${s.wk.n}/${s.d.day}" value="${iso(s.date)}"></label>${s.base ? `<button class="btn" data-unmove="${s.wk.n}/${s.d.day}">Вернуть на ${esc(shortDate(s.base))}</button>` : ''}</div>` : '');
+
+function setMove(key, value) {
+  const id = 'move.' + plan.mc.id;
+  const m = store.get(id, {});
+  if (value) m[key] = value; else delete m[key];
+  store.set(id, m);
+  weekPick.delete(plan.mc.id);
+  schedule();
+  renderBody();
+}
+
+// Последняя прошедшая тренировка без единой отметки: план сам её не теряет, пока не решишь.
+function missedHtml(list, now = new Date()) {
+  const t = midnight(now);
+  const s = list.findLast((x) => x.date && x.date < t);
+  if (!s || (t - s.date) / DAY_MS > 4) return '';
+  const key = `${s.wk.n}/${s.d.day}`;
+  if (dayProgress(s.wk.n, s.d).done || store.get('skip.' + plan.mc.id, []).includes(key)) return '';
+  // Две тренировки в один день не складываем и оставляем 48 часов до следующей.
+  const next = list.find((x) => x.date >= t);
+  const free = !next || Math.round((next.date - t) / DAY_MS) >= 2;
+  return `<div class="notice"><p>Нет записей: <button class="link" data-open="${key}">${esc(s.d.title)}</button>, ${esc(shortDate(s.date).replace(/\.$/, ''))}.</p><div>${free ? `<button class="btn" data-today="${key}">Сделать сегодня</button>` : ''}<button class="btn" data-skip="${key}">Скрыть</button></div></div>`;
+}
+
+// Праздники, которые попали на тренировки: предлагаем готовый график, пока он ещё актуален.
+function holidayHtml(now = new Date()) {
+  const { mc, list } = plan;
+  const h = mc.holidays;
+  if (!h || !list[0]?.date || store.get('holidays.' + mc.id, false)) return '';
+  const start = parseDate(store.get('start.' + mc.id, ''));
+  if (iso(new Date(start.getFullYear(), start.getMonth(), start.getDate() - (start.getDay() + 6) % 7)) !== h.start) return '';
+  if (trainDays(mc).join() !== mc.weeks[0].days.map((d) => d.day).join()) return '';
+  if (midnight(now) > parseDate(Object.values(h.moves).sort()[0])) return '';
+  return `<div class="notice"><p>${esc(h.text)}</p><div><button class="btn primary" data-holidays="1">Перенести</button><button class="btn" data-holidays="">Не нужно</button></div></div>`;
+}
+
+// Весь блок на одном экране: прогноз плана и то, что уже поднято.
+function waveHtml() {
+  const { mc } = plan;
+  const rows = new Map();
+  for (const wk of mc.weeks) for (const d of wk.days) d.blocks.forEach((b, bi) => b.items.forEach((i, ii) => {
+    const sp = setPlan(i, b);
+    if (!sp?.main) return;
+    if (!rows.has(i.exercise)) rows.set(i.exercise, []);
+    const s = log.get(`${wk.n}/${d.day}/${bi}/${ii}`)?.s;
+    const top = s?.length ? Math.max(...s.map((x) => x.w ?? 0)) : null;
+    rows.get(i.exercise).push({ n: wk.n, w: top || planWeight(i.load), done: !!top, dose: i.dose });
+  }));
+  return `<section class="wave"><h3>Блок целиком</h3><p class="muted">Зелёным — сделанное, остальное — прогноз плана, кг.</p>${[...rows].map(([id, cells]) => `<div><button class="link" data-ex="${esc(id)}">${esc(exName(id))}</button><ol>${cells.map((c) => `<li class="${c.done ? 'on' : ''}${c.n === plan.n ? ' cur' : ''}"><small>W${c.n}</small><b>${c.w == null ? '–' : num(c.w)}</b><small>${esc(c.dose)}</small></li>`).join('')}</ol></div>`).join('')}</section>`;
+}
+
 // Одна тренировка: выбранная в неделе или та, что в фокусе.
 function dayHtml() {
   const { list, focus, pick } = plan;
   const s = pick ? list.find((x) => x.wk.n === pick.n && x.d.day === pick.day) : focus;
   if (!s) return `<p class="empty">Макроцикл завершён. Все тренировки — во вкладке «Неделя».</p>`;
   const tag = !pick || (focus && s.wk === focus.wk && s.d === focus.d) ? focus?.tag : '';
-  return cardHtml(s, { one: true, tag }) + `<p class="wk-focus"><b>${esc(s.wk.label)}.</b> ${esc(s.wk.focus)}</p>`;
+  return (pick ? '' : missedHtml(list)) + cardHtml(s, { one: true, tag }) + moveHtml(s) + `<p class="wk-focus"><b>${esc(s.wk.label)}.</b> ${esc(s.wk.focus)}</p>`;
+}
+
+const dayDone = (key) => { const [n, day] = key.split('/'); const p = dayProgress(+n, plan.mc.weeks.find((w) => w.n === +n).days.find((d) => d.day === day)); return p.done === p.total; };
+
+// Итог тренировки: только то, что правда выросло с прошлого раза.
+function summary(n, d) {
+  const best = [];
+  let sets = 0; let kg = 0;
+  d.blocks.forEach((b, bi) => b.items.forEach((i, ii) => {
+    const e = log.get(`${n}/${d.day}/${bi}/${ii}`);
+    if (!e?.s) return;
+    sets += e.s.length;
+    const sp = setPlan(i, b);
+    if (!sp?.main) return;
+    for (const x of e.s) kg += (x.w ?? 0) * x.r;
+    const prev = prevSets(itemKind(i), n, d.day);
+    const top = Math.max(...e.s.map((x) => x.w ?? 0));
+    const was = prev && Math.max(...prev.s.map((x) => x.w ?? 0));
+    if (was && top > was && !isDeload(n)) best.push(`${exName(i.exercise)} ${num(top)} кг, +${num(top - was)}`);
+  }));
+  return `<b>Тренировка сделана.</b> ${best.length ? esc(best.join('; ')) + '.' : sets ? `Подходов: ${sets}${kg ? `, в основных движениях поднято ${Math.round(kg).toLocaleString('ru')} кг` : ''}.` : ''}`;
 }
 
 function refreshProgress(card) {
   const n = Number(card.dataset.n);
   const d = plan.mc.weeks.find((w) => w.n === n).days.find((x) => x.day === card.dataset.day);
-  card.querySelector('.prog').outerHTML = progHtml(dayProgress(n, d));
+  const was = card.querySelector('.prog').classList.contains('full');
+  const p = dayProgress(n, d);
+  card.querySelector('.prog').outerHTML = progHtml(p);
+  if (!was && p.done === p.total) toast(summary(n, d), 9000);
   syncWeekMarks();
 }
 
@@ -567,13 +726,26 @@ function syncWeekMarks() {
 
 function toggleDone(it) {
   const on = !it.classList.contains('done');
+  // Галочка на упражнении с подходами значит «сделал по плану»: без записи подходов следующий вес считать не от чего.
+  if (on && 'sets' in it.dataset && !log.get(it.dataset.k)?.s?.length) {
+    const { i, sp, n, day } = itemPlan(it);
+    const t = setTarget(i, sp, n, day);
+    if (t.w != null) {
+      const sets = t.reps.map((r) => ({ w: t.w, r }));
+      const key = it.dataset.k;
+      saveSets(it, sets);
+      if (dayDone(key)) return;
+      toast(`Записано ${esc(fmtSets(sets, sp.added))} <button class="btn" data-undo="${key}">Отменить</button>`, 6000);
+      return;
+    }
+  }
   it.classList.toggle('done', on);
   it.querySelector('.chk').setAttribute('aria-pressed', on);
   log.put(it.dataset.k, { d: on, k: it.dataset.kind });
   const res = it.querySelector('.res');
   if (on && !res && plan.view === 'day' && it.dataset.kind && !('sets' in it.dataset)) it.querySelector('.it-body').insertAdjacentHTML('beforeend', resHtml(''));
   else if (!on && res && !res.classList.contains('has')) res.remove();
-  refreshProgress(it.closest('.card'));
+  if ('sets' in it.dataset) redrawItem(it); else refreshProgress(it.closest('.card'));
 }
 
 function editResult(btn) {
@@ -623,7 +795,7 @@ function renderBody() {
   }
   const body = $('#plan-body', plan.el);
   body.className = week ? '' : 'one';
-  body.innerHTML = week ? weekHtml() : dayHtml();
+  body.innerHTML = holidayHtml() + (week ? weekHtml() + waveHtml() : dayHtml());
   syncWeekMarks();
   syncToday();
 }
@@ -812,7 +984,7 @@ function buildExercises() {
 const T = {
   el: $('#timer'), big: $('#t-big'), sub: $('#t-sub'), label: $('#t-label'), main: $('#t-main'), round: $('#t-round'), param: $('#t-param'),
   cfg: store.get('timer', { mode: 'up', min: 20, rest: 90 }),
-  segs: [], start: 0, paused: 0, running: false, ticker: 0, rounds: [], lastBeep: '', title: '',
+  segs: [], start: 0, paused: 0, running: false, ticker: 0, rounds: [], lastBeep: '', title: '', item: null, step: $('#t-step'), save: $('#t-save'),
 };
 const LEAD = 5; // секунд на «приготовиться» перед стартом
 
@@ -852,6 +1024,7 @@ function timerReset() {
   T.round.hidden = true;
   setMain(false);
   renderParam();
+  syncItem();
   paint();
   wake(false);
 }
@@ -869,6 +1042,37 @@ function where(t) {
     acc += s.dur;
   }
   return null;
+}
+
+// Комплекс из плана: что делать в текущем круге, а после паузы — кнопка, которая пишет результат в журнал.
+function syncItem() {
+  const st = T.item?.steps;
+  const up = T.cfg.mode === 'up';
+  const j = T.rounds.length;
+  T.step.hidden = !st;
+  if (st) T.step.textContent = !up ? st[0] : j >= st.length ? 'Все круги сделаны' : st.length > 1 ? `${j + 1} из ${st.length} · ${st[j]}` : st[0];
+  T.round.textContent = !st ? '+ раунд' : j >= st.length - 1 ? 'Финиш' : 'Готово';
+  if (st && j >= st.length) T.round.hidden = true;
+  const ended = T.el.classList.contains('finished');
+  T.save.hidden = !T.item || T.running || !(ended || (T.start && elapsed() > LEAD + (up ? 0 : 60)));
+  if (!T.save.hidden) T.save.textContent = `Записать ${itemResult()}`;
+}
+function itemResult() {
+  const ended = T.el.classList.contains('finished');
+  const sec = ended ? T.cfg.min * 60 : Math.max(0, elapsed() - LEAD);
+  if (T.cfg.mode !== 'up') return ended ? `${T.cfg.min} мин` : `${Math.floor(sec / 60)} из ${T.cfg.min} мин`;
+  const st = T.item.steps ?? [];
+  const time = fmtUp(sec);
+  return st.length > 1 && T.rounds.length < st.length ? `${time}, ${T.rounds.length} из ${st.length}` : time;
+}
+function saveItem() {
+  const { key, id } = T.item;
+  log.put(key, { r: itemResult(), d: true, k: 'cx:' + id });
+  T.item = null;
+  timerReset();
+  T.el.hidden = true;
+  const it = plan.el.querySelector(`.it[data-k="${key}"]`);
+  if (it) redrawItem(it);
 }
 
 let lastPaint = '';
@@ -913,6 +1117,9 @@ function finish() {
   T.round.hidden = true;
   T.main.innerHTML = `${icon('reset')}<span>Заново</span>`;
   T.start = 0;
+  syncItem();
+  // Свёрнутый отдых после сигнала больше не нужен и не должен закрывать план.
+  if (T.cfg.mode === 'rest') setTimeout(() => { if (T.el.classList.contains('finished') && T.el.classList.contains('min')) { timerReset(); T.el.hidden = true; } }, 20e3);
   document.title = 'Тренировки';
   wake(false);
 }
@@ -936,6 +1143,7 @@ function timerToggle() {
   T.el.classList.toggle('idle', !T.start);
   T.round.hidden = !(T.cfg.mode === 'up' || T.cfg.mode === 'down') || !T.start;
   setMain(T.running);
+  syncItem();
   paint();
 }
 
@@ -946,11 +1154,15 @@ function addRound() {
   T.rounds.push({ t, split: t - prev });
   navigator.vibrate?.(30);
   lastPaint = '';
+  if (T.item?.steps && T.rounds.length >= T.item.steps.length && T.running) { timerToggle(); return; }
+  syncItem();
   paint();
 }
 
-function openTimer(cfg, title = '') {
-  if (T.running && !confirmReplace()) return;
+function openTimer(cfg, title = '', item = null) {
+  if (T.start && T.cfg.mode !== 'rest' && !T.el.classList.contains('finished') && !confirmReplace()) return;
+  beeped.clear();
+  T.item = item;
   if (cfg) { T.cfg = { ...T.cfg, ...cfg }; store.set('timer', T.cfg); }
   T.title = title;
   T.el.hidden = false;
@@ -965,12 +1177,14 @@ function complexTimer(c) {
   if (c.format === 'amrap' && min) return { mode: 'down', min };
   if (c.format === 'emom' && min) return { mode: 'emom', min };
   if (c.format === 'tabata') return { mode: 'tabata' };
-  return { mode: 'up', min };
+  return { mode: 'up', min: 0 }; // без остановки по лимиту: время важно, даже если вышло дольше
 }
 
 // Экран не гаснет, пока таймер идёт.
 let lock = null;
-async function wake(on) {
+let wakeQ = Promise.resolve();
+const wake = (on) => { wakeQ = wakeQ.then(() => setWake(on)); return wakeQ; }; // по очереди: иначе «выключить» обгоняет «включить»
+async function setWake(on) {
   try {
     if (on && !lock && 'wakeLock' in navigator) { lock = await navigator.wakeLock.request('screen'); lock.addEventListener('release', () => { lock = null; }); }
     else if (!on && lock) { await lock.release(); lock = null; }
@@ -996,7 +1210,7 @@ function beepOnce(id, freq, dur) {
 
 T.el.addEventListener('click', (e) => {
   const m = e.target.closest('[data-mode]');
-  if (m) { if (T.running) return confirmReplace(); T.cfg.mode = m.dataset.mode; if (T.cfg.mode !== 'up' && !T.cfg.min) T.cfg.min = 10; T.title = ''; store.set('timer', T.cfg); beeped.clear(); timerReset(); return; }
+  if (m) { if (T.running) return confirmReplace(); T.cfg.mode = m.dataset.mode; if (T.cfg.mode !== 'up' && !T.cfg.min) T.cfg.min = 10; T.title = ''; T.item = null; store.set('timer', T.cfg); beeped.clear(); timerReset(); return; }
   const st = e.target.closest('[data-step]');
   if (st) { T.cfg.min = Math.max(T.cfg.mode === 'up' ? 0 : 1, Math.min(90, (T.cfg.min || 0) + Number(st.dataset.step))); T.title = ''; store.set('timer', T.cfg); timerReset(); return; }
   const r = e.target.closest('[data-rest]');
@@ -1005,7 +1219,11 @@ T.el.addEventListener('click', (e) => {
 T.main.addEventListener('click', () => { if (!T.start) beeped.clear(); timerToggle(); });
 $('#t-reset').addEventListener('click', () => { beeped.clear(); timerReset(); });
 T.round.addEventListener('click', addRound);
-$('#t-close').addEventListener('click', () => { beeped.clear(); timerReset(); T.el.hidden = true; });
+T.save.addEventListener('click', saveItem);
+let closeAsked = 0;
+$('#t-close').addEventListener('click', () => {
+  if (T.item && (T.start || !T.save.hidden) && Date.now() - closeAsked > 5000) { closeAsked = Date.now(); toast('Результат комплекса не записан. Нажми ещё раз, чтобы закрыть без записи.', 5000); return; }
+  beeped.clear(); T.item = null; timerReset(); T.el.hidden = true; });
 $('#t-toggle').addEventListener('click', () => { const min = T.el.classList.toggle('min'); $('#t-toggle').setAttribute('aria-expanded', !min); });
 $('#open-timer').addEventListener('click', () => { if (T.el.hidden) openTimer(); else T.el.classList.remove('min'); });
 
@@ -1020,7 +1238,7 @@ function toast(html, ms = 3200) {
   if (ms) toastTimer = setTimeout(() => { toastEl.hidden = true; }, ms);
 }
 
-const BACKUP_KEYS = /^tr\.(log|start|days|orphan)\./;
+const BACKUP_KEYS = /^tr\.(log|start|days|orphan|move)\./;
 
 async function exportLog() {
   const data = {};
@@ -1052,6 +1270,7 @@ function cleanEntry(key, e) {
     const sets = e.s.slice(0, 50).filter((x) => x && Number.isFinite(x.r) && (x.w == null || Number.isFinite(x.w))).map((x) => (x.w == null ? { r: x.r } : { w: x.w, r: x.r }));
     if (sets.length) out.s = sets;
   }
+  if (Number.isFinite(e.q) && e.q >= 5 && e.q <= 10) out.q = e.q;
   return out.d || out.r ? out : null;
 }
 
@@ -1068,6 +1287,11 @@ async function importLog(input) {
       if (!BACKUP_KEYS.test('tr.' + k)) continue;
       if (k.startsWith('start.')) { if (typeof v === 'string' && (!v || parseDate(v))) store.set(k, v); continue; }
       if (k.startsWith('days.')) { if (Array.isArray(v) && v.length <= 7 && v.every((d) => DAY_ORDER.includes(d))) store.set(k, v); continue; }
+      if (k.startsWith('move.')) {
+        const ok = Object.entries(v && typeof v === 'object' ? v : {}).filter(([s, d]) => /^\d+\/[a-z]{3}$/.test(s) && parseDate(d));
+        store.set(k, { ...store.get(k, {}), ...Object.fromEntries(ok) });
+        continue;
+      }
       const cur = store.get(k, {});
       for (const [ik, raw] of Object.entries(v && typeof v === 'object' ? v : {})) {
         const e = cleanEntry(ik, raw);
@@ -1309,6 +1533,24 @@ document.addEventListener('click', (e) => {
   pressed = null;
   const chk = e.target.closest('.chk');
   if (chk) { toggleDone(chk.closest('.it')); return; }
+  const rp = e.target.closest('[data-rpe]');
+  if (rp) { const it = rp.closest('.it'); log.put(it.dataset.k, { q: rp.dataset.rpe ? +rp.dataset.rpe : undefined }); redrawItem(it); return; }
+  const un = e.target.closest('[data-undo]');
+  if (un) { const it = plan.el.querySelector(`.it[data-k="${un.dataset.undo}"]`); toastEl.hidden = true; if (it) { log.put(it.dataset.k, { s: undefined, r: '', d: false, q: undefined }); redrawItem(it); } return; }
+  const td = e.target.closest('[data-today]');
+  if (td) { setMove(td.dataset.today, iso(new Date())); return; }
+  const um = e.target.closest('[data-unmove]');
+  if (um) { setMove(um.dataset.unmove, ''); return; }
+  const sk = e.target.closest('[data-skip]');
+  if (sk) { store.set('skip.' + plan.mc.id, [...store.get('skip.' + plan.mc.id, []), sk.dataset.skip]); renderBody(); return; }
+  const hd = e.target.closest('[data-holidays]');
+  if (hd) {
+    store.set('holidays.' + plan.mc.id, true);
+    if (hd.dataset.holidays) store.set('move.' + plan.mc.id, { ...store.get('move.' + plan.mc.id, {}), ...plan.mc.holidays.moves });
+    schedule(); renderBody();
+    if (hd.dataset.holidays) toast('Шесть тренировок перенесены. Любую можно сдвинуть или вернуть под её карточкой.', 7000);
+    return;
+  }
   const res = e.target.closest('.res');
   if (res) { editResult(res); return; }
   const set = e.target.closest('.set');
@@ -1318,7 +1560,11 @@ document.addEventListener('click', (e) => {
   const fv = e.target.closest('[data-fav]');
   if (fv) { toggleFav(fv.dataset.fav); return; }
   const tm = e.target.closest('[data-timer]');
-  if (tm) { const c = CX.get(tm.dataset.timer); sheet.close(); openTimer(complexTimer(c), `${c.name} · ${cfgLabel({ ...T.cfg, ...complexTimer(c) })}`); return; }
+  if (tm) { const c = CX.get(tm.dataset.timer); if (sheet.open) sheet.close();
+    const key = tm.dataset.item;
+    openTimer(complexTimer(c), `${c.name} · ${cfgLabel({ ...T.cfg, ...complexTimer(c) })}`, key ? { key, id: c.id, steps: itemPlan(tm.closest('.it')).i.steps } : null);
+    return;
+  }
   const w = e.target.closest('[data-week]');
   if (w && plan.el?.contains(w)) {
     const n = Number(w.dataset.week);
@@ -1338,8 +1584,13 @@ document.addEventListener('click', (e) => {
 document.addEventListener('change', (e) => {
   if (e.target.id === 'start' && plan.mc) {
     store.set('start.' + plan.mc.id, parseDate(e.target.value) ? e.target.value : '');
+    // Переносы привязаны к датам прежнего старта.
+    store.set('move.' + plan.mc.id, {});
+    store.set('holidays.' + plan.mc.id, false);
     weekPick.delete(plan.mc.id);
     renderPlan().catch(fail);
+  } else if (e.target.dataset.move) {
+    if (parseDate(e.target.value)) setMove(e.target.dataset.move, e.target.value);
   } else if (e.target.dataset.act === 'import') {
     importLog(e.target);
   } else if (e.target.id === 'macro') {

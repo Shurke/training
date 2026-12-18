@@ -15,7 +15,12 @@
       "front-squat",
       "kb-front-squat-double",
       "kb-goblet-squat"
-    ]
+    ],
+    "video": {
+      "url": "https://www.crossfit.com/essentials/the-back-squat",
+      "title": "The Back Squat",
+      "by": "CrossFit"
+    }
   },
   {
     "id": "front-squat",
@@ -32,7 +37,12 @@
     "alt": [
       "back-squat",
       "kb-front-squat-double"
-    ]
+    ],
+    "video": {
+      "url": "https://www.crossfit.com/essentials/the-front-squat",
+      "title": "The Front Squat",
+      "by": "CrossFit"
+    }
   },
   {
     "id": "overhead-squat",
@@ -44,7 +54,12 @@
     ],
     "pattern": "squat",
     "skill": "technical",
-    "cue": "Рывковый хват, руки прямые, гриф над серединой стопы. Плечи активно вверх, подмышки вперёд. Опускайся медленно, пока гриф не уходит вперёд; глубина — сколько держит позиция."
+    "cue": "Рывковый хват, руки прямые, гриф над серединой стопы. Плечи активно вверх, подмышки вперёд. Опускайся медленно, пока гриф не уходит вперёд; глубина — сколько держит позиция.",
+    "video": {
+      "url": "https://catalystathletics.com/exercise/79/Overhead-Squat",
+      "title": "Overhead Squat",
+      "by": "Catalyst Athletics"
+    }
   },
   {
     "id": "bench-press",
@@ -63,7 +78,12 @@
       "larsen-press",
       "dip",
       "push-up"
-    ]
+    ],
+    "video": {
+      "url": "https://www.crossfit.com/essentials/the-bench-press",
+      "title": "The Bench Press",
+      "by": "CrossFit"
+    }
   },
   {
     "id": "larsen-press",
@@ -92,7 +112,12 @@
     ],
     "pattern": "hinge",
     "skill": "basic",
-    "cue": "Гриф над серединой стопы, голени касаются грифа. Выбери слабину грифа, спина нейтральна, плечи над грифом. Толкай пол ногами, гриф скользит по ногам; наверху без отклона назад."
+    "cue": "Гриф над серединой стопы, голени касаются грифа. Выбери слабину грифа, спина нейтральна, плечи над грифом. Толкай пол ногами, гриф скользит по ногам; наверху без отклона назад.",
+    "video": {
+      "url": "https://www.crossfit.com/essentials/the-deadlift",
+      "title": "The Deadlift",
+      "by": "CrossFit"
+    }
   },
   {
     "id": "push-press",
@@ -109,7 +134,12 @@
     "alt": [
       "kb-push-press-double",
       "push-jerk"
-    ]
+    ],
+    "video": {
+      "url": "https://www.crossfit.com/essentials/the-push-press",
+      "title": "The Push Press",
+      "by": "CrossFit"
+    }
   },
   {
     "id": "push-jerk",
@@ -122,7 +152,12 @@
     ],
     "pattern": "push-vertical",
     "skill": "technical",
-    "cue": "Подсед и мощный выброс ногами, затем быстрый повторный подсед под гриф на прямые руки. Приём в стойке на ширине плеч, колени согнуты. Встать только после фиксации."
+    "cue": "Подсед и мощный выброс ногами, затем быстрый повторный подсед под гриф на прямые руки. Приём в стойке на ширине плеч, колени согнуты. Встать только после фиксации.",
+    "video": {
+      "url": "https://catalystathletics.com/exercise/405/Push-Jerk",
+      "title": "Push Jerk",
+      "by": "Catalyst Athletics"
+    }
   },
   {
     "id": "split-jerk",
@@ -135,7 +170,12 @@
     ],
     "pattern": "push-vertical",
     "skill": "technical",
-    "cue": "Подсед и выброс как в швунге, затем уход в ножницы: передняя голень вертикально, задняя нога на носке, колено слегка согнуто. Руки фиксируют гриф над затылком. Выход: передняя нога назад, задняя вперёд."
+    "cue": "Подсед и выброс как в швунге, затем уход в ножницы: передняя голень вертикально, задняя нога на носке, колено слегка согнуто. Руки фиксируют гриф над затылком. Выход: передняя нога назад, задняя вперёд.",
+    "video": {
+      "url": "https://catalystathletics.com/exercise/60/Split-Jerk",
+      "title": "Split Jerk",
+      "by": "Catalyst Athletics"
+    }
   },
   {
     "id": "behind-neck-split-jerk",
@@ -148,7 +188,12 @@
     ],
     "pattern": "push-vertical",
     "skill": "technical",
-    "cue": "Гриф за головой на трапециях, хват рывковый или чуть уже. Учебный вариант: гриф идёт прямо вверх, не нужно обводить лицо. Отрабатывай уход в ножницы и фиксацию."
+    "cue": "Гриф за головой на трапециях, хват толчковый, чуть шире плеч. Учебный вариант: гриф идёт прямо вверх, не нужно обводить лицо. Отрабатывай уход в ножницы и фиксацию.",
+    "video": {
+      "url": "https://catalystathletics.com/exercise/213/Split-Jerk-Behind-The-Neck",
+      "title": "Split Jerk Behind The Neck",
+      "by": "Catalyst Athletics"
+    }
   },
   {
     "id": "jerk-dip-drive",
@@ -160,7 +205,12 @@
     ],
     "pattern": "push-vertical",
     "skill": "basic",
-    "cue": "Подсед строго вертикально, колени вперёд, пятки на полу, вес на всей стопе. Короткий подсед, резкий выброс ногами до подъёма на носки. Гриф подлетает с плеч без помощи рук."
+    "cue": "Подсед строго вертикально, колени вперёд, пятки на полу, вес на всей стопе. Короткий подсед, резкий выброс ногами до подъёма на носки. Гриф подлетает с плеч без помощи рук.",
+    "video": {
+      "url": "https://catalystathletics.com/video/1554/Jerk-Dip-Drive-Rhythm",
+      "title": "Jerk Dip & Drive Rhythm",
+      "by": "Catalyst Athletics"
+    }
   },
   {
     "id": "thruster",
@@ -176,7 +226,12 @@
     "alt": [
       "kb-thruster-double",
       "kb-thruster"
-    ]
+    ],
+    "video": {
+      "url": "https://www.crossfit.com/essentials/the-thruster",
+      "title": "The Thruster",
+      "by": "CrossFit"
+    }
   },
   {
     "id": "power-snatch",
@@ -192,7 +247,12 @@
     "alt": [
       "db-snatch",
       "kb-snatch"
-    ]
+    ],
+    "video": {
+      "url": "https://catalystathletics.com/exercise/61/Power-Snatch/",
+      "title": "Power Snatch",
+      "by": "Catalyst Athletics"
+    }
   },
   {
     "id": "hang-power-snatch",
@@ -204,7 +264,12 @@
     ],
     "pattern": "olympic",
     "skill": "technical",
-    "cue": "Старт от середины бедра или выше колена: таз назад, плечи над грифом. Выпрыгивание, гриф у тела, приём выше параллели на прямые руки."
+    "cue": "Старт от середины бедра или выше колена: таз назад, плечи над грифом. Выпрыгивание, гриф у тела, приём выше параллели на прямые руки.",
+    "video": {
+      "url": "https://catalystathletics.com/exercise/62/Hang-Power-Snatch/",
+      "title": "Hang Power Snatch",
+      "by": "Catalyst Athletics"
+    }
   },
   {
     "id": "muscle-snatch",
@@ -216,7 +281,12 @@
     ],
     "pattern": "olympic",
     "skill": "technical",
-    "cue": "Без подседа: выпрямление ног, затем локти вверх и в стороны, гриф у тела. Выкрут кистей и дожим над головой одним движением. Учит траектории и положению рук."
+    "cue": "Без подседа: выпрямление ног, затем локти вверх и в стороны, гриф у тела. Выкрут кистей и дожим над головой одним движением. Учит траектории и положению рук.",
+    "video": {
+      "url": "https://catalystathletics.com/exercise/96/Muscle-Snatch",
+      "title": "Muscle Snatch",
+      "by": "Catalyst Athletics"
+    }
   },
   {
     "id": "snatch-balance",
@@ -228,7 +298,12 @@
     ],
     "pattern": "olympic",
     "skill": "technical",
-    "cue": "Гриф за головой, рывковый хват. Короткий подсед, толчок вверх и быстрый уход под гриф в оверхед-присед. Руки выталкивают гриф, а не тянут себя под него."
+    "cue": "Гриф за головой, рывковый хват. Короткий подсед, толчок вверх и быстрый уход под гриф в оверхед-присед. Руки выталкивают гриф, а не тянут себя под него.",
+    "video": {
+      "url": "https://catalystathletics.com/exercise/80/Snatch-Balance",
+      "title": "Snatch Balance",
+      "by": "Catalyst Athletics"
+    }
   },
   {
     "id": "snatch-pull",
@@ -240,7 +315,12 @@
     ],
     "pattern": "hinge",
     "skill": "technical",
-    "cue": "Рывковый хват, позиции рывка: от пола медленно до колен, плечи над грифом. С середины бедра — выпрыгивание с подъёмом на носки и плеч, руки прямые."
+    "cue": "Рывковый хват, позиции рывка: от пола медленно до колен, плечи над грифом. С середины бедра — выпрыгивание с подъёмом на носки и плеч, руки прямые.",
+    "video": {
+      "url": "https://catalystathletics.com/exercise/97/Snatch-Pull/",
+      "title": "Snatch Pull",
+      "by": "Catalyst Athletics"
+    }
   },
   {
     "id": "snatch",
@@ -270,7 +350,12 @@
     "cue": "Хват на ширине плеч, старт как в тяге. Выпрыгивание от середины бедра, быстрый проворот локтей вперёд. Приём на плечи выше параллели, локти высоко.",
     "alt": [
       "kb-clean-double"
-    ]
+    ],
+    "video": {
+      "url": "https://catalystathletics.com/exercise/67/Power-Clean/",
+      "title": "Power Clean",
+      "by": "Catalyst Athletics"
+    }
   },
   {
     "id": "hang-power-clean",
@@ -282,7 +367,12 @@
     ],
     "pattern": "olympic",
     "skill": "technical",
-    "cue": "Старт от середины бедра или выше колена: таз назад, плечи над грифом. Выпрыгивание, локти вверх и вперёд, приём выше параллели."
+    "cue": "Старт от середины бедра или выше колена: таз назад, плечи над грифом. Выпрыгивание, локти вверх и вперёд, приём выше параллели.",
+    "video": {
+      "url": "https://catalystathletics.com/exercise/69/Hang-Power-Clean/",
+      "title": "Hang Power Clean",
+      "by": "Catalyst Athletics"
+    }
   },
   {
     "id": "muscle-clean",
@@ -294,7 +384,12 @@
     ],
     "pattern": "olympic",
     "skill": "technical",
-    "cue": "Без подседа: выпрямление ног, локти вверх и в стороны, затем быстрый проворот локтей под гриф. Учит держать гриф близко и проворачивать локти."
+    "cue": "Без подседа: выпрямление ног, локти вверх и в стороны, затем быстрый проворот локтей под гриф. Учит держать гриф близко и проворачивать локти.",
+    "video": {
+      "url": "https://catalystathletics.com/exercise/149/Muscle-Clean/",
+      "title": "Muscle Clean",
+      "by": "Catalyst Athletics"
+    }
   },
   {
     "id": "clean-pull",
@@ -306,7 +401,12 @@
     ],
     "pattern": "hinge",
     "skill": "technical",
-    "cue": "Хват взятия, позиции взятия: от пола до колен плечи над грифом, затем выпрыгивание с середины бедра. Руки прямые, гриф у тела."
+    "cue": "Хват взятия, позиции взятия: от пола до колен плечи над грифом, затем выпрыгивание с середины бедра. Руки прямые, гриф у тела.",
+    "video": {
+      "url": "https://catalystathletics.com/exercise/98/Clean-Pull/",
+      "title": "Clean Pull",
+      "by": "Catalyst Athletics"
+    }
   },
   {
     "id": "squat-clean",
@@ -442,7 +542,12 @@
     "alt": [
       "kb-swing-double",
       "kb-deadlift"
-    ]
+    ],
+    "video": {
+      "url": "https://www.crossfit.com/essentials/the-kettlebell-swing",
+      "title": "The Kettlebell Swing",
+      "by": "CrossFit"
+    }
   },
   {
     "id": "kb-swing-double",
@@ -746,7 +851,12 @@
     "alt": [
       "lat-pulldown",
       "ring-row"
-    ]
+    ],
+    "video": {
+      "url": "https://www.crossfit.com/essentials/the-strict-pull-up",
+      "title": "The Strict Pull-Up",
+      "by": "CrossFit"
+    }
   },
   {
     "id": "push-up",
@@ -756,7 +866,12 @@
     "equipment": [],
     "pattern": "push-horizontal",
     "skill": "basic",
-    "cue": "Тело прямой линией от пяток до головы, ягодицы и пресс напряжены. Локти под ~45° к корпусу, грудь касается пола, наверху руки прямые."
+    "cue": "Тело прямой линией от пяток до головы, ягодицы и пресс напряжены. Локти под ~45° к корпусу, грудь касается пола, наверху руки прямые.",
+    "video": {
+      "url": "https://www.crossfit.com/essentials/the-push-up",
+      "title": "The Push-Up",
+      "by": "CrossFit"
+    }
   },
   {
     "id": "dip",
@@ -772,7 +887,12 @@
     "alt": [
       "ring-dip",
       "push-up"
-    ]
+    ],
+    "video": {
+      "url": "https://www.roguefitness.com/theindex/movement-library/movement-demo-bodyweight-dips",
+      "title": "Movement Demo: Bodyweight Dips",
+      "by": "Rogue Fitness"
+    }
   },
   {
     "id": "ring-dip",
@@ -814,7 +934,12 @@
     "equipment": [],
     "pattern": "squat",
     "skill": "basic",
-    "cue": "Таз назад и вниз, ниже параллели, пятки на полу. Колени по линии носков, наверху полное выпрямление таза."
+    "cue": "Таз назад и вниз, ниже параллели, пятки на полу. Колени по линии носков, наверху полное выпрямление таза.",
+    "video": {
+      "url": "https://www.crossfit.com/essentials/the-air-squat",
+      "title": "The Air Squat",
+      "by": "CrossFit"
+    }
   },
   {
     "id": "sit-up",

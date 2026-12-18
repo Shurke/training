@@ -20,7 +20,7 @@ SKILLS = {"basic", "technical", "advanced"}
 FORMATS = {"for_time", "amrap", "emom", "ladder", "chipper", "max_set", "tabata", "rounds"}
 DAYS = {"mon", "tue", "wed", "thu", "fri", "sat", "sun"}
 EXERCISE_KEYS = {"id", "name", "name_en", "category", "equipment", "pattern", "skill", "cue"}
-EXERCISE_OPTIONAL = {"alt"}
+EXERCISE_OPTIONAL = {"alt", "video"}
 # Совпадает с EQUIP в app.js: неизвестный ключ в приложении покажется как есть, латиницей.
 EQUIPMENT = {
     "ab-wheel", "airbike", "barbell", "bench", "box", "cable", "dip-bars", "dumbbell", "jump-rope", "kettlebell",
@@ -36,7 +36,7 @@ PATTERNS = {
 NEEDS_REPS = {"for_time", "rounds", "chipper", "amrap", "emom", "max_set"}
 COMPLEX_KEYS = {"id", "name", "aliases", "format", "scheme", "rounds", "time_cap_min", "movements", "notes", "source"}
 MOVEMENT_KEYS = {"exercise", "reps", "load", "note"}
-ITEM_KEYS = {"exercise", "complex", "name", "dose", "load", "note"}
+ITEM_KEYS = {"exercise", "complex", "name", "dose", "load", "note", "rpe", "pace", "steps"}
 BLOCK_KEYS = {"title", "items", "optional"}
 DAY_ORDER = ["mon", "tue", "wed", "thu", "fri", "sat", "sun"]
 
@@ -108,6 +108,14 @@ def check_exercises(items: list[dict[str, Any]]) -> set[str]:
             if not isinstance(e.get(key), str) or not e[key].strip():
                 err(where, f"пустое поле {key}")
             check_text(f"{where}.{key}", e.get(key))
+        video = e.get("video")
+        if video is not None and not (
+            isinstance(video, dict)
+            and video.keys() == {"url", "title", "by"}
+            and all(isinstance(x, str) and x for x in video.values())
+            and video["url"].startswith("https://")
+        ):
+            err(where, "video: нужны url (https), title и by")
     names = [e.get("name") for e in items]
     for n in {n for n in names if names.count(n) > 1}:
         err("exercises", f"одинаковое название у разных упражнений: {n!r}")
@@ -191,6 +199,11 @@ def check_macrocycle(path: Path, entry: dict[str, Any], ex_ids: set[str], cx_ids
         err(where, "номера недель повторяются")
     if weeks and weeks != list(range(weeks[0], weeks[0] + len(weeks))):
         err(where, f"недели идут не подряд: {weeks}")
+    holidays = mc.get("holidays")
+    if holidays is not None:
+        known = {f"{w.get('n')}/{d.get('day')}" for w in mc.get("weeks", []) for d in w.get("days", [])}
+        for key in (holidays.get("moves") or {}).keys() - known:
+            err(where, f"holidays: нет тренировки {key!r}")
     for w in mc.get("weeks", []):
         ww = f"{where} W{w.get('n')}"
         for key in ("label", "focus"):
@@ -223,7 +236,13 @@ def check_macrocycle(path: Path, entry: dict[str, Any], ex_ids: set[str], cx_ids
                     extra = i.keys() - ITEM_KEYS
                     if extra:
                         err(dw, f"лишние поля пункта {sorted(extra)}: {i}")
-                    for key in ("dose", "load", "note"):
+                    rpe = i.get("rpe")
+                    if rpe is not None and not (isinstance(rpe, (int, float)) and 5 <= rpe <= 10):
+                        err(dw, f"rpe должен быть числом от 5 до 10: {i}")
+                    steps = i.get("steps")
+                    if steps is not None and not (isinstance(steps, list) and steps and all(isinstance(s, str) and s for s in steps)):
+                        err(dw, f"steps должен быть непустым списком строк: {i}")
+                    for key in ("dose", "load", "note", "pace"):
                         check_text(f"{dw}.{key}", i.get(key))
                     kinds = [k for k in ("exercise", "complex", "name") if k in i]
                     if len(kinds) != 1:

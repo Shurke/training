@@ -401,3 +401,42 @@ main:focus { outline: 0; }
 .row.fav b::after { content: ""; display: inline-block; width: 14px; height: 14px; margin-left: 6px; vertical-align: -1px; background: #d69a1c; -webkit-mask: var(--i-star) center / contain no-repeat; mask: var(--i-star) center / contain no-repeat; }
 .chip svg { width: 15px; height: 15px; }
 .pal-item.fav svg { color: #d69a1c; fill: currentColor; }
+
+/* RPE, разминка и блины. */
+.rpe { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; max-width: 380px; margin: 6px 0 2px; }
+.it .rpe span { grid-column: 1 / -1; font-size: 13px; color: var(--ink-2); }
+.rpe button { min-height: 40px; padding: 0; border: 0; border-radius: 8px; background: var(--brick-soft); color: var(--ink); font-size: 14px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.rpe button:hover { background: var(--brick-fill); color: var(--brick-ink); }
+.rpe-v { justify-self: start; min-height: 32px; margin: 4px 0; padding: 0 10px; border: 0; border-radius: 8px; background: var(--sunken); color: var(--ink-2); font-size: 13px; font-weight: 600; }
+.ramp { display: grid; gap: 2px; margin-top: 4px; }
+.ramp span { font-size: 13.5px; color: var(--mut); font-variant-numeric: tabular-nums; }
+.it .ramp b { display: inline; margin-right: 4px; font-size: 13.5px; font-weight: 600; color: var(--ink-2); }
+.go { justify-self: start; margin: 8px 0 4px; min-height: 40px; }
+
+/* Переносы и подсказки над планом. */
+.notice { display: grid; gap: 10px; max-width: 720px; margin-bottom: 14px; padding: 14px 18px; border-radius: var(--r); background: var(--brick-soft); }
+.notice p { margin: 0; }
+.notice > div { display: flex; flex-wrap: wrap; gap: 8px; }
+.notice .btn { min-height: 40px; }
+.shift { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 12px 4px 0; font-size: 14px; color: var(--mut); }
+.shift label { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.shift input { min-height: 40px; padding: 0 10px; border: 0; border-radius: 8px; background: var(--panel); box-shadow: var(--inset); font-size: 16px; }
+
+/* Блок целиком. */
+.wave { margin-top: 24px; max-width: 720px; }
+.wave h3 { font-size: 17px; }
+.wave p { margin: 2px 0 12px; font-size: 14px; }
+.wave > div + div { margin-top: 14px; }
+.wave ol { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; margin: 6px 0 0; padding: 0; list-style: none; }
+.wave li { display: grid; justify-items: center; padding: 6px 0; border-radius: 8px; background: var(--panel); box-shadow: var(--edge); font-variant-numeric: tabular-nums; }
+.wave li b { font-size: 14px; }
+.wave li small { font-size: 12px; color: var(--mut); }
+.wave li.on { background: var(--ok-soft); }
+.wave li.on b { color: var(--ok); }
+.wave li.cur { box-shadow: 0 0 0 1.5px var(--brick); }
+
+.t-step { margin: 0; text-align: center; font-weight: 600; }
+.t-save { min-height: 44px; }
+/* Когда можно записать результат, главная кнопка — одна. */
+.timer:has(#t-save:not([hidden])) .t-main { background: var(--raised); color: var(--ink); box-shadow: var(--sh-1); }
+.timer.min .t-step, .timer.min .t-save { display: none; }

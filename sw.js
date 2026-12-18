@@ -1,11 +1,12 @@
 // Меняй VERSION при изменении состава PRECACHE — старые кэши удалятся при активации.
-const VERSION = 4;
+const VERSION = 5;
 const CACHE = 'training-v' + VERSION;
 const PRECACHE = [
   './',
   'index.html',
   'styles.css',
   'app.js',
+  'strength.js',
   'manifest.webmanifest',
   'icons/icon-192.png',
   'icons/icon-512.png',
