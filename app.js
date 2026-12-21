@@ -1548,7 +1548,7 @@ document.addEventListener('click', (e) => {
     store.set('holidays.' + plan.mc.id, true);
     if (hd.dataset.holidays) store.set('move.' + plan.mc.id, { ...store.get('move.' + plan.mc.id, {}), ...plan.mc.holidays.moves });
     schedule(); renderBody();
-    if (hd.dataset.holidays) toast('Шесть тренировок перенесены. Любую можно сдвинуть или вернуть под её карточкой.', 7000);
+    if (hd.dataset.holidays) toast(`Перенесено тренировок: ${Object.keys(plan.mc.holidays.moves).length}. Любую можно сдвинуть или вернуть под её карточкой.`, 7000);
     return;
   }
   const res = e.target.closest('.res');
