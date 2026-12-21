@@ -76,8 +76,12 @@ for (const [name, opts] of [
 
   await page.locator('#view > section:not(.off) [data-ex]').first().click();
   check(await page.locator('#sheet[open]').count() === 1, `${name}: карточка упражнения открылась`);
+  // Контраст проверяем после анимации открытия: на полупрозрачном кадре axe видит бледный текст.
+  await page.waitForFunction(() => document.getAnimations().every((a) => a.playState !== 'running'));
   await audit('карточка');
   await page.keyboard.press('Escape');
+  // Закрытие карточки уходит назад по истории асинхронно: без ожидания оно обрывает reload ниже.
+  await page.waitForFunction(() => !location.hash.includes('/'));
 
   // Офлайн: после установки сервис-воркера приложение открывается без сети.
   await page.evaluate(() => navigator.serviceWorker.ready);
